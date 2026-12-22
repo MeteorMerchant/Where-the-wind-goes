@@ -1,0 +1,8 @@
+const fs=require('fs')
+process.chdir(__dirname)
+const read=f=>fs.readFileSync(f,'utf8')
+fs.mkdirSync('../outputs',{recursive:true})
+let page=read('page.html')
+for(let name of ['sky','materials','main'])page=page.replace('@'+name+'@',()=>read((name==='main'?'../work/':'')+name+'.txt').trim())
+page=page.replace('/*THREE*/',()=> '/*'+read('LICENSE')+'*/\n'+read('three.min.js')).replace('/*GAME*/',()=>['base','station','car','game'].map(k=>read(k+'.js')).join('\n'))
+fs.writeFileSync('../outputs/风过旷野-白草坡.html',page)

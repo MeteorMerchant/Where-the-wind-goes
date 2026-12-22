@@ -1,0 +1,24 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>风过旷野 · 白草坡</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#142439;font:16px "Microsoft YaHei",sans-serif;color:#fff9e5;user-select:none;overflow:hidden}button{color:inherit;cursor:pointer;border:1px solid #fbeec77a;border-radius:5px;background:#112538bb;font:inherit;padding:.65em 1.3em;letter-spacing:.08em;backdrop-filter:blur(9px)}button:hover{background:#f8e6bd;color:#15304b}
+[hidden]{display:none!important}#world,#film,#cover,#night{position:absolute;inset:0;width:100%;height:100%;touch-action:none}#world{cursor:grab;filter:saturate(.94) contrast(1.035)}#world:active{cursor:grabbing}#film{pointer-events:none;background:radial-gradient(ellipse 80% 75% at 50% 45%,transparent 59%,#0c192b41),linear-gradient(#12213c45,transparent 14%,transparent 75%,#1018285e)}
+#cover{background:#183055;overflow:hidden;z-index:3}#cover img{width:100%;height:100%;object-fit:cover;filter:saturate(.81) contrast(.96)}#cover article{position:absolute;top:15%;left:6%;width:39%;text-shadow:0 3px 16px #18325799;text-align:center}h1{font:normal 8.4vw/1.18 STXingkai,KaiTi,serif;margin:0;transform:rotate(-4deg)}#cover small{display:block;letter-spacing:.39em;font:1.16vw Georgia;letter-spacing:.3em;margin:1.6vw auto 2.8vw}#cover button{font:bold 1.55vw SimSun,serif;padding:1.1vw 2.4vw;background:#153c6688;border-color:#fff8e5c4}#cover button:hover{color:white;background:#16376c}#cover em{position:absolute;bottom:4%;left:3%;font:1.2vw SimSun,serif;text-shadow:0 1px 4px #000}
+#nav,#tools,#action,#help,#msg,#prompt{position:absolute;z-index:2}
+#tools{right:2.4vw;top:3.5vh;display:flex;gap:.65vw}#tools button,#action button{font-size:clamp(12px,1vw,17px);padding:.68em .93em}
+#nav{top:3.5vh;left:2.4vw;display:flex;align-items:center;gap:1.25em;background:#0c2131bc;padding:.68em 1em;border:1px solid #fff3;border-radius:5px;font-size:clamp(14px,1.17vw,22px)}#nav span{font:1em monospace;color:#ffe4a2}
+#msg,#prompt{left:50%;transform:translateX(-50%);border-radius:6px;max-width:78vw;text-align:center;pointer-events:none;background:#101d2be0;line-height:1.6;width:max-content;padding:.64em 1.15em}
+#msg{bottom:14%;font:clamp(16px,1.55vw,28px)/1.7 SimSun,serif;letter-spacing:.05em}
+#prompt{bottom:5%;color:#ffe5a7;font-size:clamp(14px,1.14vw,21px);pointer-events:auto;cursor:pointer}
+#action{right:2.4vw;bottom:4.5vh;display:flex;gap:.6em}#help{left:2.4vw;bottom:5vh;text-shadow:0 1px 4px #000,0 1px 8px #000;font-size:clamp(12px,1vw,18px);pointer-events:none}
+#night{background:#101823;opacity:0;pointer-events:none;z-index:4;transition:opacity .35s}
+dialog{background:#142738ee;color:#fff3d7;border:1px solid #fffecc66;max-width:min(630px,86vw);padding:2em;border-radius:10px;line-height:1.9}dialog::backdrop{background:#0a152a70}dialog h2{font-family:SimSun,serif;margin:0 0 .5em}dialog button{margin:1em 1em 0 0}#journal{white-space:pre-line}
+@media(max-width:940px){#nav{gap:.5em}#help{display:none}#action{bottom:13%}#msg{bottom:25%}#cover button{font-size:16px}}
+</style></head><body>
+<img hidden id="sky" src="@sky@"><img hidden id="tex" src="@materials@">
+<canvas id="world"></canvas><div id="film"></div>
+<div id="nav"></div><div id="tools"><button id="book">图册 M</button><button id="sound">声音 开</button><button id="full">全屏</button><button id="menu">菜单</button></div>
+<div id="help"></div><div id="action"></div><div id="msg" hidden></div><button id="prompt" hidden></button>
+<div id="cover"><img src="@main@"><article><h1>风过旷野</h1><small>WHERE THE WIND GOES</small><button id="start" disabled>正在准备旅程…</button></article><em>白草坡　 /　 0.3.0</em></div>
+<div id="night"></div>
+<dialog id="dialog"><h2 id="heading"></h2><div id="journal"></div><button id="resume">继续</button><button id="again">重新开始</button></dialog>
+<script>/*THREE*/</script><script>/*GAME*/</script></body></html>
