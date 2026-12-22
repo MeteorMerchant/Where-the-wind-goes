@@ -29,11 +29,11 @@ function preparePrint(){
  screen=new T.Scene();flat=new T.OrthographicCamera(-1,1,1,-1,0,1)
  format=new T.Vector2()
  let ink=new T.ShaderMaterial({
- uniforms:{paper:{value:printTarget.texture},zmap:{value:printTarget.depthTexture},px:{value:format}},
+ uniforms:{style:{value:2},paper:{value:printTarget.texture},zmap:{value:printTarget.depthTexture},px:{value:format}},
  vertexShader:`varying vec2 st;void main(){st=uv;gl_Position=vec4(position.xy,0.,1.);}`,
  fragmentShader:`
  uniform sampler2D paper,zmap;
- uniform vec2 px;
+ uniform vec2 px;uniform float style;
  varying vec2 st;
  float grain(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
  float depth(vec2 p){return 1.-texture2D(zmap,p).r+.000035;}
@@ -52,10 +52,10 @@ function preparePrint(){
  col=mix(vec3(value),col,1.075);
  col+=vec3(.032,.047,.105)*(1.-smoothstep(.1,.72,value));
  col+=vec3(.06,.024,-.019)*smoothstep(.58,.98,value);
- col=mix(col,mid,.15)+max(vec3(.0),mid-.78)*.23;
+ col=mix(col,mid,style==1.?.24:-.19)+max(vec3(.0),mid-.78)*.23;
  col=mix(col,vec3(.074,.095,.18),border*.29);
  col+=noise*.031+brush*.014;
- col=floor(max(col,vec3(.0))*48.+.5)/48.;
+ float levels=style==0.?22.:64.;col=floor(max(col,vec3(.0))*levels+.5)/levels;
  gl_FragColor=vec4(col,1.);
  }`
  })
@@ -63,9 +63,9 @@ function preparePrint(){
 }
 function paintFrame(){
  let w=renderer.domElement.width,h=renderer.domElement.height
- const zoom=min(1,[704,1184,2048][detail]/w,[480,824,1280][detail]/h)
+ const zoom=min(1,[1536,1728,2560][detail]/w,[960,1080,1600][detail]/h)
  w=Math.round(w*zoom);h=Math.round(h*zoom)
  if(printTarget.width!==w||printTarget.height!==h){printTarget.setSize(w,h);format.set(1/w,1/h)}
- renderer.setRenderTarget(printTarget);renderer.render(scene,cam)
+ screen.children[0].material.uniforms.style.value=detail;renderer.setRenderTarget(printTarget);renderer.render(scene,cam)
  renderer.setRenderTarget(null);renderer.render(screen,flat)
 }

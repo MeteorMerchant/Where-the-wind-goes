@@ -43,7 +43,7 @@ function pavement(yard){
  s.vertexShader='varying vec3 world;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nworld=position;')
  s.fragmentShader='varying vec3 world;uniform sampler2D clouds;\n'+s.fragmentShader.replace('#include <opaque_fragment>',`
  vec3 eye=normalize(world-cameraPosition);
- vec2 v=vec2(atan(eye.z,-eye.x)*.63662+.7,asin(-eye.y)*1.085+.131);
+ vec2 v=vec2(atan(eye.z,-eye.x)*.159155+.018,asin(-eye.y)*.793+.236);
  vec2 st=world.xz;
  float edge=sin(st.x*5.2+sin(st.y*3.))+sin(st.y*1.9+sin(st.x*2.))+sin(st.x*3.-st.y*3.)*.6+sin(st.x*31.+st.y*13.)*.148;
  float drift=5.2*(1.-cos((138.+st.y)*.04553033))*step(-138.,st.y);
@@ -161,10 +161,16 @@ function summer(){
  let h=3+rnd()*8
  cylinder(land,leather,x,h*.32,z,h*.022,h*.66,9)
  if(abs(x)<30)obstacles.push([x-.4,x+.4,z-.4,z+.4])
+ let dead=i%5===1||i%11===3,spread=.6+1.25*rnd()
  for(let j=0;j<7;j++){
  let a=2.39*j,u=x+cos(a)*h*.165,v=z+sin(a)*h*.165,y=h*(.53+j*.053)
  rod(land,leather,[x,h*.31,z],[u,y,v],h*.012,6)
- for(let k=0;k<3;k++)crown.dab(u,y-h*.25,v,h*.57,h*.52,a+k*PI/3,new T.Color().setScalar(.42+j*.099))
+ for(let sign of [-1,1]){
+ let tip=[u+sign*h*.096,y+h*(.08+rnd()*.13),v+h*.074]
+ rod(land,leather,[u,y,v],tip,h*.006,5)
+ if(dead)rod(land,leather,tip,[tip[0]+.24,tip[1]+.45,tip[2]-.39],.019,4)
+ }
+ if(!dead)for(let k=0;k<3;k++)crown.dab(u,y-h*.19,v,h*(.24+.21*spread),h*(.26+.22*rnd()),a+k*PI/3,new T.Color(i%4===0?0xf4bb7a:0xfffddd).multiplyScalar(.4+j*.105))
  }
  }
  for(let i=0;i<24300;i++){
@@ -186,10 +192,18 @@ function summer(){
  }
  for(let i=0;i<72;i++){
  let z=-68-i*1.38,x=route(-z)+7.35
- if(z<-164)break
+ if(z<-154)break
  box(land,wood,x,.52,z,.126,1.13,.126).rotation.x=.14*sin(i*7)
  if(i%12>1)for(let y of [.4,.89])rod(land,wood,[x,y,z],[route(-z-1.38)+7.35,y,z+1.38],.042,5)
  obstacles.push([x-.31,x+.31,z-.31,z+.31])
+ }
+ for(let i=0;i<23;i++){
+ let z=-9-i*6.5+3*sin(i*7),x=route(-z)+(i%5<3?1:-1)*(8.5+11*rnd())
+ let y=.45+rnd()*1.28
+ rod(land,leather,[x,0,z],[x+.24,y,z],.135)
+ rod(land,wood,[x+.22,y-.06,z],[x+.27,y+.25,z+.04],.056)
+ rod(land,leather,[x+.38,.12,z],[x+2.42,.13,z+.66],.115)
+ obstacles.push([x-.38,x+.53,z-.4,z+.4])
  }
  crown.finish();meadow.finish();daisy.finish()
 }

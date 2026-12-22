@@ -47,9 +47,19 @@ const route=d=>d<138?5.2*(1-cos((138-d)*PI/69)):0
 const stationZ=-199, obstacles=[]
 function wall(p,c,x,y,z,w,h,d){box(p,c,x,y,z,w,h,d);obstacles.push([x-w/2-.27,x+w/2+.27,z-d/2-.27,z+d/2+.27])}
 function landscape(){
- const skyTex=new T.Texture($('sky'));skyTex.colorSpace=T.SRGBColorSpace;skyTex.wrapS=T.MirroredRepeatWrapping;skyTex.needsUpdate=true
+ // Cylindrical wrap with an overlapped seam behind the driver.
+ const src=$('sky'),dome=document.createElement('canvas')
+ dome.width=4096;dome.height=1024
+ const ctx=dome.getContext('2d')
+ for(let i=0;i<4096;i++){
+ let a=i/4096,theta=a*2*PI,u=a*.85
+ let y=1024*(.10*sin(theta+.3)+.07*sin(theta*3+2)+.043*cos(theta*5))
+ let draw=(v,alpha)=>{ctx.globalAlpha=alpha;ctx.drawImage(src,v*(src.naturalWidth-1),0,1,src.naturalHeight,i,y-240,1,1490)}
+ draw(u,1);if(u<.15)draw(u+.85,1-ease(u/.15))
+ }
+ const skyTex=new T.CanvasTexture(dome);skyTex.colorSpace=T.SRGBColorSpace;skyTex.wrapS=T.RepeatWrapping;skyTex.needsUpdate=true
  let geo=new T.SphereGeometry(510,80,48),uv=geo.attributes.uv
- for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*4.0+.7,clamp((uv.getY(i)-.5)*3.41+.131))
+ for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)+.018,clamp((uv.getY(i)-.5)*2.49+.236))
  let sky=mesh(scene,geo,new T.MeshBasicMaterial({map:skyTex,side:T.BackSide,fog:false}),0,0,0);sky.castShadow=sky.receiveShadow=false;scene.userData.sky=sky;scene.userData.clouds=skyTex
  let grass=box(land,surface(2,0xdfd492,73,88),0,-.154,-125,500,.27,600);grass.castShadow=false
  const asphalt=pavement(false),rock=pavement(true)

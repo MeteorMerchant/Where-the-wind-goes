@@ -103,7 +103,7 @@ function car(){
  box(shell,0xcf3931,.716*dir,.68,2.131,.364,.19,.07)
  box(shell,0xffcc74,.716*dir,.72,-2.137,.32,.172,.065)
  for(let z of [-1.395,1.425]){
- let hub=group(outside,dir*.856,.349,z),w=group(hub)
+ let joint=group(outside,dir*.856,.349,z),hub=group(joint),w=group(hub)
  tires.push(hub);w.rotation.z=PI/2
  for(let j=0;j<24;j++){let a=j*PI/12
  box(w,0x252632,.337*sin(a),0,.337*cos(a),.047,.242,.035).rotation.y=a
@@ -206,7 +206,12 @@ function car(){
  for(let i of [-1,1])box(broken,0xd4b77d,-.027,i*.164,i*.331,.015,.056,.574).rotation.x=.38
  cloth=box(broken,0xae422f,-.041,.162,-.42,.025,.28,.067)
  box(repaired,new T.MeshBasicMaterial({color:0x80bbc7,transparent:true,opacity:.18,depthWrite:false}),0,0,0,.018,.58,1.24)
- for(let i of [-1,1])box(repaired,black,0,0,i*.61,.064,.596,.04)
+ for(let i of [-1,1]){
+ box(repaired,trim,0,0,i*.61,.064,.596,.046)
+ box(repaired,trim,0,i*.268,0,.051,.043,1.26)
+ box(repaired,0xb2a78a,0,i*.194,.516,.056,.042,.254).rotation.x=-i*.694
+ }
+ for(let i=0;i<8;i++)rod(repaired,0x98b1bc,[.01,.24,.5-i*.14],[.01,.246-i*.048,.577],.0016)
  repaired.visible=false
  rounded(inside,paint(0,0x9996ab,3,1),0,.736,-.823,1.76,.38,.381)
  box(inside,wood,0,.8,-.622,1.69,.157,.023)
@@ -245,16 +250,42 @@ function car(){
  cylinder(cuff,0x7f2a25,0,-.024,0,.046,1)
  for(let i=0;i<3;i++)cylinder(cuff,i===1?0xaf4731:0x5c2928,0,-.285+i*.277,0,.047,.084)
  for(let j=0;j<24;j++)cylinder(cuff,0xc08459,.046*sin(j*PI/12),.312,.046*cos(j*PI/12),.0018,.085,4)
- batch(cuff)
- oval(hand,skin,0,0,.024,.033,.048,.028)
- for(let i=0;i<4;i++){
- let y=(i-1.5)*.019
- oval(hand,skin,-.004*dir,y,.004,.03,.0108,.021)
- oval(hand,skin,-.023*dir,y,.016,.012,.01,.018)}
- oval(hand,skin,-dir*.028,.015,.028,.013,.031,.014).rotation.z=-dir*.48
- arms.push({dir,sleeve,cuff,hand})
+ batch(cuff);cuff.scale.x=cuff.scale.z=.77;sleeve.scale.x=sleeve.scale.z=.81
+ // Loft the wrist, metacarpals and knuckle ridge using elliptical sections.
+ let xyz=[],idx=[]
+ const rows=[[.004,-.021,.093,.026,.019],[.009,-.014,.064,.031,.019],[.014,-.003,.046,.039,.023],[.019,.001,.023,.041,.019],[.022,.001,.005,.038,.012],[.022,0,-.003,.031,.006]]
+ for(let [j,[x,y,z,h,r]] of rows.entries())for(let k=0;k<20;k++){
+ let a=PI*k/10,t=j*20+k,u=j*20+(k+1)%20
+ xyz.push(dir*(x+r*cos(a)),y+h*sin(a),z+.005*cos(a))
+ if(j)idx.push(t-20,u-20,t,t,u-20,u)}
+ let palm=new T.BufferGeometry()
+ palm.setAttribute('position',new T.Float32BufferAttribute(xyz,3));palm.setIndex(idx);palm.computeVertexNormals()
+ mesh(hand,palm,skin,0,0,0)
+ let digits=group(hand)
+ function digit(points,r){
+ let curve=new T.CatmullRomCurve3(points.map(([x,y,z])=>V(dir*x,y,z)))
+ let geo=new T.TubeGeometry(curve,20,r,10,false),pos=geo.attributes.position
+ for(let i=0;i<=20;i++){
+ let center=curve.getPointAt(i/20)
+ for(let k=0;k<=10;k++){
+ let id=i*11+k,v=V().fromBufferAttribute(pos,id).sub(center).multiplyScalar(1-.23*i/20-.068*sin(i*.5)).add(center)
+ pos.setXYZ(id,v.x,v.y,v.z)}}
+ mesh(digits,geo,skin,0,0,0)
+ let tip=curve.getPoint(1)
+ oval(digits,skin,...tip.toArray(),r*.79,r*.79,r*.79)
  }
- batch(inside);batch(shell);batch(outside)
+ for(let j=0;j<4;j++){
+ let y=.031-j*.0205,l=[.97,1.07,1,.79][j]
+ digit([[.014,y,.037],[.032,y,.009],[.018,y,-.023*l],[-.006,y,-.028*l],[-.022*l,y,-.013],[-.021*l,y,.003]],.00965-j*.00048)
+ }
+ digit([[.013,.004,.052],[.002,.021,.041],[-.014,.031,.032],[-.026,.033,.022],[-.028,.032,.011]],.012)
+ batch(digits)
+ arms.push({dir,sleeve,cuff,hand,digits})
+ }
+ batch(inside);batch(shell)
+ for(let hub of tires)hub.parent.removeFromParent()
+ batch(outside)
+ for(let hub of tires)outside.add(hub.parent)
  let contact=new T.MeshBasicMaterial({color:0x101620,transparent:true,opacity:.39,depthWrite:false})
  let shade=mesh(outside,new T.PlaneGeometry(1.93,4.24),contact,0,.017,0)
  shade.rotation.x=-PI/2;shade.castShadow=false
@@ -264,12 +295,13 @@ function pose(angle,shift){
  gear.rotation.x=.25*sin(shift*PI*2)
  needle.rotation.z=2.127-speed*.1094
  const shiftAmount=Math.min(ease(shift*3.4),ease((1-shift)*3.4))
- for(let {dir,sleeve,cuff,hand} of arms){
+ for(let {dir,sleeve,cuff,hand,digits} of arms){
  let a=dir*.99-angle
  let p=V(.179*sin(a),.179*cos(a),.004).applyAxisAngle(V(1,0,0),wheel.rotation.x).add(wheel.position)
  if(dir>0)p.lerp(V(.015,.732,-.24+sin(shift*2*PI)*.06),shiftAmount)
- hand.position.copy(p);hand.rotation.z=angle*.77-dir*.48
- let A=V(-.41+dir*.277,.632,-.026),B=p.clone().add(V(.006*dir,-.025,.059))
+ hand.scale.setScalar(1.13);hand.position.copy(p);hand.rotation.set(-.29,0,angle-dir*.58,'XZY')
+ if(dir>0){hand.rotation.z=mix(angle-.58,-.37,shiftAmount);digits.rotation.y=.46*sin(shift*PI*2)**2;hand.position.y+=.042*sin(shift*PI*2)**2}
+ let A=V(-.41+dir*.277,.632,-.026),B=V(.004*dir,-.021,.09).applyQuaternion(hand.quaternion).add(hand.position)
  link(sleeve,A,B);link(cuff,B.clone().lerp(A,.159),B)
  }
 }

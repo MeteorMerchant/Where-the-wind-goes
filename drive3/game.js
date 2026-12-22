@@ -1,5 +1,28 @@
-let mode='cover',clock=0,d=0,lane=0,speed=0,turn=0,gearNo=1,shift=0,cruise=false,stopped=false,head=0,tilt=0,walkAngle=0,walkPos=V(),bob=0,drag=null,keys={},messageEnd=0,task=null,busy=false,glassFound=false,tapeFound=false,fixed=false,complete=false,seen=false
-let detail=1,hiddenUI=false,transfer=null,chase=false,followAngle=0
+let steer=0,travel=0
+// Pure pursuit follows a movable aim point. Integrate the rear axle, then recover the body centre.
+function advance(dt,direction){
+ const L=2.82,back=1.425
+ let yaw=wagon.rotation.y,x=wagon.position.x+back*sin(yaw),z=d-back*cos(yaw)
+ lane=clamp(lane-direction*min(5,speed*.68)*dt,-2.64,2.64)
+ let look=4.1+speed*.19,t=z+look
+ let goal=mix(route(t)+lane,7.05,ease((t-143)/34))
+ let dx=goal-x,dz=t-z
+ let desired=Math.atan2(2*L*(-dx*cos(yaw)-dz*sin(yaw)),dx*dx+dz*dz)
+ if(speed<.15&&direction)desired=.45*direction
+ if(speed<.15&&!direction)desired=0
+ steer+=clamp(clamp(desired,-.48,.48)-steer,-dt*1.92,dt*1.92)
+ let curvature=Math.tan(steer)/L
+ for(let tire of tires){
+ let joint=tire.parent
+ if(joint.position.z<0)joint.rotation.y=Math.atan2(L*curvature,1+joint.position.x*curvature)}
+ let ds=min(speed*dt,max(0,181-d)),angle=ds*curvature
+ travel+=ds;x-=sin(yaw+angle*.5)*ds;z+=cos(yaw+angle*.5)*ds
+ yaw+=angle;d=clamp(z+back*cos(yaw),0,181)
+ wagon.position.set(x-back*sin(yaw),.012,-d);wagon.rotation.y=yaw
+ turn=clamp(steer*5.3,-1.15,1.15)
+}
+let mode='cover',clock=0,d=0,lane=0,speed=0,turn=0,gearNo=1,shift=0,cruise=false,stopped=false,head=0,tilt=0,walkAngle=0,walkPos=V(),bob=0,drag=null,keys={},messageEnd=0,task=null,busy=false,filmFound=false,tapeFound=false,fixed=false,complete=false,seen=false
+let detail=2,hiddenUI=false,transfer=null,chase=false,followAngle=0
 function switchView(){
  if(mode!=='drive'||transfer)return
  chase=!chase;head=tilt=0;followAngle=wagon.rotation.y;buttons()
@@ -47,7 +70,7 @@ function seat(){
  else transfer=null
  action(null,null);mode='drive';head=tilt=0;buttons()
  if(fixed){say('风小了好多。今夜，总算能摊开地图了。',5);return}
- say(d<2?'前面有个加油站。先去找块合适的侧窗吧。':'按住鼠标拖动环顾，双击回正。',3.3)}
+ say(d<2?'趁这会儿天晴，去白草坡搜点物资。得先把窗封上。':'按住鼠标拖动环顾，双击回正。',5.3)}
 function rear(){if(transfer)return;if(speed>.15){say('先停稳，再到后排看看。',2);return}moveView(.86);action(null,null);speed=0;mode='rear';cruise=false;head=tilt=0;buttons()}
 function auto(){if(mode!=='drive')return;if(d>=181){say('白草坡是这次试行的终点。');return}stopped=false;cruise=!cruise;buttons()}
 function park(){if(mode==='drive'){cruise=false;stopped=true;buttons()}}
@@ -62,13 +85,13 @@ function enterWalk(){
 function interact(){if(!busy&&task&&!$('dialog').open){let fn=task;action('',null);fn()}}
 function begin(){
  audio();$('cover').hidden=true;mode='intro';clock=0;head=tilt=0;buttons()
- say('昨晚蜷在后座上睡着了。又是这阵风……',3)
+ say('连着阴了十天。今早居然晒到太阳了。',3)
 }
 function popup(map=false){
  if(mode==='cover'||$('dialog').open)return
  keys={};drag=null
  $('heading').textContent=map?'七号公路　·　白草坡':'风过旷野　/　白草坡'
- $('journal').textContent=map?'西原　'+('━'.repeat(1+Math.floor(d/18)))+'●'+('┄'.repeat(max(0,10-Math.floor(d/18))))+'　白草坡\n\n'+Math.round(d)+' m　／　'+(seen?'旧加油站 · 维修间':'公路北段')+'\n'+(fixed?'右后窗已修复。':(glassFound?'✓':'○')+' 带框侧窗　　'+(tapeFound?'✓':'○')+' 密封胶带')+'\n'+(complete?'今晚就在这里过夜。':'在维修间找到配件，带回右后车窗安装。'):'H 隐藏或显示界面，G 切换画面精度。\nV 切换驾驶视角，拖动鼠标环绕车辆。\n停车后按 E 上下车，R 查看后排。按住鼠标自由转头，双击回正。\nW 加速，A / D 转向，S 或空格刹车，C 巡航，P 停车。\n步行时用 WASD，按住 Shift 快走，靠近物件按 E。\n本次试玩的终点是白草坡维修间。'
+ $('journal').textContent=map?'西原　'+('━'.repeat(1+Math.floor(d/18)))+'●'+('┄'.repeat(max(0,10-Math.floor(d/18))))+'　白草坡\n\n'+Math.round(d)+' m　／　'+(seen?'旧加油站 · 维修间':'公路北段')+'\n'+(fixed?'右后窗已临时封好。':(filmFound?'✓':'○')+' 防水棚膜　　'+(tapeFound?'✓':'○')+' 密封胶带')+'\n'+(complete?'临时挡雨。下一站再找旧玻璃。':'在维修间找棚膜和胶带，带回去封住破窗。'):'H 隐藏或显示界面，G 切换画面精度。\nV 切换驾驶视角，拖动鼠标环绕车辆。\n停车后按 E 上下车，R 查看后排。按住鼠标自由转头，双击回正。\nW 加速，A / D 转向，S 或空格刹车，C 巡航，P 停车。\n步行时用 WASD，按住 Shift 快走，靠近物件按 E。\n本次试玩的终点是白草坡维修间。'
  $('dialog').showModal();updateAudio()
 }
 $('quality').onclick=()=>{
@@ -110,13 +133,9 @@ function drive(dt){
  if(d>126)target=min(target,Math.sqrt(max(0,6.6*(181-d))),max(0,(181-d)*.93))
  if(d>180.86&&speed<.24){speed=0;target=0;if(d!==181||cruise||!seen){d=181;seen=true;cruise=false;buttons();say('到了。下车去看看，工具应该在红顶棚后面。',4)}}
  speed+=clamp(target-speed,-(braking||stopped?7:3.9)*dt,dt*(2.1+1.5*ease(speed/4))*(shift>0?.45:1))
- speed=max(0,speed);d=min(181,d+speed*dt)
+ speed=max(0,speed)
  let direction=Number(!!(keys.a||keys.arrowleft))-Number(!!(keys.d||keys.arrowright))
- lane=clamp(lane-direction*dt*min(speed*.35,3.1),-2.9,2.9)
- let pull=ease((d-145)/36),x=route(d)+lane*(1-pull)+7.05*pull
- let heading=Math.atan2(route(d+1)-route(d-1),2)+.29*sin(PI*clamp((d-145)/36))
- wagon.position.set(x,.012,-d);wagon.rotation.y=-heading+direction*.067*clamp(speed/4)
- turn=mix(turn,direction*.88-heading*.82,1-Math.exp(-dt*5.7))
+ advance(dt,direction)
  if(shift>0){shift+=dt/1.1;if(shift>=1)shift=0}
  else if(speed>5.3&&gearNo===1||speed>11.4&&gearNo===2||speed>16.8&&gearNo===3){gearNo++;shift=.001}
  else if(gearNo>1&&speed<[0,0,3.6,9.5,15.2][gearNo]){gearNo--;shift=.001}
@@ -138,11 +157,11 @@ function walk(dt){
  bob+=move.length()*3.3;walkPos.y=1.59+.035*sin(bob)
  const dist=(x,z)=>Math.hypot(walkPos.x-x,walkPos.z-z),carDist=dist(wagon.position.x,-d)
  if(dist(12.8,-202)<9)seen=true
- if(!glassFound&&dist(11.88,-205.5)<2.2)action('E　取走带框侧窗',()=>{glassFound=true;spare.visible=false;say(tapeFound?'配件齐了。回到车的右后方安装。':'孔位对得上。还需要一卷密封胶带。')})
- else if(!tapeFound&&dist(13.85,-205.5)<2.2)action('E　取走密封胶带',()=>{tapeFound=true;tape.visible=false;say(glassFound?'配件齐了。回到车的右后方安装。':'还缺一块带框玻璃。')})
- else if(!fixed&&dist(wagon.position.x+.95,1.05-d)<1.95)action(glassFound&&tapeFound?'E　安装右后窗':'E　查看破损',()=>{
- if(glassFound&&tapeFound){broken.visible=false;repaired.visible=true;fixed=true;complete=true;say('玻璃装好了。风终于安静下来。今晚就在这里过夜吧。',6)}
- else say('这里需要带框玻璃和防水胶带。')})
+ if(!filmFound&&dist(11.88,-205.5)<2.2)action('E　取走防水棚膜',()=>{filmFound=true;spare.visible=false;say(tapeFound?'配件齐了。回到车的右后方封窗。':'这卷棚膜够宽。沿窗框裁一块，再找点胶带。')})
+ else if(!tapeFound&&dist(13.85,-205.5)<2.2)action('E　取走密封胶带',()=>{tapeFound=true;tape.visible=false;say(filmFound?'配件齐了。回到车的右后方封窗。':'再找块能挡雨的薄膜。')})
+ else if(!fixed&&dist(wagon.position.x+.95,1.05-d)<1.95)action(filmFound&&tapeFound?'E　裁膜封窗':'E　查看破损',()=>{
+ if(filmFound&&tapeFound){broken.visible=false;repaired.visible=true;fixed=true;complete=true;say('裁掉多余的膜，四边压牢。还得找块真正的玻璃。',6)}
+ else say('这里需要棚膜和防水胶带。')})
  else if(carDist<3.05)action('E　坐回驾驶位',seat)
  else action(null,null)
 }
@@ -154,7 +173,7 @@ function camera(){
  pilot.visible=third
  let fov=third?51:mode==='walk'?65:68
  if(cam.fov!==fov){cam.fov=fov;cam.updateProjectionMatrix()}
- for(let tire of tires)tire.rotation.x=-d/.35
+ for(let tire of tires)tire.rotation.x=-travel/.35
  if(mode==='drive')followAngle+= (wagon.rotation.y-followAngle)*(1-Math.exp(-7*elapsed))
  cloth.rotation.x=.28*sin(clock*(fixed?1:5))
  if(mode==='walk'){cam.position.copy(walkPos);cam.rotation.set(tilt-.08,head,0,'YXZ')}
@@ -202,14 +221,14 @@ function frame(ms){
  elapsed=dt;clock+=dt
  if(clock>messageEnd)$('msg').hidden=true
  if(mode==='intro'){
- if(clock>2.94&&clock<3.8&&messageEnd<=3.1)say('冰雹把右后窗打穿了。胶带只撑了一夜。',5.8)
+ if(clock>2.94&&clock<3.8&&messageEnd<=3.1)say('昨晚那阵冰雹打穿了右后窗。座垫还湿着。',5.8)
  if(clock>4.55)action('E　坐到驾驶位',seat)
  }else if(mode==='drive'&&!transfer)drive(dt)
  else if(transfer)action(null,null)
  else if(mode==='walk')walk(dt)
  else action('E　坐回驾驶位',seat)
  camera();updateAudio()
- let info=mode==='drive'?'白草坡　'+Math.ceil(181-d)+' m <span>'+Math.round(speed*3.6)+' km/h　D'+gearNo+'</span>':mode==='walk'?(fixed?'后窗已修复':glassFound&&tapeFound?'回到车辆右后方':seen?'寻找维修间的配件':'沿公路向前')+' <span>物资 '+(Number(glassFound)+Number(tapeFound))+'/2</span>':'西原　<span>06:10</span>'
+ let info=mode==='drive'?'白草坡　'+Math.ceil(181-d)+' m <span>'+Math.round(speed*3.6)+' km/h　D'+gearNo+'</span>':mode==='walk'?(fixed?'后窗已临时封好':filmFound&&tapeFound?'回到车辆右后方':seen?'寻找维修间的配件':'沿公路向前')+' <span>物资 '+(Number(filmFound)+Number(tapeFound))+'/2</span>':'西原　<span>06:10</span>'
  if(info!==lastInfo){$('nav').innerHTML=info;lastInfo=info}
  if(!chase)reflectRoad()
  paintFrame()

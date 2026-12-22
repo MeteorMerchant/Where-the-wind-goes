@@ -67,10 +67,14 @@ function station(){
  for(let x of [11,15])box(b,new T.MeshBasicMaterial({color:0xffe5a8}),x,3.42,-204,.19,.15,1.64)
  const light=new T.PointLight(0xffd08d,22,8);light.position.set(12.6,2.86,-204.9);scene.add(light)
  spare.position.set(11.88,1.47,-205.76)
- for(let i of [-1,1]){box(spare,gold,i*.59,0,0,.08,.77,.09);box(spare,gold,0,i*.36,0,1.2,.065,.09)}
- rounded(spare,black,0,0,.004,1.157,.701,.076,.033)
- face(spare,paint(7),0,0,.048,1.075,.608)
- for(let i of [-1,1])for(let k of [-1,1])oval(spare,chrome,i*.59,k*.322,.043,.012,.012,.009)
+ // Salvage a roll of heavy translucent greenhouse film.
+ spare.position.y=1.224
+ cylinder(spare,0x9dbac1,0,0,0,.146,1.13,36).rotation.z=PI/2
+ for(let x of [-.57,.57]){
+ cylinder(spare,wood,x,0,0,.072,.068).rotation.z=PI/2
+ cylinder(spare,black,x*1.065,0,0,.046,.012).rotation.z=PI/2
+ ring(spare,cream,x*.62,0,0,.145,.012).rotation.y=PI/2}
+ label(spare,'PE   •   2 m',0,.012,.146,.32,.106)
  spare.rotation.x=-.118;spare.rotation.y=.092
  ring(tape,black,0,0,0,.118,.055).rotation.x=PI/2;tape.position.set(13.85,1.14,-205.64)
 
