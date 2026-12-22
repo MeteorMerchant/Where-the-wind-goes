@@ -1,0 +1,7 @@
+const fs=require("fs"), path=require('path')
+process.chdir(__dirname)
+const read=f=>fs.readFileSync(f,'utf8')
+let html=read('index.html').replace('/*STYLE*/',read('style.css')).replace('/*GAME*/',[read('sound.js'),read('drive.js'),read('game.js')].join('\n'))
+for(const name of ['main','map']) html=html.replace('@'+name+'@',read(name+'.txt').trim())
+fs.writeFileSync('../outputs/风过旷野.html',html)
+console.log(html.length)
