@@ -4,8 +4,8 @@ const clamp=(n,a=0,b=1)=>max(a,min(n,b)),mix=(a,b,t)=>a+(b-a)*t,ease=t=>clamp(t)
 const renderer=new T.WebGLRenderer({canvas:$('world'),antialias:true,powerPreference:'high-performance'})
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap
 const scene=new T.Scene(),cam=new T.PerspectiveCamera(68,1,.025,800)
-scene.background=new T.Color(0xbad3df);scene.fog=new T.FogExp2(0xbad0dd,.0082)
-const sun=new T.DirectionalLight(0xffe1b0,2.15),hemi=new T.HemisphereLight(0xfff9ed,0xb9b4bd,1.71)
+scene.background=new T.Color(0xbad3df);scene.fog=new T.FogExp2(0x94b3d7,.0054)
+const sun=new T.DirectionalLight(0xffe5bb,2.28),hemi=new T.HemisphereLight(0xfff8ee,0xa6a7d1,1.42)
 scene.add(sun,hemi,sun.target);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048)
 Object.assign(sun.shadow.camera,{left:-27,right:27,top:27,bottom:-27,near:.5,far:135});sun.shadow.camera.updateProjectionMatrix();sun.shadow.bias=-.00016;sun.shadow.normalBias=.014
 function resize(){let w=innerWidth,h=innerHeight;cam.aspect=w/h;cam.updateProjectionMatrix();renderer.setPixelRatio(min(devicePixelRatio,2560/w,1600/h));renderer.setSize(w,h,false)}
@@ -41,7 +41,7 @@ function batch(g){
  remove.forEach(m=>m.removeFromParent())
  data.forEach((d,c)=>{let b=new T.BufferGeometry();for(let [k,t,n] of [['position',d.p,3],['normal',d.n,3],['uv',d.uv,2]])b.setAttribute(k,new T.Float32BufferAttribute(t,n));mesh(g,b,c,0,0,0)})
 }
-const cream=surface(1,0xfff5db),rust=surface(1,0xc25134),wood=surface(3,0xd4b18e),gold=surface(1,0xffbd47),petrol=surface(1,0x416461),black=0x212936,leather=0x533832,chrome=0xb3ad99
+const cream=surface(1,0xfff5db),rust=surface(1,0xc25134),wood=surface(3,0xd4b18e),gold=surface(1,0xffdc7e),petrol=surface(1,0x416461),black=0x212936,leather=0x533832,chrome=0xb3ad99
 const land=group(scene),wagon=group(scene),inside=group(wagon),shell=group(wagon),outside=group(wagon),view=group(wagon)
 const route=d=>d<138?5.2*(1-cos((138-d)*PI/69)):0
 const stationZ=-199, obstacles=[]
@@ -49,10 +49,10 @@ function wall(p,c,x,y,z,w,h,d){box(p,c,x,y,z,w,h,d);obstacles.push([x-w/2-.27,x+
 function landscape(){
  const skyTex=new T.Texture($('sky'));skyTex.colorSpace=T.SRGBColorSpace;skyTex.wrapS=T.MirroredRepeatWrapping;skyTex.needsUpdate=true
  let geo=new T.SphereGeometry(510,80,48),uv=geo.attributes.uv
- for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*3.8+.15,clamp((uv.getY(i)-.5)*3.12+.095))
- let sky=mesh(scene,geo,new T.MeshBasicMaterial({map:skyTex,side:T.BackSide,fog:false}),0,0,0);sky.castShadow=sky.receiveShadow=false;scene.userData.sky=sky
- let grass=box(land,surface(2,0xe8d99e,50,70),0,-.154,-125,500,.27,600);grass.castShadow=false
- const asphalt=surface(0,0xaaa9a7,1,1.5),rock=surface(0,0xe9d8b3,3,3)
+ for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*4.0+.7,clamp((uv.getY(i)-.5)*3.41+.131))
+ let sky=mesh(scene,geo,new T.MeshBasicMaterial({map:skyTex,side:T.BackSide,fog:false}),0,0,0);sky.castShadow=sky.receiveShadow=false;scene.userData.sky=sky;scene.userData.clouds=skyTex
+ let grass=box(land,surface(2,0xdfd492,73,88),0,-.154,-125,500,.27,600);grass.castShadow=false
+ const asphalt=pavement(false),rock=pavement(true)
  for(let d=-177;d<401;d+=3){
  let x=route(d),x2=route(d+3),mx=(x+x2)/2,ang=-Math.atan2(x2-x,3),len=Math.hypot(3,x2-x)
  function strip(c,y,w,l,offset){
@@ -60,57 +60,25 @@ function landscape(){
  for(let at of [d,d+Math.min(3,l*3/len)]){
  let theta=-Math.atan2(route(at+1)-route(at-1),2)
  for(let shift of [-w*.5,w*.5])verts.push(route(at)+(offset+shift)*cos(theta),y+.01,-at-(offset+shift)*sin(theta))}
- let g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(verts,3));g.setAttribute('uv',new T.Float32BufferAttribute([0,0,1,0,0,1,1,1],2));g.setIndex([0,1,2,1,3,2]);g.computeVertexNormals();mesh(land,g,c,0,0,0)}
- strip(asphalt,.008,8.6,len+.18,0)
- if((d/3)%3===0)strip(0xeee1bb,.023,.12,len*.85,0)
- for(let side of [-1,1])strip(0xe3dabc,.02,.09,len+.12,side*4.04)
+ let g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(verts,3));g.setAttribute('uv',new T.Float32BufferAttribute([0,d/30,1,d/30,0,(d+3)/30,1,(d+3)/30],2));g.setIndex([0,1,2,1,3,2]);g.computeVertexNormals();mesh(land,g,c,0,0,0)}
+ strip(asphalt,.008,8.94,len+.18,0)
  }
  box(land,rock,14,-.044,-194,23,.11,43)
  for(let d=-24;d<380;d+=28){
  let x=route(d)-6,nx=route(d+28)-6
- cylinder(land,wood,x,3.9,-d,.115,7.8,9)
+ obstacles.push([x-.35,x+.35,-d-.35,-d+.35])
+ cylinder(land,wood,x,3.9,-d,.115,7.8,12)
+ for(let y of [1,1.23,5.62,6.24,7.04])cylinder(land,black,x,y,-d,.124,.055)
+ for(let i of [-1,1])rod(land,trim,[x,6.52,-d],[x+.86*i,7.33,-d],.033)
+ box(land,black,x,1.6,-d,.24,.34,.244)
+ box(land,cream,x,1.66,-d,.247,.155,.25)
+ if(d%56===4){box(land,petrol,x-.36,6.19,-d,.4,.75,.37)
+ for(let i=0;i<8;i++)box(land,trim,x-.52+i*.046,6.19,-d+.217,.019,.63,.066)}
  box(land,leather,x,7.35,-d,2.6,.13,.15)
  for(let j of [-1,0,1]){
- cylinder(land,black,x+j,7.49,-d,.075,.24,8)
+ cylinder(land,black,x+j,7.49,-d,.052,.24,8);for(let k=0;k<3;k++)cylinder(land,petrol,x+j,7.47+k*.06,-d,.089,.037,8)
  for(let k=0;k<12;k++){let pt=t=>[mix(x,nx,t)+j,7.57-1.04*sin(t*PI),-d-t*28];rod(land,black,pt(k/12),pt((k+1)/12),.019,5)}
  }
  }
- for(let i=0;i<120;i++){
- let a=rnd()*PI*2,r=105+rnd()*115,x=r*sin(a),z=r*cos(a)-150
- if(abs(x)<46)continue
- let m=mesh(land,new T.IcosahedronGeometry(1,1),[0x597986,0x627e85,0x78866b][i%3],x+Math.sign(x)*73,-9,z);m.scale.set(31+rnd()*47,17+rnd()*30,31+rnd()*45)
- }
- for(let side of [-1,1])for(let i=0;i<33;i++){
- let m=mesh(land,new T.IcosahedronGeometry(1,1),[0x566e78,0x627889,0x758070][i%3],side*(77+18*sin(i*2.1)),-9,-i*16+92)
- m.scale.set(24+9*sin(i),14+5*cos(i*1.14),26)}
- for(let i=0;i<500;i++){
- let z=rnd()*365-320,x=route(-z)+(rnd()<.5?-1:1)*(9+rnd()*112)
- if(x>0&&x<34&&z<-163&&z>-234)continue
- let h=1.6+rnd()*9
- cylinder(land,leather,x,h*.31,z,h*.029,h*.65,6)
- for(let j=0;j<4;j++){
- let m=mesh(land,new T.DodecahedronGeometry(1,0),[0x384f37,0x637136,0x425f43,0x819046][j],x+(rnd()-.5)*h*.41,h*(.55+j*.11),z+(rnd()-.5)*h*.42)
- m.scale.set(h*(.32-j*.036),h*.28,h*.31)}
- }
- for(let i=0;i<47;i++){
- let z=-i*7.1,x=route(-z)-4.55
- box(land,cream,x,.39,z,.14,.88,.14);box(land,rust,x,.67,z,.16,.13,.16)
- }
- let pts=[],colors=[]
- for(let i=0;i<57000;i++){
- let z=rnd()*302-269,x=route(-z)+(rnd()<.5?-1:1)*(4.3+Math.pow(rnd(),1.8)*31)
- if(x>2&&x<26&&z<-172&&z>-216)continue
- let h=(.23+rnd()*.46)*(.75+.17*sin(z*1.4+x)+.15*cos(x*3)),w=.018+rnd()*.051,c=new T.Color([0xdcc267,0x7e923d,0xa5a643,0xcbaa55,0xfae5a2,0x879742][i%6])
- let tip=x+h*(.27+.25*sin(i)),end=z+.16*cos(i)
- pts.push(x-w,-.03,z,x+w,-.03,z+.043,tip,h,end)
- if(i%5===0){
- pts.push(tip-.02,h*.92,end,tip+.012,h*.92,end,tip+.041,h+.085,end+.014)
- for(let j=0;j<3;j++)colors.push(.9,.76,.43)}
- for(let t of [.47,.65,1.1])colors.push(c.r*t,c.g*t,c.b*t)
- }
- let b=new T.BufferGeometry();b.setAttribute('position',new T.Float32BufferAttribute(pts,3));b.setAttribute('color',new T.Float32BufferAttribute(colors,3))
- let field=mesh(scene,b,new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide}),0,0,0);field.castShadow=false
- let breeze={value:0};scene.userData.breeze=breeze
- field.material.onBeforeCompile=s=>{s.uniforms.breeze=breeze;s.vertexShader='uniform float breeze;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\ntransformed.x+=max(position.y,0.)*.19*sin(position.x*.56+position.z*.82+breeze);')}
- batch(land)
+ ranges();summer();batch(land)
 }

@@ -1,28 +1,43 @@
 const broken=group(wagon,.891,1.185,1.05),repaired=group(wagon,.891,1.185,1.05),wheel=group(wagon,-.41,.89,-.465),gear=group(wagon,.015,.48,-.24)
 const arms=[],skin=0xe9a77a,red=0xb93023,trim=0x303d43
 let needle,cloth,shifter
-const mirrorBuffer=new T.WebGLRenderTarget(384,112),mirrorCam=new T.PerspectiveCamera(23,384/112,.05,790)
+const tires=[],pilot=group(wagon)
+const mirrorBuffer=new T.WebGLRenderTarget(576,168),mirrorCam=new T.PerspectiveCamera(23,384/112,.05,790)
 const silver=new T.MeshBasicMaterial({map:mirrorBuffer.texture,color:0xcbd9e4})
-let mirrorTime=-1
+const mirrors=[-1,1].map(dir=>{
+ let target=new T.WebGLRenderTarget(208,112),material=new T.MeshBasicMaterial({map:target.texture,color:0xc4dfec})
+ return {dir,target,material,eye:new T.PerspectiveCamera(37,208/112,.05,450)}
+})
+let mirrorTime=-1,lastD=-1
 function reflectRoad(){
  if(mode!=='drive'||clock-mirrorTime<.075&&clock>=mirrorTime)return
  mirrorTime=clock
  mirrorCam.position.copy(wagon.localToWorld(V(0,1.267,2.24)))
  mirrorCam.rotation.set(-.04,wagon.rotation.y+PI,0,'YXZ')
  renderer.shadowMap.autoUpdate=false;renderer.setRenderTarget(mirrorBuffer)
- silver.visible=false;renderer.render(scene,mirrorCam);silver.visible=true;renderer.setRenderTarget(null);renderer.shadowMap.autoUpdate=true
+ silver.visible=false
+ for(let s of mirrors)s.material.visible=false
+ renderer.render(scene,mirrorCam)
+ for(let {dir,target,eye} of mirrors){
+ if(abs(lastD-d)<.013&&lastD>=0)continue
+ eye.position.copy(wagon.localToWorld(V(1.088*dir,1.049,-.801)))
+ eye.rotation.set(-.126,wagon.rotation.y+PI+.302*dir,0,'YXZ')
+ renderer.setRenderTarget(target);renderer.render(scene,eye)
+ }
+ lastD=d;silver.visible=true;for(let s of mirrors)s.material.visible=true
+ renderer.setRenderTarget(null);renderer.shadowMap.autoUpdate=true
 }
 function reflection(p,x,y,z,w,h,u,v){
  let g=new T.PlaneGeometry(w,h),uv=g.attributes.uv
  for(let i=0;i<4;i++)uv.setX(i,u+(1-uv.getX(i))*v)
- let m=mesh(p,g,silver,x,y,z);m.castShadow=m.receiveShadow=false
+ let m=mesh(p,g,x===0?silver:mirrors[x<0?0:1].material,x,y,z);m.castShadow=m.receiveShadow=false
 }
 function car(){
  box(shell,gold,0,.61,0,1.86,.57,4.25)
- box(shell,gold,0,1.56,.38,1.83,.09,3.13)
+ rounded(shell,gold,0,1.56,.38,1.83,.09,3.13,.04)
  box(shell,0xb6a487,0,1.514,.38,1.73,.03,3.03)
  // Rubber seals and daylight reflected in the intact windows.
- let pane=new T.MeshBasicMaterial({color:0x98cfe8,transparent:true,opacity:.118,side:T.DoubleSide,depthWrite:false})
+ let pane=new T.MeshBasicMaterial({color:0x98cfe8,transparent:true,opacity:.053,side:T.DoubleSide,depthWrite:false})
  for(let s of [-1,1]){
  let x=s*.906
  for(let z of [-.316,1.02]){
@@ -39,12 +54,20 @@ function car(){
  for(let i=0;i<15;i++){
  let a=(i-7)*.195
  box(outside,trim,s*.957,.35+.378*cos(a),z+.378*sin(a),.071,.046,.086).rotation.x=a}
- for(let i=0;i<6;i++)rod(outside,black,[s*.992,.349+.148*sin(i*PI/3),z+.148*cos(i*PI/3)],[s*1.001,.349+.148*sin(i*PI/3),z+.148*cos(i*PI/3)],.025)
+
  }
  box(outside,0xf7aa49,s*.716,.724,2.174,.347,.056,.013)
  box(outside,chrome,s*.716,.611,2.174,.347,.023,.013)
  }
- box(shell,pane,0,1.205,1.961,1.734,.581,.012).rotation.x=-.238
+ face(shell,pane,0,1.205,1.961,1.734,.581).rotation.x=-.238
+ for(let i of [-1,1]){
+ rod(shell,black,[i*.838,.929,2.044],[i*.838,1.47,1.912],.019)
+ box(outside,trim,i*.82,1.557,.39,.025,.022,3.068)
+ box(outside,chrome,i*.935,.879,.12,.021,.024,3.891)
+ box(outside,black,i*.875,.413,2.222,.106,.129,.043)
+ for(let j=0;j<2;j++)box(outside,chrome,i*.741,.654+j*.058,2.181,.331,.008,.014)
+ }
+ box(outside,black,.25,.99,2.033,.56,.016,.024).rotation.z=.079
  box(shell,black,0,1.473,1.895,1.77,.04,.036)
  box(shell,black,0,.929,2.04,1.77,.034,.036)
  box(outside,chrome,0,.808,2.138,.49,.042,.078)
@@ -52,7 +75,8 @@ function car(){
  for(let i=0;i<5;i++)box(outside,chrome,0,.571+i*.052,-2.169,.989,.01,.015)
  // Cockpit mirror, sun visor, radio vents and wipers.
  rod(inside,trim,[0,1.495,-.918],[0,1.405,-.841],.012)
- box(inside,black,0,1.392,-.836,.279,.086,.035)
+ rounded(inside,chrome,0,1.392,-.836,.291,.092,.04)
+ rounded(inside,black,0,1.392,-.822,.281,.083,.019)
  reflection(inside,0,1.393,-.812,.257,.068,0,1)
  box(inside,0xbaa88b,-.447,1.482,-.927,.622,.032,.26)
  for(let s of [-1,1]){
@@ -72,12 +96,20 @@ function car(){
  box(shell,black,x,.913,.3,.074,.04,3.32)
  box(shell,gold,x*1.044,.74,0,.021,.038,4.12)
  box(shell,chrome,x*1.053,.81,.074,.036,.038,.21)
- box(shell,black,x*1.18,1.02,-.893,.22,.123,.099)
- reflection(shell,x*1.18,1.02,-.831,.186,.096,dir<0?.05:.48,.47)
+ rod(shell,chrome,[x,.935,-.806],[x*1.18,1.011,-.9],.019)
+ rounded(shell,chrome,x*1.18,1.02,-.893,.228,.131,.099,.03)
+ rounded(shell,black,x*1.18,1.02,-.853,.211,.116,.04)
+ reflection(shell,x*1.18,1.02,-.831,.186,.096,0,1)
  box(shell,0xcf3931,.716*dir,.68,2.131,.364,.19,.07)
  box(shell,0xffcc74,.716*dir,.72,-2.137,.32,.172,.065)
  for(let z of [-1.395,1.425]){
- let w=group(outside,dir*.856,.349,z);w.rotation.z=PI/2
+ let hub=group(outside,dir*.856,.349,z),w=group(hub)
+ tires.push(hub);w.rotation.z=PI/2
+ for(let j=0;j<24;j++){let a=j*PI/12
+ box(w,0x252632,.337*sin(a),0,.337*cos(a),.047,.242,.035).rotation.y=a
+ if(j%3===0)cylinder(w,black,.148*sin(a),-dir*.127,.148*cos(a),.025,.019,8)}
+ for(let r of [.096,.211,.243,.311])ring(w,r>.22?0x343236:chrome,0,-dir*.125,0,r,.008).rotation.x=PI/2
+ batch(w)
  cylinder(w,0x252834,0,0,0,.35,.24,32)
  cylinder(w,0xa7a99e,0,0,0,.216,.252,28)
  cylinder(w,0x535760,0,0,0,.12,.271,16)
@@ -87,13 +119,47 @@ function car(){
  box(inside,leather,dir*.799,.747,z,.073,.073,.53)
  box(inside,chrome,dir*.782,.845,z,.06,.033,.18)}
  }
- box(shell,black,0,.416,2.155,1.92,.115,.104)
+ rounded(shell,black,0,.416,2.155,1.92,.115,.104,.04)
+ box(shell,chrome,0,.435,2.209,1.81,.029,.008)
+ box(shell,trim,0,.649,2.134,.546,.183,.013)
+ for(let i of [-1,1]){
+ rounded(outside,trim,i*.71,.68,2.133,.392,.224,.055)
+ box(outside,black,i*.498,.675,2.135,.012,.402,.012)
+ box(outside,black,i*.762,.31,1.79,.31,.39,.05)
+ for(let j=0;j<13;j++)box(outside,j%3?0xda4d35:0x9f352d,i*.716+(j-6)*.025,.662,2.17,.008,.065,.012)
+ box(outside,cream,i*.501,1.824,1.188,.047,.067,.013)
+ }
+ for(let j=0;j<5;j++)box(outside,0x62432b,.285+j*.102,.817,2.136,.054,.018,.009)
+ rod(outside,trim,[-.58,.272,1.76],[-.58,.272,2.22],.061)
+ rod(outside,black,[-.58,.272,2.219],[-.58,.272,2.23],.044)
  box(shell,black,0,.416,-2.155,1.92,.115,.104)
  box(shell,trim,0,.682,-2.14,1.05,.267,.04)
- label(shell,'W  •  07',0,.645,2.143,.43,.119,'#decdb1','#1f322d')
+ label(shell,'W  •  07',0,.645,2.15,.493,.136,'#decdb1','#1f322d')
  for(let j=0;j<3;j++)box(outside,black,0,1.666,-.32+j*.82,1.63,.054,.058)
  for(let dir of [-1,1])box(outside,black,.78*dir,1.67,.5,.064,.088,1.98)
- box(outside,wood,.15,1.83,.75,1.04,.28,.82)
+ rounded(outside,paint(0),.15,1.84,.75,1.04,.262,.82,.05)
+ for(let j=0;j<6;j++)box(outside,chrome,.15,1.771+j*.021,1.163,.816,.009,.007)
+ rounded(outside,paint(3),-.1,1.876,-.072,1.11,.33,.618,.06)
+ for(let s of [-1,1]){
+ box(outside,trim,s*.749,1.765,.52,.043,.051,1.98)
+ for(let z of [-.37,.46,1.4])cylinder(outside,trim,s*.749,1.727,z,.026,.17)
+ box(outside,chrome,-.1+s*.317,1.892,-.072,.051,.332,.627)}
+ let roll=cylinder(outside,0x996b3a,-.545,1.868,.79,.164,.812,24);roll.rotation.x=PI/2
+ for(let r of [.073,.128,.155])ring(outside,0x624533,-.545,1.868,1.2,r,.009)
+ for(let z of [.553,1.003])ring(outside,trim,-.545,1.868,z,.155,.021)
+ rod(outside,black,[.734,1.583,1.382],[.721,2.296,1.652],.008)
+ rounded(outside,0x76503c,0,.648,2.128,1.07,.22,.025)
+ for(let s of [-1,1]){
+ box(outside,chrome,.676*s,1.494,1.953,.166,.043,.047)
+ for(let i=0;i<5;i++)box(outside,trim,s*.933,1.055+i*.055,1.801,.015,.029,.092)
+ }
+ rounded(outside,0x643933,-.17,1.886,1.203,.099,.083,.022)
+ box(outside,chrome,-.17,1.887,1.219,.063,.048,.009)
+ oval(pilot,red,-.41,.96,.088,.205,.268,.127)
+ oval(pilot,skin,-.41,1.254,.014,.102,.127,.109)
+ oval(pilot,0x272333,-.41,1.292,.046,.132,.135,.129)
+ for(let i=-3;i<=3;i++)oval(pilot,0x362b37,-.41+i*.032,1.232,.129,.039,.115,.048).rotation.z=i*.12
+ for(let s of [-1,1])rod(pilot,red,[-.41+s*.158,1.054,.092],[-.41+s*.277,.632,-.026],.061)
  for(let x of [-.18,.49])box(outside,leather,x,1.836,.75,.054,.296,.85)
  // Lower floor only visible from inside.
  shell.children[0].scale.y=.145;shell.children[0].position.y=.39
@@ -102,17 +168,18 @@ function car(){
  for(let dir of [-1,1]){
  let x=dir*.416
  box(inside,trim,x,.553,.012,.65,.17,.56)
- box(inside,0x8a6046,x,.653,.012,.636,.1,.55)
+ rounded(inside,paint(3),x,.653,.012,.636,.1,.55)
  box(inside,leather,x,.89,.33,.64,.62,.13).rotation.x=.12
- for(let i=-2;i<=2;i++)box(inside,0x896048,x+i*.111,.895,.256,.102,.55,.056).rotation.x=.12
+ for(let i=-2;i<=2;i++)rounded(inside,paint(3),x+i*.111,.895,.256,.102,.55,.056).rotation.x=.12
  for(let i of [-1,1])cylinder(inside,chrome,x+i*.12,1.23,.377,.012,.14)
  oval(inside,leather,x,1.302,.388,.223,.102,.079)
  }
  box(inside,leather,0,.615,1.187,1.59,.267,.65)
  box(inside,leather,0,.938,1.493,1.57,.567,.15)
  for(let i=-6;i<=6;i++){
- box(inside,0x8a5f45,i*.113,.97,1.406,.105,.453,.053)
- box(inside,0x94644c,i*.113,.751,1.16,.106,.034,.497)}
+ rounded(inside,paint(3,0xffebd6,.125,1),i*.113,.97,1.406,.114,.468,.063)
+ rounded(inside,paint(3,0xffebd6,.125,1),i*.113,.751,1.16,.114,.044,.535)
+ for(let y of [.746,1.19])box(inside,0xb88a62,i*.113,y,1.37,.113,.005,.005)}
  for(let x of [-.52,.52])oval(inside,leather,x,1.27,1.483,.213,.102,.076)
  box(inside,0x455e57,-.549,.879,1.191,.329,.225,.235)
  box(inside,0xae874d,-.549,.893,1.067,.288,.117,.037)
@@ -141,17 +208,25 @@ function car(){
  box(repaired,new T.MeshBasicMaterial({color:0x80bbc7,transparent:true,opacity:.18,depthWrite:false}),0,0,0,.018,.58,1.24)
  for(let i of [-1,1])box(repaired,black,0,0,i*.61,.064,.596,.04)
  repaired.visible=false
- box(inside,trim,0,.736,-.823,1.76,.38,.381)
+ rounded(inside,paint(0,0x9996ab,3,1),0,.736,-.823,1.76,.38,.381)
  box(inside,wood,0,.8,-.622,1.69,.157,.023)
  box(inside,black,-.41,.91,-.669,.59,.217,.13)
  for(let x of [-.54,-.286]){
  let dial=group(inside,x,.908,-.593)
- ring(dial,chrome,0,0,0,.091,.005)
+ face(dial,paint(5),0,0,.006,.192,.192)
+ ring(dial,chrome,0,0,.008,.094,.003)
  for(let k=0;k<=22;k++){let a=(k/22-.5)*4.56
  box(dial,0xf5d5a2,.076*sin(a),.076*cos(a),.003,.0028,k%2?.009:.017,.004).rotation.z=-a}
  }
  needle=group(wagon,-.54,.908,-.58);box(needle,0xf78849,0,.035,0,.004,.075,.006)
- label(inside,'FM    93.6',.023,.807,-.601,.28,.067,'#182128','#ffd994',89)
+ rounded(inside,black,.023,.771,-.596,.342,.237,.041)
+ face(inside,paint(4),.023,.771,-.572,.323,.222)
+ for(let x of [-.717,.27]){
+ rounded(inside,trim,x,.808,-.59,.109,.169,.052)
+ for(let i=0;i<7;i++)box(inside,black,x,.75+i*.019,-.56,.092,.01,.018)}
+ for(let i=0;i<48;i++){let a=i/24*PI
+ box(wheel,0x986446,.178*sin(a),.178*cos(a),.014,.006,.003,.004).rotation.z=-a}
+ ring(wheel,black,0,0,0,.16,.003)
  for(let j=0;j<6;j++)box(inside,black,-.101+j*.047,.728,-.592,.038,.036,.029)
  for(let j of [-1,1])oval(inside,black,.023+j*.181,.8,-.591,.034,.034,.025)
  box(inside,trim,0,.53,-.195,.187,.175,.527)
@@ -164,7 +239,13 @@ function car(){
  oval(wheel,black,0,0,.01,.062,.043,.024)
  oval(wheel,0xd1a261,0,0,.034,.021,.018,.004)
  for(let dir of [-1,1]){
- let sleeve=cylinder(view,red,0,0,0,.05,1),cuff=cylinder(view,0x872d25,0,0,0,.046,1),hand=group(view)
+ let sleeve=group(view),cuff=group(view),hand=group(view)
+ let points=[[.068,-.50],[.065,-.25],[.059,.045],[.066,.085],[.058,.132],[.059,.21],[.064,.245],[.054,.298],[.060,.33],[.054,.366],[.043,.385],[.043,.431]].map(([x,y])=>new T.Vector2(x,y))
+ mesh(sleeve,new T.LatheGeometry(points,24),paint(3,0xff8063,2,1),0,0,0)
+ cylinder(cuff,0x7f2a25,0,-.024,0,.046,1)
+ for(let i=0;i<3;i++)cylinder(cuff,i===1?0xaf4731:0x5c2928,0,-.285+i*.277,0,.047,.084)
+ for(let j=0;j<24;j++)cylinder(cuff,0xc08459,.046*sin(j*PI/12),.312,.046*cos(j*PI/12),.0018,.085,4)
+ batch(cuff)
  oval(hand,skin,0,0,.024,.033,.048,.028)
  for(let i=0;i<4;i++){
  let y=(i-1.5)*.019
@@ -181,7 +262,7 @@ function car(){
 function pose(angle,shift){
  wheel.rotation.order='XZY';wheel.rotation.z=angle
  gear.rotation.x=.25*sin(shift*PI*2)
- needle.rotation.z=2.26-speed*.217
+ needle.rotation.z=2.127-speed*.1094
  const shiftAmount=Math.min(ease(shift*3.4),ease((1-shift)*3.4))
  for(let {dir,sleeve,cuff,hand} of arms){
  let a=dir*.99-angle
@@ -189,6 +270,6 @@ function pose(angle,shift){
  if(dir>0)p.lerp(V(.015,.732,-.24+sin(shift*2*PI)*.06),shiftAmount)
  hand.position.copy(p);hand.rotation.z=angle*.77-dir*.48
  let A=V(-.41+dir*.277,.632,-.026),B=p.clone().add(V(.006*dir,-.025,.059))
- link(sleeve,A,B);link(cuff,B.clone().lerp(A,.115),B)
+ link(sleeve,A,B);link(cuff,B.clone().lerp(A,.159),B)
  }
 }

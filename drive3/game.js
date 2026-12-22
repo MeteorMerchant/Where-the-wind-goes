@@ -1,7 +1,13 @@
 let mode='cover',clock=0,d=0,lane=0,speed=0,turn=0,gearNo=1,shift=0,cruise=false,stopped=false,head=0,tilt=0,walkAngle=0,walkPos=V(),bob=0,drag=null,keys={},messageEnd=0,task=null,busy=false,glassFound=false,tapeFound=false,fixed=false,complete=false,seen=false
-let transfer=null
+let detail=1,hiddenUI=false,transfer=null,chase=false,followAngle=0
+function switchView(){
+ if(mode!=='drive'||transfer)return
+ chase=!chase;head=tilt=0;followAngle=wagon.rotation.y;buttons()
+}
 function moveView(seconds){
- transfer={start:clock,seconds,p:cam.position.clone(),q:cam.quaternion.clone()}
+ // Walk/drive changes are cuts at the door. Only move the eye through the aisle between seats.
+ if(mode==='walk'||mode==='drive'&&seconds===.62||chase){transfer=null;return}
+ transfer={start:clock,seconds:1.28,fromRear:mode!=='drive',p:wagon.worldToLocal(cam.position.clone()),q:cam.quaternion.clone()}
 }
 let ac,engine,gain,wind,muted=false,music,beat=0,nextBeat=0
 function audio(){
@@ -31,9 +37,9 @@ function updateAudio(){
 function say(text,seconds=4){$('msg').textContent=text;$('msg').hidden=false;messageEnd=clock+seconds}
 function action(text,fn){task=fn;$('prompt').hidden=!text;if(text)$('prompt').textContent=text}
 function buttons(){
- $('action').innerHTML=mode==='drive'?'<button id="rear">后排 R</button><button id="auto">'+(cruise?'退出巡航':'巡航 C')+'</button><button id="park">停车 P</button>':''
- $('help').textContent=mode==='walk'?'WASD 行走　拖动环顾　Shift 快走':mode==='drive'?'W 加速　A D 转向　S 刹车　拖动环顾':'拖动环顾　双击回正'
- if($('park')){$('park').onclick=park;$('auto').onclick=auto;$('rear').onclick=rear}
+ $('action').innerHTML=mode==='drive'?'<button id="pov">'+(chase?'车内':'跟车')+' V</button><button id="rear">后排 R</button><button id="auto">'+(cruise?'退出巡航':'巡航 C')+'</button><button id="park">停车 P</button>':''
+ $('help').textContent=mode==='walk'?'WASD 行走　拖动环顾　Shift 快走':mode==='drive'?'W 加速　A D 转向　S 刹车　H 隐藏界面':'拖动环顾　双击回正'
+ if($('park')){$('pov').onclick=switchView;$('park').onclick=park;$('auto').onclick=auto;$('rear').onclick=rear}
 }
 function seat(){
  if(mode==='intro'||mode==='rear')moveView(.87)
@@ -42,12 +48,15 @@ function seat(){
  action(null,null);mode='drive';head=tilt=0;buttons()
  if(fixed){say('风小了好多。今夜，总算能摊开地图了。',5);return}
  say(d<2?'前面有个加油站。先去找块合适的侧窗吧。':'按住鼠标拖动环顾，双击回正。',3.3)}
-function rear(){if(speed>.15){say('先停稳，再到后排看看。',2);return}moveView(.86);action(null,null);speed=0;mode='rear';cruise=false;head=tilt=0;buttons()}
+function rear(){if(transfer)return;if(speed>.15){say('先停稳，再到后排看看。',2);return}moveView(.86);action(null,null);speed=0;mode='rear';cruise=false;head=tilt=0;buttons()}
 function auto(){if(mode!=='drive')return;if(d>=181){say('白草坡是这次试行的终点。');return}stopped=false;cruise=!cruise;buttons()}
 function park(){if(mode==='drive'){cruise=false;stopped=true;buttons()}}
 function enterWalk(){
  if(speed>.18||mode!=='drive')return
- moveView(.62);speed=0;mode='walk';cruise=false;stopped=true;walkAngle=0;head=d>163?-.29:0;tilt=0;walkPos.set(wagon.position.x-1.48,1.58,-d+.05)
+ moveView(.62);speed=0;mode='walk';cruise=false;stopped=true;walkAngle=0;head=d>163?-.29:0;tilt=0;for(let x of [-1.53,1.53,-1.92,1.92]){
+ let p=wagon.localToWorld(V(x,1.58,.05))
+ if(canStand(p.x,p.z)){walkPos.copy(p);break}
+ }
  buttons();say(d>148?'红顶棚后面，维修间的门开着。':'车留在原地。走近车门可以回去。',3)
 }
 function interact(){if(!busy&&task&&!$('dialog').open){let fn=task;action('',null);fn()}}
@@ -59,16 +68,19 @@ function popup(map=false){
  if(mode==='cover'||$('dialog').open)return
  keys={};drag=null
  $('heading').textContent=map?'七号公路　·　白草坡':'风过旷野　/　白草坡'
- $('journal').textContent=map?'西原　'+('━'.repeat(1+Math.floor(d/18)))+'●'+('┄'.repeat(max(0,10-Math.floor(d/18))))+'　白草坡\n\n'+Math.round(d)+' m　／　'+(seen?'旧加油站 · 维修间':'公路北段')+'\n'+(fixed?'右后窗已修复。':(glassFound?'✓':'○')+' 带框侧窗　　'+(tapeFound?'✓':'○')+' 密封胶带')+'\n'+(complete?'今晚就在这里过夜。':'在维修间找到配件，带回右后车窗安装。'):'停车后按 E 上下车，R 查看后排。按住鼠标自由转头，双击回正。\nW 加速，A / D 转向，S 或空格刹车，C 巡航，P 停车。\n步行时用 WASD，按住 Shift 快走，靠近物件按 E。\n本次试玩的终点是白草坡维修间。'
+ $('journal').textContent=map?'西原　'+('━'.repeat(1+Math.floor(d/18)))+'●'+('┄'.repeat(max(0,10-Math.floor(d/18))))+'　白草坡\n\n'+Math.round(d)+' m　／　'+(seen?'旧加油站 · 维修间':'公路北段')+'\n'+(fixed?'右后窗已修复。':(glassFound?'✓':'○')+' 带框侧窗　　'+(tapeFound?'✓':'○')+' 密封胶带')+'\n'+(complete?'今晚就在这里过夜。':'在维修间找到配件，带回右后车窗安装。'):'H 隐藏或显示界面，G 切换画面精度。\nV 切换驾驶视角，拖动鼠标环绕车辆。\n停车后按 E 上下车，R 查看后排。按住鼠标自由转头，双击回正。\nW 加速，A / D 转向，S 或空格刹车，C 巡航，P 停车。\n步行时用 WASD，按住 Shift 快走，靠近物件按 E。\n本次试玩的终点是白草坡维修间。'
  $('dialog').showModal();updateAudio()
+}
+$('quality').onclick=()=>{
+ detail=(detail+1)%3;$('quality').textContent=['像素','柔绘','精细'][detail]+' G'
 }
 $('resume').onclick=()=>$('dialog').close();$('again').onclick=()=>location.reload()
 $('menu').onclick=()=>popup();$('book').onclick=()=>popup(true)
 $('sound').onclick=()=>{muted=!muted;$('sound').textContent='声音 '+(muted?'关':'开');updateAudio()}
 $('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()
-$('prompt').onclick=interact;$('start').onclick=begin
+$('prompt').onclick=()=>{if(!transfer)interact()};$('start').onclick=begin
 $('world').onpointerdown=e=>{drag=[e.clientX,e.clientY];$('world').setPointerCapture(e.pointerId)}
-$('world').onpointermove=e=>{if(!drag||mode==='intro'&&clock<4.55)return
+$('world').onpointermove=e=>{if(!drag||transfer||mode==='intro'&&clock<4.55)return
  head-=(e.clientX-drag[0])*.005;tilt=clamp(tilt-(e.clientY-drag[1])*.004,-1.1,1.1);drag=[e.clientX,e.clientY]}
 $('world').onlostpointercapture=()=>drag=null
 $('world').ondblclick=()=>{head=tilt=0}
@@ -80,10 +92,13 @@ onkeydown=e=>{
  if(e.repeat)return
  if(k==='escape')popup()
  if(k==='m')popup(true)
- if(k==='e')interact()
+ if(k==='e'&&!transfer)interact()
+ if(k==='v')switchView()
+ if(k==='h'){hiddenUI=!hiddenUI;document.body.classList.toggle('quiet',hiddenUI)}
+ if(k==='g')$('quality').click()
  if(k==='c')auto()
  if(k==='p')park()
- if(k==='r'){if(mode==='drive')rear();else if(mode==='rear')seat()}
+ if(k==='r'&&!transfer){if(mode==='drive')rear();else if(mode==='rear')seat()}
  if(k==='f')$('full').click()
 }
 onkeyup=e=>delete keys[e.key.toLowerCase()]
@@ -110,7 +125,8 @@ function drive(dt){
 }
 function canStand(x,z){
  if(x<-15||x>27||z>6||z< -220)return false
- if(abs(x-wagon.position.x)<1.17&&abs(z+d)<2.44)return false
+ let dx=x-wagon.position.x,dz=z+d,a=wagon.rotation.y
+ if(abs(dx*cos(a)-dz*sin(a))<1.21&&abs(dz*cos(a)+dx*sin(a))<2.48)return false
  return !obstacles.some(([l,h,a,b])=>x>l&&x<h&&z>a&&z<b)
 }
 function walk(dt){
@@ -132,12 +148,33 @@ function walk(dt){
 }
 function camera(){
  const intro=mode==='intro',rearView=mode==='rear'||intro,driving=mode==='drive'
- view.visible=driving;outside.visible=mode==='walk'
+ const third=chase&&driving
+ document.body.classList.toggle('chasing',third)
+ view.visible=driving;outside.visible=mode==='walk'||third
+ pilot.visible=third
+ let fov=third?51:mode==='walk'?65:68
+ if(cam.fov!==fov){cam.fov=fov;cam.updateProjectionMatrix()}
+ for(let tire of tires)tire.rotation.x=-d/.35
+ if(mode==='drive')followAngle+= (wagon.rotation.y-followAngle)*(1-Math.exp(-7*elapsed))
  cloth.rotation.x=.28*sin(clock*(fixed?1:5))
  if(mode==='walk'){cam.position.copy(walkPos);cam.rotation.set(tilt-.08,head,0,'YXZ')}
+ else if(third){
+ const center=V(wagon.position.x,1.1,-d),az=followAngle+head,up=clamp(.202+tilt,.075,.98)
+ const dir=V(sin(az)*cos(up),sin(up),cos(az)*cos(up))
+ let radius=7.84+speed*.036
+ // Shorten the boom before a pole, canopy support or sign can cover the lens.
+ for(let [l,h,a,b] of obstacles){
+ let ix=dir.x||1e-7,iz=dir.z||1e-7
+ let u=(l-center.x)/ix,v=(h-center.x)/ix,s=(a-center.z)/iz,t=(b-center.z)/iz
+ let enter=max(min(u,v),min(s,t))
+ if(enter>0&&enter<radius&&enter<min(max(u,v),max(s,t)))radius=min(radius,max(3.16,enter-.28))
+ }
+ cam.position.copy(center).addScaledVector(dir,radius)
+ cam.lookAt(center.add(V(0,.562,0)))
+ }
  else{
  let shiftLook=shift>0?sin(PI*shift):0
- let p=V(-.41+.29*ease((1-cos(head))*.55),1.212+.003*sin(d*2.5),.135),yaw=head,pitch=-.15+tilt-.248*shiftLook
+ let p=V(-.41+.41*ease((1-cos(head))*.66),1.212+.003*sin(d*2.5),.135),yaw=head,pitch=-.15+tilt-.248*shiftLook
  if(rearView){let u=intro?ease((clock-1.25)/3.2):0
  p.set(-.055+.365*u,1.295-.06*u,.538+u*.267);yaw=-2.87+1.18*u+head;pitch=-.45+.345*u+tilt}
  else yaw-=shiftLook*.29
@@ -145,33 +182,41 @@ function camera(){
  }
  if(transfer){
  let u=ease((clock-transfer.start)/transfer.seconds)
- cam.position.lerp(transfer.p,1-u);cam.quaternion.slerp(transfer.q,1-u)
+ let end=wagon.worldToLocal(cam.position.clone())
+ let gates=[V(0,1.344,.615),V(0,1.36,.085)]
+ if(!transfer.fromRear)gates.reverse()
+ let path=[transfer.p,...gates,end],k=min(2,Math.floor(u*3))
+ let eye=path[k].clone().lerp(path[k+1],u*3-k)
+ cam.position.copy(wagon.localToWorld(eye))
+ cam.quaternion.slerp(transfer.q,1-ease((u-.01)/.86))
  if(u>=1)transfer=null
  }
  scene.userData.sky.position.copy(cam.position);scene.userData.breeze.value=clock*2.3
  sun.target.position.copy(cam.position);sun.position.copy(cam.position).add(V(-30,47,19))
 }
-let previous=0,prevMode='',lastInfo=''
+let elapsed=.016,previous=0,prevMode='',lastInfo=''
 function frame(ms){
  requestAnimationFrame(frame)
  let dt=min(.055,(ms-previous)/1000);previous=ms
  if(document.hidden||mode==='cover'||$('dialog').open)return
- clock+=dt
+ elapsed=dt;clock+=dt
  if(clock>messageEnd)$('msg').hidden=true
  if(mode==='intro'){
  if(clock>2.94&&clock<3.8&&messageEnd<=3.1)say('冰雹把右后窗打穿了。胶带只撑了一夜。',5.8)
  if(clock>4.55)action('E　坐到驾驶位',seat)
- }else if(mode==='drive')drive(dt)
+ }else if(mode==='drive'&&!transfer)drive(dt)
+ else if(transfer)action(null,null)
  else if(mode==='walk')walk(dt)
  else action('E　坐回驾驶位',seat)
  camera();updateAudio()
  let info=mode==='drive'?'白草坡　'+Math.ceil(181-d)+' m <span>'+Math.round(speed*3.6)+' km/h　D'+gearNo+'</span>':mode==='walk'?(fixed?'后窗已修复':glassFound&&tapeFound?'回到车辆右后方':seen?'寻找维修间的配件':'沿公路向前')+' <span>物资 '+(Number(glassFound)+Number(tapeFound))+'/2</span>':'西原　<span>06:10</span>'
  if(info!==lastInfo){$('nav').innerHTML=info;lastInfo=info}
- reflectRoad();renderer.render(scene,cam)
+ if(!chase)reflectRoad()
+ paintFrame()
 }
 async function init(){
- await Promise.all([$('sky').decode(),$('tex').decode()])
- landscape();station();car();pose(0,0);wagon.position.x=route(0);camera();renderer.render(scene,cam)
+ await Promise.all([$('sky').decode(),$('tex').decode(),$('atlas').decode()])
+ landscape();station();car();preparePrint();pose(0,0);wagon.position.x=route(0);camera();renderer.render(scene,cam)
  $('start').disabled=false;$('start').textContent='▶　开始旅程';requestAnimationFrame(frame)
 }
 init().catch(e=>{$('start').textContent='无法载入场景';console.error(e)})
