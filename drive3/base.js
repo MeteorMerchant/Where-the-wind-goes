@@ -47,19 +47,29 @@ const route=d=>d<138?5.2*(1-cos((138-d)*PI/69)):0
 const stationZ=-199, obstacles=[]
 function wall(p,c,x,y,z,w,h,d){box(p,c,x,y,z,w,h,d);obstacles.push([x-w/2-.27,x+w/2+.27,z-d/2-.27,z+d/2+.27])}
 function landscape(){
- // Cylindrical wrap with an overlapped seam behind the driver.
+ rockShelter()
+ // Use the illustration only in the low sky. Fade to a common zenith before longitude converges.
  const src=$('sky'),dome=document.createElement('canvas')
- dome.width=4096;dome.height=1024
- const ctx=dome.getContext('2d')
+ dome.width=4096;dome.height=1280
+ const ctx=dome.getContext('2d'),fade=ctx.createLinearGradient(0,0,0,1280)
+ fade.addColorStop(0,'#153567');fade.addColorStop(.34,'#26578e');fade.addColorStop(.64,'#639bcc');fade.addColorStop(1,'#efcfb1')
+ ctx.fillStyle=fade;ctx.fillRect(0,0,4096,1280)
  for(let i=0;i<4096;i++){
- let a=i/4096,theta=a*2*PI,u=a*.85
- let y=1024*(.10*sin(theta+.3)+.07*sin(theta*3+2)+.043*cos(theta*5))
- let draw=(v,alpha)=>{ctx.globalAlpha=alpha;ctx.drawImage(src,v*(src.naturalWidth-1),0,1,src.naturalHeight,i,y-240,1,1490)}
- draw(u,1);if(u<.15)draw(u+.85,1-ease(u/.15))
+ let u=i/4096*.88
+ function draw(v,opacity){
+ ctx.globalAlpha=opacity
+ ctx.drawImage(src,v*(src.width-2),0,2,src.height*.96,i,339,1,941)
  }
+ draw(u,1)
+ if(u<.12)draw(.88+u,1-ease(u/.12))
+ }
+ ctx.globalAlpha=1
+ let blue=ctx.createLinearGradient(0,0,0,1120)
+ blue.addColorStop(0,'#173a71');blue.addColorStop(.31,'#22518b');blue.addColorStop(.56,'#3b7ab6ad');blue.addColorStop(.89,'#538bc000')
+ ctx.fillStyle=blue;ctx.fillRect(0,0,4096,1120)
  const skyTex=new T.CanvasTexture(dome);skyTex.colorSpace=T.SRGBColorSpace;skyTex.wrapS=T.RepeatWrapping;skyTex.needsUpdate=true
  let geo=new T.SphereGeometry(510,80,48),uv=geo.attributes.uv
- for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)+.018,clamp((uv.getY(i)-.5)*2.49+.236))
+ for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)-.064,clamp((uv.getY(i)-.5)*1.94+.03))
  let sky=mesh(scene,geo,new T.MeshBasicMaterial({map:skyTex,side:T.BackSide,fog:false}),0,0,0);sky.castShadow=sky.receiveShadow=false;scene.userData.sky=sky;scene.userData.clouds=skyTex
  let grass=box(land,surface(2,0xdfd492,73,88),0,-.154,-125,500,.27,600);grass.castShadow=false
  const asphalt=pavement(false),rock=pavement(true)
@@ -91,4 +101,30 @@ function landscape(){
  }
  }
  ranges();summer();batch(land)
+}
+
+function rockShelter(){
+ const b=group(scene),concrete=paint(1,0xb3aba2,3,2)
+ wall(b,concrete,-5.41,2.45,3.5,.52,4.9,17)
+ box(b,concrete,0,4.74,3.5,11.88,.64,17.56)
+ box(b,paint(8,0x847d74,5,1),0,4.4,3.5,11.21,.077,17.1)
+ for(let z of [-4.61,-.42,3.85,8.03,11.71]){
+ box(b,trim,0,4.25,z,11.56,.29,.39)
+ for(let side of [-1,1]){
+ let x=side*5.1
+ wall(b,cream,x,2.05,z,.57,4.13,.54)
+ for(let i=0;i<6;i++)box(b,i%2?black:gold,x,.17+i*.223,z,.612,.224,.59)
+ rod(b,trim,[x,3.17,z],[side*3.68,4.25,z],.114)
+ box(b,rust,x,2.27,z,.582,.128,.56)
+ }
+ }
+ for(let z of [-2.7,1.7,5.91,9.77]){
+ box(b,black,0,4.31,z,1.9,.11,.42)
+ box(b,0x9a9485,0,4.24,z,1.68,.061,.34)}
+ label(b,'07   /   西 原 防 落 石 棚',0,4.74,-5.31,5.1,.54).rotation.y=PI
+ label(b,'西 原   /   07     白 草 坡   ↑',0,4.16,-4.385,4.9,.51)
+ for(let i=0;i<200;i++){
+ let x=4.04+1.22*jitter(i,4),z=2.66*jitter(i,8)-.28,r=.015+jitter(i,7)*.037
+ oval(b,0xd9e6ec,x,.013,z,r,r*.76,r)}
+ batch(b)
 }

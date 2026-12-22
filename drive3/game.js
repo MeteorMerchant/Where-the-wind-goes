@@ -21,6 +21,10 @@ function advance(dt,direction){
  wagon.position.set(x-back*sin(yaw),.012,-d);wagon.rotation.y=yaw
  turn=clamp(steer*5.3,-1.15,1.15)
 }
+let boom=7.84
+$('world').addEventListener('wheel',e=>{
+ if(mode==='drive'&&chase){boom=clamp(boom+e.deltaY*.004,3.2,9);e.preventDefault()}
+},{passive:false})
 let mode='cover',clock=0,d=0,lane=0,speed=0,turn=0,gearNo=1,shift=0,cruise=false,stopped=false,head=0,tilt=0,walkAngle=0,walkPos=V(),bob=0,drag=null,keys={},messageEnd=0,task=null,busy=false,filmFound=false,tapeFound=false,fixed=false,complete=false,seen=false
 let detail=2,hiddenUI=false,transfer=null,chase=false,followAngle=0
 function switchView(){
@@ -70,7 +74,7 @@ function seat(){
  else transfer=null
  action(null,null);mode='drive';head=tilt=0;buttons()
  if(fixed){say('风小了好多。今夜，总算能摊开地图了。',5);return}
- say(d<2?'趁这会儿天晴，去白草坡搜点物资。得先把窗封上。':'按住鼠标拖动环顾，双击回正。',5.3)}
+ say(d<2?'雹停了。趁路面还没结冰，去前面的维修间找点东西封窗。':'按住鼠标拖动环顾，双击回正。',5.3)}
 function rear(){if(transfer)return;if(speed>.15){say('先停稳，再到后排看看。',2);return}moveView(.86);action(null,null);speed=0;mode='rear';cruise=false;head=tilt=0;buttons()}
 function auto(){if(mode!=='drive')return;if(d>=181){say('白草坡是这次试行的终点。');return}stopped=false;cruise=!cruise;buttons()}
 function park(){if(mode==='drive'){cruise=false;stopped=true;buttons()}}
@@ -85,13 +89,13 @@ function enterWalk(){
 function interact(){if(!busy&&task&&!$('dialog').open){let fn=task;action('',null);fn()}}
 function begin(){
  audio();$('cover').hidden=true;mode='intro';clock=0;head=tilt=0;buttons()
- say('连着阴了十天。今早居然晒到太阳了。',3)
+ say('昨天下午，路面还在冒热气。转眼就下起了冰雹。',3)
 }
 function popup(map=false){
  if(mode==='cover'||$('dialog').open)return
  keys={};drag=null
  $('heading').textContent=map?'七号公路　·　白草坡':'风过旷野　/　白草坡'
- $('journal').textContent=map?'西原　'+('━'.repeat(1+Math.floor(d/18)))+'●'+('┄'.repeat(max(0,10-Math.floor(d/18))))+'　白草坡\n\n'+Math.round(d)+' m　／　'+(seen?'旧加油站 · 维修间':'公路北段')+'\n'+(fixed?'右后窗已临时封好。':(filmFound?'✓':'○')+' 防水棚膜　　'+(tapeFound?'✓':'○')+' 密封胶带')+'\n'+(complete?'临时挡雨。下一站再找旧玻璃。':'在维修间找棚膜和胶带，带回去封住破窗。'):'H 隐藏或显示界面，G 切换画面精度。\nV 切换驾驶视角，拖动鼠标环绕车辆。\n停车后按 E 上下车，R 查看后排。按住鼠标自由转头，双击回正。\nW 加速，A / D 转向，S 或空格刹车，C 巡航，P 停车。\n步行时用 WASD，按住 Shift 快走，靠近物件按 E。\n本次试玩的终点是白草坡维修间。'
+ $('journal').textContent=map?'西原　'+('━'.repeat(1+Math.floor(d/18)))+'●'+('┄'.repeat(max(0,10-Math.floor(d/18))))+'　白草坡\n\n'+Math.round(d)+' m　／　'+(seen?'旧加油站 · 维修间':'公路北段')+'\n'+(fixed?'右后窗已临时封好。':(filmFound?'✓':'○')+' 防水棚膜　　'+(tapeFound?'✓':'○')+' 密封胶带')+'\n'+(complete?'临时挡雨。下一站再找旧玻璃。':'在维修间找棚膜和胶带，带回去封住破窗。'):'H 隐藏或显示界面，G 切换画面精度。\nV 切换驾驶视角，拖动鼠标环绕车辆，滚轮拉近或拉远。\n停车后按 E 上下车，R 查看后排。按住鼠标自由转头，双击回正。\nW 加速，A / D 转向，S 或空格刹车，C 巡航，P 停车。\n步行时用 WASD，按住 Shift 快走，靠近物件按 E。\n本次试玩的终点是白草坡维修间。'
  $('dialog').showModal();updateAudio()
 }
 $('quality').onclick=()=>{
@@ -103,7 +107,7 @@ $('sound').onclick=()=>{muted=!muted;$('sound').textContent='声音 '+(muted?'�
 $('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()
 $('prompt').onclick=()=>{if(!transfer)interact()};$('start').onclick=begin
 $('world').onpointerdown=e=>{drag=[e.clientX,e.clientY];$('world').setPointerCapture(e.pointerId)}
-$('world').onpointermove=e=>{if(!drag||transfer||mode==='intro'&&clock<4.55)return
+$('world').onpointermove=e=>{if(!drag||transfer||mode==='intro'&&clock<6.45)return
  head-=(e.clientX-drag[0])*.005;tilt=clamp(tilt-(e.clientY-drag[1])*.004,-1.1,1.1);drag=[e.clientX,e.clientY]}
 $('world').onlostpointercapture=()=>drag=null
 $('world').ondblclick=()=>{head=tilt=0}
@@ -170,7 +174,7 @@ function camera(){
  const third=chase&&driving
  document.body.classList.toggle('chasing',third)
  view.visible=driving;outside.visible=mode==='walk'||third
- pilot.visible=third
+ pilot.visible=third;gaze.rotation.y=turn*.18;gaze.rotation.x=.035*sin(clock*1.6)+.19*sin(shift*PI)
  let fov=third?51:mode==='walk'?65:68
  if(cam.fov!==fov){cam.fov=fov;cam.updateProjectionMatrix()}
  for(let tire of tires)tire.rotation.x=-travel/.35
@@ -180,7 +184,7 @@ function camera(){
  else if(third){
  const center=V(wagon.position.x,1.1,-d),az=followAngle+head,up=clamp(.202+tilt,.075,.98)
  const dir=V(sin(az)*cos(up),sin(up),cos(az)*cos(up))
- let radius=7.84+speed*.036
+ let radius=boom+speed*.036
  // Shorten the boom before a pole, canopy support or sign can cover the lens.
  for(let [l,h,a,b] of obstacles){
  let ix=dir.x||1e-7,iz=dir.z||1e-7
@@ -188,8 +192,10 @@ function camera(){
  let enter=max(min(u,v),min(s,t))
  if(enter>0&&enter<radius&&enter<min(max(u,v),max(s,t)))radius=min(radius,max(3.16,enter-.28))
  }
+ if(center.z> -5.6&&dir.y>0)radius=min(radius,2.88/dir.y)
  cam.position.copy(center).addScaledVector(dir,radius)
- cam.lookAt(center.add(V(0,.562,0)))
+ if(cam.position.z> -5.6&&abs(cam.position.x)<6.1)cam.position.y=min(cam.position.y,4.05)
+ cam.lookAt(center.add(V(0,.18+.382*ease((boom-3.2)/4.64),0)))
  }
  else{
  let shiftLook=shift>0?sin(PI*shift):0
@@ -221,8 +227,8 @@ function frame(ms){
  elapsed=dt;clock+=dt
  if(clock>messageEnd)$('msg').hidden=true
  if(mode==='intro'){
- if(clock>2.94&&clock<3.8&&messageEnd<=3.1)say('昨晚那阵冰雹打穿了右后窗。座垫还湿着。',5.8)
- if(clock>4.55)action('E　坐到驾驶位',seat)
+ if(clock>2.94&&clock<3.8&&messageEnd<=3.1)say('雹子砸穿了右后窗。还好赶在封路前躲进了落石棚。',5.8)
+ if(clock>6.45)action('E　坐到驾驶位',seat)
  }else if(mode==='drive'&&!transfer)drive(dt)
  else if(transfer)action(null,null)
  else if(mode==='walk')walk(dt)

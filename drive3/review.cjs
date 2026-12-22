@@ -5,12 +5,12 @@ try{
 const page=await browser.newPage({viewport:{width:1000,height:562}})
 const errors=[]
 page.on('pageerror',e=>{console.log(e.message);errors.push(e.message)});page.on('console',m=>{if(m.type()==='error')console.log(m.text().slice(0,430));if(m.type()==='error'||m.text().includes('GL_INVALID'))errors.push(m.text().slice(0,180))})
-await page.goto(require('url').pathToFileURL(path.resolve('outputs/风过旷野-雹后初晴.html')).href)
+await page.goto(require('url').pathToFileURL(path.resolve('outputs/风过旷野-棚下清晨.html')).href)
 await page.waitForSelector('#start:enabled',{timeout:20000});await page.click('#start')
-async function shot(id,s){await page.evaluate(s);await page.waitForTimeout(440);await page.screenshot({path:'outputs/v5'+id+'.jpg',quality:90,timeout:12000})}
+async function shot(id,s){await page.evaluate(s);await page.waitForTimeout(440);await page.screenshot({path:'outputs/v6'+id+'.jpg',quality:90,timeout:12000})}
 console.log(await page.evaluate(()=>{
  // Test the path in both directions against the actual batched seat and shell triangles.
- clock=5;camera()
+ clock=7;camera()
  let ray=new THREE.Raycaster(),clearance=1
  wagon.updateWorldMatrix(true,true)
  function checkTransfer(){
@@ -61,7 +61,7 @@ console.log(await page.evaluate(()=>{
 }))
 await page.reload();await page.waitForSelector('#start:enabled');await page.click('#start')
 await shot('intro','clock=.1')
-await shot('window','clock=3.1');await page.evaluate(()=>clock=5)
+await shot('window','clock=3.1');await page.evaluate(()=>clock=7)
 await page.waitForSelector('#prompt:visible')
 await page.keyboard.press('e')
 await page.waitForFunction(()=>mode==='drive'&&!transfer)
@@ -70,7 +70,11 @@ await shot('driver','d=15;wagon.position.x=route(d)+7.05*ease((d-143)/34);')
 if(!await page.evaluate(()=>hiddenUI&&detail===2))throw Error('picture controls')
 await page.keyboard.press('v')
 if(!await page.evaluate(()=>chase))throw Error('chase mode')
-await shot('chase','d=54;wagon.position.x=route(d)+7.05*ease((d-143)/34);followAngle=-.16;messageEnd=0')
+await page.mouse.move(500,300);await page.mouse.wheel(0,-1450)
+await shot('front','head=PI;tilt=-.2')
+if(!await page.evaluate(()=>boom<3.5&&pilot.visible))throw Error('front view')
+await shot('profile','head=PI+.75;tilt=-.14')
+await shot('chase','boom=7.84;head=tilt=0;'+'d=54;wagon.position.x=route(d)+7.05*ease((d-143)/34);followAngle=-.16;messageEnd=0')
 await shot('angle','head=.7;d=115;messageEnd=0')
 await shot('station','head=0;d=157')
 await page.keyboard.press('v')
@@ -85,6 +89,7 @@ await page.keyboard.press('h')
 await shot('foot','enterWalk();messageEnd=0;transfer=null;walkPos.set(4,1.6,-177);head=-.54;tilt=-.14')
 await shot('fuel','walkPos.set(10.5,1.58,-186.9);head=.19;tilt=-.09')
 await shot('pump','walkPos.set(12.8,1.6,-194);head=0;tilt=0')
+await shot('zenith','walkPos.set(3,1.6,-35);head=0;tilt=1.1')
 await shot('bench','walkPos.set(12.8,1.6,-203);head=0;tilt=-.1')
 if(errors.length)throw Error(errors[0])
 console.log(await page.evaluate(()=>[mode,renderer.domElement.width,renderer.domElement.height]))

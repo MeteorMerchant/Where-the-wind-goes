@@ -32,6 +32,74 @@ function reflection(p,x,y,z,w,h,u,v){
  for(let i=0;i<4;i++)uv.setX(i,u+(1-uv.getX(i))*v)
  let m=mesh(p,g,x===0?silver:mirrors[x<0?0:1].material,x,y,z);m.castShadow=m.receiveShadow=false
 }
+const gaze=group(pilot,-.41,1.266,.006)
+function profile(parent,c,rows){
+ const p=[],idx=[],n=28
+ rows.forEach(([y,w,d,z],j)=>{
+ for(let i=0;i<n;i++){
+ let a=i/n*2*PI,u=j*n+i,v=j*n+(i+1)%n
+ p.push(w*sin(a),y,z-d*cos(a))
+ if(j)idx.push(u-n,u,v,v,v-n,u-n)
+ }})
+ const g=new T.BufferGeometry()
+ g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setIndex(idx);g.computeVertexNormals()
+ return mesh(parent,g,c,0,0,0)
+}
+function lock(p,c,path,r,end=.02){
+ let curve=new T.CatmullRomCurve3(path.map(a=>V(...a)))
+ let g=new T.TubeGeometry(curve,14,r,8,false),pos=g.attributes.position
+ for(let i=0;i<=14;i++){
+ let t=i/14,mid=curve.getPointAt(t)
+ for(let k=0;k<=8;k++){
+ let j=i*9+k,b=V().fromBufferAttribute(pos,j).sub(mid).multiplyScalar(mix(1,end,t*t)).add(mid)
+ pos.setXYZ(j,b.x,b.y,b.z)}}
+ g.computeVertexNormals();return mesh(p,g,c,0,0,0)
+}
+function driver(){
+ let faceColor=0xffc598,hair=0x292031,ink=0x201825,bronze=0x633e40
+ let body=group(pilot,-.41,0,.08)
+ profile(body,0xbd312a,[[.685,.113,.091,.02],[.94,.124,.098,-.016],[1.04,.159,.094,-.023],[1.083,.146,.076,-.017],[1.114,.07,.055,-.014],[1.12,.046,.05,-.014]])
+ rod(body,faceColor,[0,1.075,-.019],[0,1.219,-.057],.041)
+ profile(body,0xffedda,[[.923,.009,.008,-.12],[1.052,.052,.021,-.104],[1.092,.06,.034,-.076],[1.112,.045,.039,-.033]])
+ for(let i of [-1,1]){
+ lock(body,0x932630,[[i*.084,1.13,-.046],[i*.066,1.065,-.121],[i*.012,.944,-.127]],.024,.28)
+ lock(body,0xf7b875,[[i*.065,1.082,-.125],[i*.044,1.034,-.131],[i*.012,.948,-.132]],.004,.8)
+ lock(body,red,[[.126*i,1.042,-.01],[.177*i,1.01,-.067],[.217*i,.907,-.127],[.221*i,.849,-.149]],.042,.96)
+ }
+ profile(gaze,faceColor,[[-.112,.011,.013,-.052],[-.101,.034,.039,-.038],[-.079,.059,.068,-.017],[-.045,.078,.087,-.005],[-.015,.082,.092,-.002],[.057,.084,.084,.003],[.097,.052,.057,.007],[.108,.003,.005,0]])
+ oval(gaze,hair,0,.026,.041,.098,.126,.092)
+ oval(gaze,hair,0,.09,.004,.092,.064,.098)
+ for(let s of [-1,1]){
+ oval(gaze,faceColor,.078*s,-.039,.003,.015,.026,.013)
+ oval(gaze,0xffc359,.083*s,-.065,-.004,.005,.007,.005)
+ let e=group(gaze,s*.033,-.026,-.089);e.rotation.y=-s*.4
+ oval(e,0xffeee0,0,0,0,.019,.0105,.004)
+ oval(e,ink,0,.001,-.004,.0096,.011,.003)
+ oval(e,0x8f5241,0,-.003,-.006,.006,.006,.002)
+ oval(e,ink,0,.002,-.007,.005,.008,.002)
+ oval(e,0xffffff,.003,.005,-.009,.0027,.0028,.0013)
+ lock(e,ink,[[-s*.018,0,-.005],[0,.011,-.007],[s*.016,.009,-.005],[s*.024,.013,0]],.0029)
+ lock(e,bronze,[[-s*.016,.021,0],[.002*s,.026,-.002],[s*.021,.023,.002]],.002)
+ oval(e,0xf39a80,.008*s,-.019,.003,.014,.004,.003)
+ for(let i=0;i<5;i++){
+ let x=.065+i*.006
+ lock(gaze,i%2?0x382637:hair,[[s*.043,.105,0],[s*x,.052,-.052+i*.012],[s*(x+.003),-.041,-.047+i*.019],[s*(x+.029),-.138-i*.01,.001+i*.02]],.019)
+ }
+ }
+ for(let i=-4;i<=4;i++){
+ let x=i*.016
+ lock(gaze,i%3?hair:0x412b39,[[.019,.127,-.008],[x*.71,.092,-.068],[x,.048,-.091+abs(x)*.4],[x-.018,.008-.015*cos(i*2),-.101+abs(x)*.48]],.017)
+ }
+ lock(gaze,hair,[[0,.138,0],[.021,.17,.007],[.047,.168,-.02],[.055,.156,-.03]],.004)
+ lock(gaze,0xe59075,[[0,-.04,-.092],[.003,-.051,-.096],[0,-.053,-.092]],.002)
+ lock(gaze,0xa14b4c,[[-.012,-.072,-.089],[0,-.073,-.091],[.011,-.071,-.089]],.0018)
+ for(let j=0;j<2;j++)rod(gaze,0xffbc4b,[.056,.036+j*.008,-.079],[.079,.05+j*.008,-.058],.0023)
+ for(let s of [-1,1]){
+ lock(body,0xcd382a,[[s*.042,1.095,-.087],[s*.119,1.096,-.053],[s*.145,1.07,.01]],.024,.68)
+ lock(gaze,0x302434,[[s*.069,.084,-.025],[s*.088,.025,-.012],[s*.082,-.061,-.002],[s*.105,-.119,.052]],.017)
+ }
+ batch(gaze);batch(body)
+}
 function car(){
  box(shell,gold,0,.61,0,1.86,.57,4.25)
  rounded(shell,gold,0,1.56,.38,1.83,.09,3.13,.04)
@@ -155,11 +223,7 @@ function car(){
  }
  rounded(outside,0x643933,-.17,1.886,1.203,.099,.083,.022)
  box(outside,chrome,-.17,1.887,1.219,.063,.048,.009)
- oval(pilot,red,-.41,.96,.088,.205,.268,.127)
- oval(pilot,skin,-.41,1.254,.014,.102,.127,.109)
- oval(pilot,0x272333,-.41,1.292,.046,.132,.135,.129)
- for(let i=-3;i<=3;i++)oval(pilot,0x362b37,-.41+i*.032,1.232,.129,.039,.115,.048).rotation.z=i*.12
- for(let s of [-1,1])rod(pilot,red,[-.41+s*.158,1.054,.092],[-.41+s*.277,.632,-.026],.061)
+ driver()
  for(let x of [-.18,.49])box(outside,leather,x,1.836,.75,.054,.296,.85)
  // Lower floor only visible from inside.
  shell.children[0].scale.y=.145;shell.children[0].position.y=.39
@@ -171,8 +235,8 @@ function car(){
  rounded(inside,paint(3),x,.653,.012,.636,.1,.55)
  box(inside,leather,x,.89,.33,.64,.62,.13).rotation.x=.12
  for(let i=-2;i<=2;i++)rounded(inside,paint(3),x+i*.111,.895,.256,.102,.55,.056).rotation.x=.12
- for(let i of [-1,1])cylinder(inside,chrome,x+i*.12,1.23,.377,.012,.14)
- oval(inside,leather,x,1.302,.388,.223,.102,.079)
+ for(let i of [-1,1])cylinder(inside,chrome,x+i*.091,1.202,.377,.009,.095)
+ rounded(inside,paint(3),x,1.253,.388,.295,.152,.116,.048)
  }
  box(inside,leather,0,.615,1.187,1.59,.267,.65)
  box(inside,leather,0,.938,1.493,1.57,.567,.15)
@@ -235,7 +299,7 @@ function car(){
  for(let j=0;j<6;j++)box(inside,black,-.101+j*.047,.728,-.592,.038,.036,.029)
  for(let j of [-1,1])oval(inside,black,.023+j*.181,.8,-.591,.034,.034,.025)
  box(inside,trim,0,.53,-.195,.187,.175,.527)
- shifter=oval(gear,wood,0,.243,0,.047,.041,.047)
+ shifter=oval(gear,wood,0,.243,0,.029,.033,.029)
  cylinder(gear,chrome,0,.142,0,.011,.185)
  wheel.rotation.x=-.29
  ring(wheel,leather,0,0,0,.179,.015)
@@ -276,9 +340,14 @@ function car(){
  }
  for(let j=0;j<4;j++){
  let y=.031-j*.0205,l=[.97,1.07,1,.79][j]
- digit([[.014,y,.037],[.032,y,.009],[.018,y,-.023*l],[-.006,y,-.028*l],[-.022*l,y,-.013],[-.021*l,y,.003]],.00965-j*.00048)
+ digit([[.014,y,.037],[.032,y,.009],[.018,y,-.023*l],[-.006,y,-.028*l],[-.018*l,y,-.014],[-.016*l,y,-.002]],.00965-j*.00048)
  }
- digit([[.013,.004,.052],[.002,.021,.041],[-.014,.031,.032],[-.026,.033,.022],[-.028,.032,.011]],.012)
+ digit([[.013,.004,.052],[.002,.018,.041],[-.011,.029,.031],[-.017,.039,.019],[-.015,.046,.009]],.011)
+ oval(digits,0xffd0ae,-.021*dir,.043,.014,.004,.006,.005)
+ for(let j=0;j<4;j++){
+ let y=.031-j*.0205
+ rod(digits,0xcc865e,[.024*dir,y-.009,.037],[.034*dir,y-.009,.016],.0009,5)
+ }
  batch(digits)
  arms.push({dir,sleeve,cuff,hand,digits})
  }
@@ -299,9 +368,9 @@ function pose(angle,shift){
  let a=dir*.99-angle
  let p=V(.179*sin(a),.179*cos(a),.004).applyAxisAngle(V(1,0,0),wheel.rotation.x).add(wheel.position)
  if(dir>0)p.lerp(V(.015,.732,-.24+sin(shift*2*PI)*.06),shiftAmount)
- hand.scale.setScalar(1.13);hand.position.copy(p);hand.rotation.set(-.29,0,angle-dir*.58,'XZY')
- if(dir>0){hand.rotation.z=mix(angle-.58,-.37,shiftAmount);digits.rotation.y=.46*sin(shift*PI*2)**2;hand.position.y+=.042*sin(shift*PI*2)**2}
- let A=V(-.41+dir*.277,.632,-.026),B=V(.004*dir,-.021,.09).applyQuaternion(hand.quaternion).add(hand.position)
+ hand.scale.setScalar(1.03);hand.position.copy(p);hand.rotation.set(-.29,0,angle+dir*.58,'XZY')
+ if(dir>0){hand.rotation.z=mix(angle+.58,-.37,shiftAmount);digits.rotation.y=.46*sin(shift*PI*2)**2;hand.position.z+=.055*sin(shift*PI*2)**2;hand.position.y+=.042*sin(shift*PI*2)**2}
+ let A=pilot.visible?V(-.41+dir*.221,.858,-.069):V(-.41+dir*.249,.721,-.012),B=V(.004*dir,-.021,.086).applyQuaternion(hand.quaternion).add(hand.position)
  link(sleeve,A,B);link(cuff,B.clone().lerp(A,.159),B)
  }
 }

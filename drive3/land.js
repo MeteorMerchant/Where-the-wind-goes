@@ -43,7 +43,7 @@ function pavement(yard){
  s.vertexShader='varying vec3 world;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nworld=position;')
  s.fragmentShader='varying vec3 world;uniform sampler2D clouds;\n'+s.fragmentShader.replace('#include <opaque_fragment>',`
  vec3 eye=normalize(world-cameraPosition);
- vec2 v=vec2(atan(eye.z,-eye.x)*.159155+.018,asin(-eye.y)*.793+.236);
+ vec2 v=vec2(atan(eye.z,-eye.x)*.159155-.064,asin(-eye.y)*.6175+.03);
  vec2 st=world.xz;
  float edge=sin(st.x*5.2+sin(st.y*3.))+sin(st.y*1.9+sin(st.x*2.))+sin(st.x*3.-st.y*3.)*.6+sin(st.x*31.+st.y*13.)*.148;
  float drift=5.2*(1.-cos((138.+st.y)*.04553033))*step(-138.,st.y);
@@ -175,6 +175,7 @@ function summer(){
  }
  for(let i=0;i<24300;i++){
  let z=rnd()*312-263,side=rnd()<.5?-1:1,dist=4.95+Math.pow(rnd(),1.83)*48,x=route(-z)+side*dist
+ if(abs(x)<6.38&&z> -5.75&&z<13)continue
  if(x>2&&x<25.5&&z<-172.6&&z>-215.6)continue
  let n=noise(x*.18,z*.15),h=(.37+rnd()*.69)*(.51+.87*n)*(.63+.37*ease((dist-4.43)/.73))
  let color=new T.Color(0x94c29a).lerp(new T.Color(0xfff3dc),clamp(n*1.25)).multiplyScalar(.71+.39*rnd())
