@@ -16,8 +16,8 @@ function atmos(){
  if(!ac)return
  const t=ac.currentTime
  bus.gain.setTargetAtTime(muted||document.hidden?0:.48,t,.12)
- rainGain.gain.setTargetAtTime(place===2?.16:0,t,.65)
- engine.gain.setTargetAtTime(place===5?.42:0,t,.45)
+ rainGain.gain.setTargetAtTime(place===10?(s.fixed?.048:.16):place===5&&s.d>415&&s.d<1140?(s.fixed?.083:.14):0,t,.65)
+ engine.gain.setTargetAtTime(place===5?.18+speed*.012:0,t,.45)
 }
 function tone(n,d,v,delay=0,type='sine'){
  if(!ac||muted||document.hidden)return
@@ -34,6 +34,6 @@ function music(){
  if(j===0||j===5)c.forEach((n,m)=>tone(n,j?1.55:3.8,(j?.032:.062)*(m?1:1.9),m*.038))
  if(j===3||j===6)tone(c[j===3?3:4]+12,2,.034,.04)
  if(place===5&&j%4===0)tone(35,.26,.13)
- breeze.gain.setTargetAtTime(.15+.07*Math.sin(step*.21),ac.currentTime,.25)
+ breeze.gain.setTargetAtTime((s.fixed?.08:.19)+.065*Math.sin(step*.21),ac.currentTime,.25)
 }
 document.addEventListener('visibilitychange',atmos)

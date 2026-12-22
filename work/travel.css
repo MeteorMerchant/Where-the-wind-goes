@@ -1,0 +1,22 @@
+#scene{filter:saturate(.79) contrast(.955) brightness(1.02)}
+#road{image-rendering:auto;filter:saturate(.87)}
+main.open #play,main.open #tools{visibility:hidden}
+#chart{width:100%;height:auto;position:static;border-radius:.25cqw}
+.spread{display:grid;grid-template-columns:1.65fr 1fr;gap:2cqw;align-items:center}
+#ledger{font:1.5cqw/1.7 var(--song)}#ledger p{font-size:1.32cqw;line-height:2.1}#ledger b{color:#944b31}
+.book{width:81cqw}
+.chapter{font:1.15cqw var(--song);letter-spacing:.3em;margin:0 auto 1.4cqw}
+.dash{position:absolute;left:3%;top:5%;padding:.75cqw 1.15cqw;background:#091e31ad;border:1px solid #fff4;border-radius:.45cqw;font-size:1.3cqw;letter-spacing:.12em}
+#speed{font:1.15cqw monospace;margin-left:1.1cqw;border-left:1px solid #fff5;padding-left:1cqw}
+.driving #shade{background:linear-gradient(#0616294d,transparent 22%,transparent 86%,#080f1c66)}
+.wheel{display:flex;gap:.65cqw;align-items:center}.wheel button{height:3.75cqw;min-width:4.1cqw;padding:0 1.1cqw;background:#0b2033bb;border-radius:.36cqw;border:1px solid #fffc;font-size:1.24cqw;touch-action:none}
+.wheel button:active{background:#855538}
+.quick{position:absolute;bottom:5%;left:50%;transform:translateX(-50%);font-size:1.15cqw;white-space:nowrap;background:#08192ac4;padding:.56cqw .96cqw;border-radius:.3cqw}
+.hot span{font-size:1.14cqw}.bottom{bottom:4%}
+#tools button{background:#0f233ca6}
+.fray{position:absolute;left:6%;top:8%;width:53%;height:55%;background:repeating-linear-gradient(110deg,#efeddb40 0%,#d5e2eb66 4%,#a5bed36b 7%,#d6d9dc55 13%);clip-path:polygon(6% 0,99% 21%,94% 85%,66% 79%,46% 98%,0 92%);backdrop-filter:blur(4px);pointer-events:none}
+#play:has(.fray){isolation:isolate}
+.footnote{position:absolute;bottom:3%;left:3%;letter-spacing:.14em;font:1.02cqw monospace;color:#fff9e2e0;text-shadow:1px 1px 4px #152433}
+#panel.reading{background:#05122180}
+.talk p{max-width:68cqw}
+@media (max-width:880px){.line{font-size:1.9cqw}.hot span,.wheel button,.primary,.plain{font-size:1.55cqw}p{font-size:1.82cqw}header button{width:4.3cqw;height:4.3cqw}}
