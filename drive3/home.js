@@ -23,6 +23,7 @@ function applyHomeLayout(){
  linenMat.color.setHex(homeColors.linen[homeLayout.linen][1]);drawerMat.color.setHex(homeColors.cabinet[homeLayout.cabinet][1])
  const tint=homeColors.light[homeLayout.light][1];lampGlowMat.color.setHex(tint);homeLight.color.setHex(tint)
  homeLight.intensity=lampOn?3.2:0
+ utilityLayout()
 }
 function supplyAvailable(id){return !!supplies[id]}
 function supplyUseful(id){return id==='fuel'?fuel<44.95:id==='parts'?integrity<99.5:warmth<99.5}
@@ -55,7 +56,8 @@ const HOME_KEY='wind-road-whitegrass-v09'
 const plans=[
  {id:'bed',name:'折叠睡铺',material:'木板和旧毯',cost:'1 组木板和旧毯',desc:'拆下后座，铺出可收起的睡铺。封窗后可以停车休息，恢复体温。',x:8.4,z:-207.5},
  {id:'locker',name:'储物柜',material:'旧收纳箱和绑带',cost:'1 组旧收纳箱和绑带',desc:'把工具固定在后备厢左侧，柜顶有固定的保温杯和搪瓷杯。',x:18,z:-207.4},
- {id:'lamp',name:'暖光灯',material:'12V 灯和备用电池',cost:'1 组灯和备用电池',desc:'独立小电池驱动的暖光灯，安装后可手动开关。',x:21.4,z:-207.4}
+ {id:'lamp',name:'暖光灯',material:'12V 灯和备用电池',cost:'1 组灯和备用电池',desc:'独立小电池驱动的暖光灯，安装后可手动开关。',x:21.4,z:-207.4},
+ ...utilityPlans
 ]
 function underRoof(x,z){
  return (abs(x)<5.65&&z>-5.25&&z<12.1)||(x>5.15&&x<21.1&&z>-195.1&&z< -184.9)||(x>6.52&&x<23.48&&z< -199.3&&z> -210.15)||extraRoof(x,z)
@@ -66,7 +68,7 @@ function shelterState(){
 }
 function homeScene(){
  // Cargo props remain actual meshes in the scene until collected.
- for(const p of plans){
+ for(const p of plans.filter(p=>!isUtility(p.id))){
   let g=group(scene,p.x,.58,p.z-.78);homeParts[p.id]=g
   if(p.id==='bed'){
    for(let i=0;i<4;i++)rounded(g,wood,0,.03+i*.045,-.01,.90,.034,.45,.009).rotation.y=(i-1.5)*.023
@@ -129,7 +131,7 @@ function homeScene(){
  lampGlowMat=new T.MeshBasicMaterial({color:0xffd8a1});rounded(lamp,lampGlowMat,-.63,1.378,.93,.102,.027,.249,.007)
  rod(lamp,trim,[-.72,1.47,.9],[-.77,.99,1.14],.008)
  homeLight=new T.PointLight(0xffc184,3.2,2.8);homeLight.position.set(-.56,1.34,.94);lamp.add(homeLight)
- for(let p of plans)homeParts[p.id+'Installed'].visible=false
+ utilityScene();for(let p of plans)homeParts[p.id+'Installed'].visible=false
  applyHomeLayout();supplyScene()
  // Seeded world-space rain geometry, drawn only outside roof volumes.
  let n=touch?450:850,positions=new Float32Array(n*6),colors=new Float32Array(n*6)
@@ -148,6 +150,8 @@ function homeScene(){
 function validCheckpoint(c){return !!c&&(c.v===1||c.v===2)&&Number.isFinite(c.fuel)&&Number.isFinite(c.integrity)&&Number.isFinite(c.warmth)&&Number.isFinite(c.weatherAge)&&typeof c.fixed==='boolean'&&c.stash&&c.built}
 function setFurnishing(id){
  built[id]=true;homeParts[id+'Installed'].visible=true
+ if(id==='battery')utilities.charge=45
+ syncUtilities()
  if(id==='bed')rearBench.visible=false
  if(id==='lamp')homeLight.intensity=lampOn?3.2:0
  applyHomeLayout()
@@ -180,6 +184,7 @@ function updateWeather(dt){
  if(wetness>.02)warmth=clamp(warmth-wetness*loss*dt,0,100)
  if(s.covered||s.inCar&&fixed)warmth=min(100,warmth+dt*(built.bed?.55:.12))
  if(homeJobs?.id==='rest')warmth=min(100,warmth+dt*6)
+ updateUtilities(dt,w,s)
  // A low condition floor keeps the short prototype recoverable.
  if(warmth<20&&mode==='walk'&&!s.covered)warmth=max(10,warmth)
  let gloom=max(wetness*.9,hail*.85)
@@ -217,7 +222,7 @@ function paintRain(){
 }
 function openHome(){openWorkshop()}
 function renderHome(){
- $('homeSummary').textContent=(fixed?'右后窗已临时封好':'右后窗仍漏风')+'　·　'+plans.filter(p=>built[p.id]).length+'/3 件设施'
+ $('homeSummary').textContent=(fixed?'右后窗已临时封好':'右后窗仍漏风')+'　·　'+plans.filter(p=>built[p.id]).length+'/'+plans.length+' 件设施'
  $('homeList').replaceChildren()
  for(let p of plans){
   let row=document.createElement('section'),title=document.createElement('h3'),desc=document.createElement('p'),cost=document.createElement('small'),b=document.createElement('button')
@@ -231,7 +236,7 @@ function renderHome(){
 }
 function startHomeJob(id){
  if(mode!=='rear'||busy||speed>.18)return
- if(id==='rest'?(!built.bed||!fixed):(!plans.some(p=>p.id===id)||!stash[id]||built[id]))return
+ if(id==='rest'?(!built.bed||!fixed):(!plans.some(p=>p.id===id)||!stash[id]||built[id]||(isUtility(id)&&!utilityReady(id))))return
  $('homeDialog').close();busy=true;keys={};releasePad();homeJobs={id,start:clock,duration:id==='rest'?9:4.6}
  document.body.classList.add('working');$('action').hidden=true;action(null,null)
  $('workProgress').hidden=false;$('workBar').value=0
@@ -241,10 +246,10 @@ function animateHome(){
  $('workBar').value=pct
  const plan=plans.find(p=>p.id===job.id)
  $('workLabel').textContent=job.id==='rest'?'在车里休息 · '+Math.floor(pct*100)+'%':(pct<.25?'整理材料':pct<.6?'固定部件':'检查接合处')+' · '+plan.name
- if(plan){let g=homeParts[plan.id+'Installed'];if(pct>.30){g.visible=true;g.position.y=-.10*(1-ease((pct-.30)/.66));g.children.forEach((m,i)=>m.visible=i<Math.ceil(g.children.length*ease((pct-.30)/.66)));if(plan.id==='bed')rearBench.visible=false}}
+ if(plan){let g=homeParts[plan.id+'Installed'];if(pct>.30){g.visible=true;g.position.y=(isUtility(plan.id)?.47:0)-.10*(1-ease((pct-.30)/.66));g.children.forEach((m,i)=>m.visible=i<Math.ceil(g.children.length*ease((pct-.30)/.66)));if(plan.id==='bed')rearBench.visible=false}}
  if(pct<1)return
- if(plan){setFurnishing(plan.id);homeParts[plan.id+'Installed'].position.y=0;homeParts[plan.id+'Installed'].children.forEach(m=>m.visible=true);stash[plan.id]=false;say(plan.name+'已经装好了。',4)}
- else{rested=true;warmth=min(100,warmth+16);say('终于暖和些了。车外的雨声渐渐远去。',4)}
+ if(plan){setFurnishing(plan.id);homeParts[plan.id+'Installed'].position.y=isUtility(plan.id)?.47:0;homeParts[plan.id+'Installed'].children.forEach(m=>m.visible=true);stash[plan.id]=false;say(plan.name+'已经装好了。',4)}
+ else{rested=true;warmth=min(100,warmth+12);say(finishUtilityRest(),4)}
  homeJobs=null;busy=false;homeLookUntil=clock+8;document.body.classList.remove('working');$('action').hidden=false;$('workProgress').hidden=true;buttons();saveCamp()
 }
 function focusHome(){
@@ -254,7 +259,7 @@ function focusHome(){
 }
 function saveCamp(){
  if(campSample||routeSample||d<180.85||!seen)return
- let c={v:2,d,leg,branch,discovered:{...discovered},notes:{...notes},x:workshopOpen?shopSaved.p.x:wagon.position.x,yaw:workshopOpen?new T.Euler().setFromQuaternion(shopSaved.q).y:wagon.rotation.y,weatherAge,weatherSeed,warmth,fuel,integrity,fixed,filmFound,tapeFound,stash:{...stash},built:{...built},rested,lampOn,layout:{...homeLayout},supplies:{...supplies},pickedSupplies:{...pickedSupplies}}
+ let c={v:2,d,leg,branch,discovered:{...discovered},notes:{...notes},x:workshopOpen?shopSaved.p.x:wagon.position.x,yaw:workshopOpen?new T.Euler().setFromQuaternion(shopSaved.q).y:wagon.rotation.y,weatherAge,weatherSeed,warmth,fuel,integrity,fixed,filmFound,tapeFound,stash:{...stash},built:{...built},rested,lampOn,layout:{...homeLayout},supplies:{...supplies},pickedSupplies:{...pickedSupplies},utilities:{...utilities}}
  try{localStorage.setItem(HOME_KEY,JSON.stringify(c));checkpoint=c}catch{}
 }
 function resumeCamp(){
@@ -263,7 +268,7 @@ function resumeCamp(){
  filmFound=!!c.filmFound;tapeFound=!!c.tapeFound;spare.visible=!filmFound;tape.visible=!tapeFound
  if(c.fixed){fixed=complete=true;broken.visible=false;repaired.visible=true;film.scale.z=1;film.position.z=0;repairRoll.visible=false;for(let g of seal)g.visible=true}
  for(let p of plans){if(c.built[p.id])setFurnishing(p.id);else if(c.stash[p.id])stash[p.id]=true;homeParts[p.id].visible=!stash[p.id]&&!built[p.id]}
- rested=!!c.rested;lampOn=c.lampOn!==false;homeLight.intensity=lampOn?3.2:0;applyHomeLayout();mode='rear';head=tilt=0;transfer=null;buttons();homeLookUntil=clock+10;say('回到'+locatedName()+'。图册和上一次整理的物品还在。',4)
+ utilitySaveClock=clock;utilities=sanitizeUtilities(c.utilities);if(built.battery&&!c.utilities)utilities.charge=45;syncUtilities();rested=!!c.rested;lampOn=c.lampOn!==false;homeLight.intensity=lampOn?3.2:0;applyHomeLayout();mode='rear';head=tilt=0;transfer=null;buttons();homeLookUntil=clock+10;say('回到'+locatedName()+'。图册和上一次整理的物品还在。',4)
 }
 $('menuHome').onclick=openHome
 $('homeClose').onclick=()=>$('homeDialog').close()
