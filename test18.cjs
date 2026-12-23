@@ -95,6 +95,7 @@ const THREE={...T,WebGLRenderer:class{constructor(){this.shadowMap={};this.domEl
 
  // 0.16: full cabin framing, separate mechanical groups and explicit living actions.
  openHome();ok(shopTab==='living'&&shopCam.isOrthographicCamera&&$('shopPartPanel').hidden,'one-tap orthographic living view');
+ setShopTab('parts');ok(shopCam.isPerspectiveCamera&&shopView==='cut','living to assembly restores perspective camera');setShopTab('living');ok(shopCam.isOrthographicCamera,'return to full orthographic cabin');
  const parking=shopSaved.p.clone(),worldAge=weatherAge;paintWorkshop(.2);ok(weatherAge>worldAge&&shopSaved.p.equals(parking),'living view advances world without moving parked vehicle');
  for(const [w,h] of [[1280,800],[844,390],[390,844]]){
   fitCabin(w,h);shopCam.lookAt(shopLook);shopCam.updateMatrixWorld(true);wagon.updateMatrixWorld(true)

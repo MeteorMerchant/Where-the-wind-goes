@@ -154,3 +154,5 @@ body.cabinliving .shopViews{display:none}body.cabinliving .shopStage{top:14%;lef
 @media(orientation:portrait){body.cabinliving .shopPanel{left:3%;right:3%;bottom:2%;top:auto;max-height:48%;width:auto;padding:12px}body.cabinliving .shopStage{left:5%;top:13%;font-size:13px}.lifeActions{grid-template-columns:repeat(3,minmax(0,1fr))}.lifeVitals{grid-template-columns:1fr 1fr;gap:7px 12px}.lifeVitals label{grid-template-columns:28px 1fr 25px;font-size:12px;gap:4px}.lifeActions small{font-size:10px}#traveller{max-width:95vw;font-size:11px;bottom:8px}}
 
 #lifeFurniture{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}#workshop #lifeFurniture button{font-size:11px;min-height:33px;padding:5px;background:#d3c7ac;color:#39594a;border-color:#9c967c;letter-spacing:0}
+
+.lifeVitals progress{--ink:#4d7866;background:#b9b69e;border:1px solid #8e9b7e;appearance:none;border-radius:2px;overflow:hidden}.lifeVitals progress::-webkit-progress-bar{background:#b9b69e}.lifeVitals progress::-webkit-progress-value{background:#4d7866}.lifeVitals progress::-moz-progress-bar{background:#4d7866}

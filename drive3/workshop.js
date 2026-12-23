@@ -24,7 +24,14 @@ function shopTone(key,i){
  if(!workshopOpen||shopJob||!homeColors[key]||!Number.isInteger(i)||i<0||i>2)return
  homeLayout[key]=i;applyHomeLayout();saveCamp();shopSelect(shopId,'cut')
 }
-function setShopTab(tab){if(shopJob||lifeJob)return;if(tab==='living'){showCabin('cabin');return}shopTab=['supplies','systems'].includes(tab)?tab:'parts';if(shopTab==='systems'&&!isUtility(shopId))shopSelect('battery','cut');else if(shopTab==='parts'&&isUtility(shopId))shopSelect('bed','cut');else shopUI()}
+function setShopTab(tab){
+ if(shopJob||lifeJob)return
+ if(tab==='living'){showCabin('cabin');return}
+ shopTab=['supplies','systems'].includes(tab)?tab:'parts'
+ if(shopTab==='systems')shopSelect(isUtility(shopId)?shopId:'battery','cut')
+ else if(shopTab==='parts')shopSelect(isUtility(shopId)?'bed':shopId,'cut')
+ else shopSelect(shopId,'whole')
+}
 function shopInventory(){
  $('shopStock').textContent=supplyCount()+' / '+supplyCapacity()+' 格'
  $('shopStorageHint').textContent=built.locker?'储物柜已固定 · 额外 3 格':'随身袋 · 安装储物柜可增加 3 格'
@@ -147,6 +154,7 @@ function shopPreview(){
 }
 function shopUI(){
  document.body.classList.toggle('cabinliving',shopTab==='living');
+ $('shopHelp').textContent=shopTab==='living'?'固定机位 · 点击全貌、俯视或另一侧':'拖动观察 · 滚轮远近'
  let plan=plans.find(p=>p.id===shopId),spec=shopSpec(shopId),installed=!!built[shopId]
  $('shopMode').textContent={cabin:'车厢总览',plan:'车厢俯视','cabin-right':'车厢另一侧',whole:'整车观察',cut:'安装点 · 局部剖面',side:'纵向剖面',top:'车厢俯视',explode:'部件分解 · 工程视图'}[shopView];
  $('shopLivingPanel').hidden=shopTab!=='living';$('shopPartPanel').hidden=['supplies','living'].includes(shopTab);$('shopSupplyPanel').hidden=shopTab!=='supplies';$('shopUtilityStatus').hidden=shopTab!=='systems';
