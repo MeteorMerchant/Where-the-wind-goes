@@ -1,0 +1,5 @@
+node_modules/
+__pycache__/
+whitegrass_runtime.glb
+*.blend1
+textures/bake.npz
