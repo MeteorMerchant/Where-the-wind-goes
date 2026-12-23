@@ -264,7 +264,7 @@ function frame(ms){
 }
 async function init(){
  await Promise.all([$('sky').decode(),$('tex').decode(),$('atlas').decode()])
- landscape();initWeatherSky();station();chapterLandscape();car();studioInput();repairProps();homeScene();bindWorkshop();preparePrint();pose(0,0);wagon.position.x=route(0);camera();renderer.render(scene,cam)
+ landscape();initWeatherSky();station();chapterLandscape();car();studioInput();repairProps();homeScene();initGlassHUD();bindWorkshop();preparePrint();pose(0,0);wagon.position.x=route(0);camera();renderer.render(scene,cam)
  $('start').disabled=false;$('sampleHome').disabled=false;$('sampleRoute').disabled=false;$('start').textContent='▶　开始旅程';requestAnimationFrame(frame)
 }
 init().catch(e=>{$('start').textContent='无法载入场景';console.error(e)})
