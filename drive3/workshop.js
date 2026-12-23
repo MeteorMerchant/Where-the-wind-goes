@@ -6,17 +6,69 @@ const shopSpecs={
  locker:{at:[-.55,.83,1.54],eye:[-3.30,2.85,4.10],size:'0.52 × 0.76 m',note:'左后侧 · 储物固定点'},
  lamp:{at:[-.63,1.43,.93],eye:[-2.9,2.8,3.3],size:'12 V / 独立电池',note:'左侧车厢 · 低压照明'}
 }
+// Original procedural paper wash, shared only by the workshop floor and turntable.
+// Brush strokes are in world space; they don't swim when the camera orbits.
+let shopPaperMap,shopPrintTarget,shopPrintScene,shopPrintCam,shopPrintMaterial
+function shopPaper(){
+ if(shopPaperMap)return shopPaperMap
+ const c=document.createElement('canvas');c.width=c.height=512;const g=c.getContext('2d')
+ let rs=1793;const r=()=>{rs=(Math.imul(1664525,rs)+1013904223)>>>0;return rs/4294967296}
+ g.fillStyle='#d9d7cf';g.fillRect(0,0,512,512)
+ for(let j=0;j<2500;j++){g.fillStyle=['#c5c2bf22','#eae4d333','#a4aeb523','#898fa21a'][j%4];g.fillRect(r()*512,r()*512,3+r()*48,.5+r()*4)}
+ for(let j=0;j<11000;j++){g.fillStyle=j%2?'#665c4520':'#fffbe82a';g.fillRect(r()*512,r()*512,1+r()*2,1+r()*2)}
+ shopPaperMap=new T.CanvasTexture(c);shopPaperMap.colorSpace=T.SRGBColorSpace;shopPaperMap.wrapS=shopPaperMap.wrapT=T.RepeatWrapping;shopPaperMap.repeat.set(3,3);shopPaperMap.anisotropy=4
+ return shopPaperMap
+}
+function shopPreparePrint(){
+ if(shopPrintTarget)return
+ shopPrintTarget=new T.WebGLRenderTarget(2,2,{depthTexture:new T.DepthTexture(2,2),magFilter:T.NearestFilter,minFilter:T.NearestFilter})
+ shopPrintScene=new T.Scene();shopPrintCam=new T.OrthographicCamera(-1,1,1,-1,0,1)
+ shopPrintMaterial=new T.ShaderMaterial({
+  uniforms:{image:{value:shopPrintTarget.texture},depthMap:{value:shopPrintTarget.depthTexture},px:{value:new T.Vector2()}},
+  vertexShader:`varying vec2 st;void main(){st=uv;gl_Position=vec4(position.xy,0.,1.);}`,
+  fragmentShader:`uniform sampler2D image,depthMap;uniform vec2 px;varying vec2 st;
+   float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+   vec3 rgb(vec2 p){return pow(max(vec3(0.),texture2D(image,p).rgb),vec3(.47));}
+   float dep(vec2 p){return 1.-texture2D(depthMap,p).r+.000035;}
+   void main(){
+    vec2 grid=floor(st/px),uv=(grid+.5)*px;vec2 x=vec2(px.x,0.),y=vec2(0.,px.y);
+    vec3 c=rgb(uv);float l=dot(c,vec3(.299,.587,.114));
+    vec3 adj=(rgb(uv-x)+rgb(uv+x)+rgb(uv-y)+rgb(uv+y))*.25;
+    float z=dep(uv);float edge=max(max(dep(uv-x),dep(uv+x)),max(dep(uv-y),dep(uv+y)));
+    float ink=smoothstep(1.023,1.28,edge/z);
+    c=mix(vec3(l),c,1.04);c=mix(c,adj,-.075);
+    c+=vec3(.012,.027,.075)*(1.-smoothstep(.12,.67,l));
+    c+=vec3(.036,.012,-.023)*smoothstep(.62,.97,l);
+    c=mix(c,vec3(.125,.169,.235),ink*.28);
+    float fiber=hash(floor(grid/vec2(5.,2.)))-.5;
+    float grain=hash(grid)-.5;c+=grain*.024+fiber*.013;
+    float steps=40.;c=floor(clamp(c,0.,1.)*steps+.5+grain*.30)/steps;
+    gl_FragColor=vec4(c,1.);
+   }`
+ });shopPrintScene.add(new T.Mesh(new T.PlaneGeometry(2,2),shopPrintMaterial))
+}
+function shopPrint(){
+ shopPreparePrint();const dw=renderer.domElement.width,dh=renderer.domElement.height;
+ // Preserve at least one source pixel per ~1.3 screen pixels on common displays.
+ const scale=min(.91,(touch?1100:1600)/dw,(touch?1100:1200)/dh);
+ const w=max(2,Math.round(dw*scale)),h=max(2,Math.round(dh*scale));
+ if(shopPrintTarget.width!==w||shopPrintTarget.height!==h){shopPrintTarget.setSize(w,h);shopPrintMaterial.uniforms.px.value.set(1/w,1/h)}
+ renderer.setRenderTarget(shopPrintTarget);renderer.render(shopScene,shopCam);renderer.setRenderTarget(null);renderer.render(shopPrintScene,shopPrintCam)
+}
 function shopInit(){
  if(shopScene)return
- shopScene=new T.Scene();shopScene.background=new T.Color(0x182426)
+ shopScene=new T.Scene();shopScene.background=new T.Color(0x40556a);shopScene.fog=new T.Fog(0x40556a,10,31)
  shopCam=new T.PerspectiveCamera(38,1,.04,60)
- shopScene.add(new T.HemisphereLight(0xffedcf,0x566d77,2.0))
- for(let [x,y,z,c,i] of [[-4,7,-4,0xffe2b4,3.4],[5,3,4,0xb4dbe3,1.8],[1,4,-5,0xd2eee2,1.0]]){let l=new T.DirectionalLight(c,i);l.position.set(x,y,z);shopScene.add(l);if(x===-4){l.castShadow=true;l.shadow.mapSize.set(1024,1024);Object.assign(l.shadow.camera,{left:-5,right:5,top:5,bottom:-5,near:.5,far:20});l.shadow.normalBias=.022;l.shadow.bias=-.00015}}
- let ground=mesh(shopScene,new T.PlaneGeometry(150,150),new T.MeshStandardMaterial({color:0x243537,roughness:.92}),0,-.032,0);ground.rotation.x=-PI/2;ground.castShadow=false
- let grid=new T.GridHelper(22,44,0x67887e,0x47605f);grid.position.y=-.019;grid.material.transparent=true;grid.material.opacity=.29;shopScene.add(grid)
- let disc=mesh(shopScene,new T.CylinderGeometry(3.05,3.12,.08,96),new T.MeshStandardMaterial({color:0x354b49,roughness:.85}),0,-.044,0);disc.castShadow=false
- for(let r of [2.86,3.02]){let line=mesh(shopScene,new T.RingGeometry(r,r+.013,96),new T.MeshBasicMaterial({color:0x88aaaa,side:T.DoubleSide}),0,.002,0);line.rotation.x=-PI/2;line.castShadow=false}
+ shopScene.add(new T.HemisphereLight(0xffe7c8,0x637799,1.68))
+ for(let [x,y,z,c,i] of [[-4,7,-4,0xffdfbe,2.65],[5,3,4,0xb4c9e9,1.46],[1,4,-5,0xd2ddeb,.85]]){let l=new T.DirectionalLight(c,i);l.position.set(x,y,z);shopScene.add(l);if(x===-4){l.castShadow=true;l.shadow.mapSize.set(1024,1024);Object.assign(l.shadow.camera,{left:-5,right:5,top:5,bottom:-5,near:.5,far:20});l.shadow.normalBias=.022;l.shadow.bias=-.00015}}
+ let ground=mesh(shopScene,new T.PlaneGeometry(150,150),new T.MeshStandardMaterial({color:0x727b87,roughness:1,map:shopPaper()}),0,-.032,0);ground.rotation.x=-PI/2;ground.castShadow=false
+ let grid=new T.GridHelper(22,44,0xa5a9a4,0x78818b);grid.position.y=-.019;grid.material.transparent=true;grid.material.opacity=.17;shopScene.add(grid)
+ let disc=mesh(shopScene,new T.CylinderGeometry(3.05,3.12,.08,96),new T.MeshStandardMaterial({color:0x8b8e89,roughness:1,map:shopPaper()}),0,-.044,0);disc.castShadow=false
+ for(let r of [2.86,3.02]){let line=mesh(shopScene,new T.RingGeometry(r,r+.013,96),new T.MeshBasicMaterial({color:0xb5b7a8,side:T.DoubleSide}),0,.002,0);line.rotation.x=-PI/2;line.castShadow=false}
  shopMarker=new T.Mesh(new T.RingGeometry(.10,.114,48),new T.MeshBasicMaterial({color:0xf2cf8a,transparent:true,opacity:.95,depthTest:false,side:T.DoubleSide}));shopMarker.renderOrder=20;shopScene.add(shopMarker)
+ // Fine compass ticks etched into the drawing mat rather than glowing holograms.
+ const tick=[];for(let n=0;n<72;n++){let a=n*PI/36,r=n%6===0?2.72:2.82;tick.push(r*cos(a),.005,r*sin(a),2.855*cos(a),.005,2.855*sin(a))}
+ const tg=new T.BufferGeometry();tg.setAttribute('position',new T.Float32BufferAttribute(tick,3));shopScene.add(new T.LineSegments(tg,new T.LineBasicMaterial({color:0xc9c2ab,transparent:true,opacity:.72})))
 }
 function shopSection(cut){
  shopCut=cut
@@ -60,7 +112,7 @@ function shopUI(){
  $('shopList').replaceChildren()
  for(let p of plans){let b=document.createElement('button');b.className='shopItem'+(p.id===shopId?' active':'');b.disabled=!!shopJob
  let name=document.createElement('strong'),state=document.createElement('small');name.textContent=p.name;state.textContent=built[p.id]?'已安装':stash[p.id]?'可装配':'待回收';b.append(name,state);b.onclick=()=>shopSelect(p.id);$('shopList').append(b)}
- for(let k of ['whole','cut','side','top'])$('shopView-'+k).disabled=!!shopJob
+ for(let k of ['whole','cut','side','top']){let b=$('shopView-'+k);b.disabled=!!shopJob;b.classList.toggle('active',shopView===k);b.setAttribute?.('aria-pressed',String(shopView===k))}
 }
 function openWorkshop(){
  if(workshopOpen||busy||transfer||mode==='cover'||mode==='walk'||speed>.18){if(!workshopOpen)say('停稳车辆，回到车内后再整理家园。',4);return}
@@ -68,7 +120,7 @@ function openWorkshop(){
  mode='rear';chase=false;cruise=false;stopped=true;head=tilt=0;keys={};drag=null;releasePad()
  shopInit();shopSaved={p:wagon.position.clone(),q:wagon.quaternion.clone(),parent:wagon.parent}
  shopSaved.parent.remove(wagon);shopScene.add(wagon);wagon.position.set(0,.01,0);wagon.rotation.set(0,0,0)
- inside.visible=outside.visible=shell.visible=true;view.visible=pilot.visible=false
+ inside.visible=outside.visible=shell.visible=true;view.visible=pilot.visible=false;if(glassHUD)glassHUD.visible=false
  workshopOpen=true;shopT=0;shopLook.set(0,.8,0);shopCam.position.set(8,4.7,-6)
  document.body.classList.add('workshop');$('workshop').hidden=false
  shopSelect(shopId,'whole');updateAudio()
@@ -108,7 +160,7 @@ function paintWorkshop(dt){
  shopCam.aspect=w/h;shopCam.setViewOffset(w,h,portrait?0:-w*.09,portrait?h*.14:0,w,h)
  shopCam.lookAt(shopLook)
  shopMarker.visible=shopCut&&!shopJob;shopMarker.position.set(...shopSpecs[shopId].at);shopMarker.quaternion.copy(shopCam.quaternion);shopMarker.scale.setScalar(1+.13*sin(shopT*3))
- renderer.setRenderTarget(null);renderer.render(shopScene,shopCam)
+ shopPrint()
 }
 function bindWorkshop(){
  $('shopExit').onclick=closeWorkshop;$('shopInstall').onclick=shopInstall

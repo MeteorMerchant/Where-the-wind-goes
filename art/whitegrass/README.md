@@ -1,6 +1,6 @@
 # 白草坡维修间 · 美术垂直切片
 
-分支 `art/whitegrass-vertical-slice`，基线 main `9e2976a`（0.11.0）。没有改天气、存档、驾驶、工坊逻辑，也没有重新打包 `play.html`。
+分支 `art/whitegrass-vertical-slice`，已合入 main `603432e`（0.11.1）。没有改天气、存档、驾驶、工坊逻辑，也没有重新打包 `play.html`。
 
 ## 实时截图
 
@@ -79,7 +79,7 @@ node art/whitegrass/review.cjs # 截图；需要 playwright 和 Chrome
 
 ## 测试
 
-- `test12.cjs`：整条流程通过，包括步行到达全部搜刮点、安装、存档和两条支路。
+- `test12.cjs`、`test13.cjs`：整条流程通过，包括步行到达全部搜刮点、安装、存档和两条支路。
 - `character-review.cjs`：桌面与手机通过。
 - `home-review.cjs`：失败，在未改动的 main 上同样失败，它等待的旧「家园」对话框已被工坊取代。
 

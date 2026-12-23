@@ -69,3 +69,19 @@ body.workshop #tools,body.workshop #nav,body.workshop #vitals,body.workshop #act
 #shopSequence{position:absolute;bottom:10%;left:42%;right:8%;padding:15px 18px;background:#16282bec;border:1px solid #dfc88a88;border-left:3px solid #efcf92}#shopSequence>div{display:flex;justify-content:space-between;font-size:14px}#shopSequence progress{width:100%;height:4px;margin:9px 0;--ink:#e7c88b}#shopSequence small{color:#acc2b7;font-size:10px}
 @media(max-width:650px),(orientation:portrait){#workshop{background:linear-gradient(0deg,#111f24ef 0%,#182c2cdf 35%,transparent 62%)}.shopHeader{top:3%;left:4%;right:4%}.shopHeader h2{font-size:25px}.shopViews{top:13%;left:4%;right:4%;max-width:none;justify-content:center}.shopPanel{left:4%;right:4%;bottom:5%;top:auto;width:auto;max-height:43%;gap:6px}.shopCaption{padding-bottom:4px}#shopList{grid-template-columns:repeat(3,1fr);gap:4px}#workshop .shopItem{display:block;padding:6px;min-height:32px}.shopItem small{display:block;margin-top:3px}.shopData{padding-top:7px}.shopData h3{font-size:18px;margin:1px 0}.shopData p{font-size:11px;margin:3px 0}.shopData dl{margin:3px 0;grid-template-columns:33px 1fr}.shopData #shopInstall,.shopData #shopRest{width:48%;margin:3px 1% 0 0}.shopFooter{display:none}#shopSequence{left:5%;right:5%;bottom:49%;padding:8px}}
 @media(max-height:570px) and (orientation:landscape){.shopPanel{top:19%;bottom:4%;width:34vw}.shopHeader h2{font-size:23px}.shopViews{top:6%;right:21%}.shopData h3{font-size:19px}.shopData p{font-size:11px;margin:3px 0}.shopData dl{margin-bottom:5px}.shopPanel{gap:5px}.shopFooter{display:none}}
+
+/* 0.11.1: blueprint / travel-journal treatment, with sharp type above the pixel render. */
+#workshop{color:#f1e6cf;background:linear-gradient(90deg,#1b293bcc 0%,#26374b9c 23%,transparent 45%),linear-gradient(0deg,#1e2c40a2,transparent 19%);font-family:"Microsoft YaHei",system-ui,sans-serif}
+.shopHeader small{color:#b5cad2;letter-spacing:.10em}.shopHeader h2{color:#f6dfb7;text-shadow:1px 2px #233246;font-weight:400}
+#workshop button{border-radius:1px;background:#34485bd9;border-color:#acb0aa70;color:#efe5cd;backdrop-filter:none;box-shadow:inset 0 1px #f0daba12;letter-spacing:.03em}
+#workshop button:hover:not(:disabled){background:#d2bc94;color:#263b4a}
+#workshop .shopViews button.active{background:#d6c098;color:#293d4c;border-color:#f3deab}
+.shopCaption{border-color:#b6b7a97a;color:#ded8c4}
+#workshop .shopItem{background:linear-gradient(110deg,#2c4156ee,#354c5cc7);border-color:#a0b2b35c;padding:12px 12px}
+#workshop .shopItem.active{background:linear-gradient(110deg,#d7c2a0,#bdb49d);color:#263e4b;border-color:#f3dbae;box-shadow:inset 3px 0 #e9ad64}
+.shopItem small{color:#bbd1d1}#workshop .shopItem.active small{color:#3c5b5c}
+.shopData{border-top:1px solid #a8b8bd77}.shopData>small{color:#b7c8c7}.shopData h3{color:#f3e3c6}.shopData p{color:#d7d9d3}.shopData dl{color:#b8c7cc}.shopData dd{color:#f0dbb2}
+.shopData #shopInstall{background:#ddc3a0;color:#263c4c;border-color:#f2d7a8;box-shadow:inset 0 0 0 1px #9c856354}
+#shopSequence{background:#26384ce8;border-color:#d6c194aa;border-left-color:#ecc38b}
+.shopFooter{color:#c2cecf}
+@media(max-width:650px),(orientation:portrait){#workshop{background:linear-gradient(0deg,#1c2b3deF 0%,#263b4dea 36%,transparent 63%)}#workshop .shopItem{padding:7px}}
