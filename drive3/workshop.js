@@ -1,6 +1,6 @@
 /* Workshop: the actual stopped vehicle, isolated from the world temporarily.
    No duplicate inventory, no simulation of travel while the car is on the stand. */
-let workshopOpen=false,shopScene,shopCam,shopSaved,shopCut=false,shopView='cut',shopId='bed',shopT=0,shopMove,shopLook=V(0,.8,.1),shopDrag=null,shopMats=[],shopGhost,shopMarker,shopJob=null,shopExplode=0,shopExplodeTarget=0,shopTab='parts'
+let workshopOpen=false,shopScene,shopCam,shopPerspective,shopOrtho,shopSaved,shopCut=false,shopView='cut',shopId='bed',shopT=0,shopMove,shopLook=V(0,.8,.1),shopDrag=null,shopMats=[],shopGhost,shopMarker,shopJob=null,shopExplode=0,shopExplodeTarget=0,shopTab='parts'
 const shopSpecs={
  ...utilitySpecs,
  bed:{at:[.31,.76,1.18],eye:[3.50,3.15,4.05],size:'1.02 × 1.55 m',note:'后排座椅 → 可折叠睡铺'},
@@ -24,7 +24,14 @@ function shopTone(key,i){
  if(!workshopOpen||shopJob||!homeColors[key]||!Number.isInteger(i)||i<0||i>2)return
  homeLayout[key]=i;applyHomeLayout();saveCamp();shopSelect(shopId,'cut')
 }
-function setShopTab(tab){if(shopJob)return;shopTab=['supplies','systems'].includes(tab)?tab:'parts';if(shopTab==='systems'&&!isUtility(shopId))shopSelect('battery','cut');else if(shopTab==='parts'&&isUtility(shopId))shopSelect('bed','cut');else shopUI()}
+function setShopTab(tab){
+ if(shopJob||lifeJob)return
+ if(tab==='living'){showCabin('cabin');return}
+ shopTab=['supplies','systems'].includes(tab)?tab:'parts'
+ if(shopTab==='systems')shopSelect(isUtility(shopId)?shopId:'battery','cut')
+ else if(shopTab==='parts')shopSelect(isUtility(shopId)?'bed':shopId,'cut')
+ else shopSelect(shopId,'whole')
+}
 function shopInventory(){
  $('shopStock').textContent=supplyCount()+' / '+supplyCapacity()+' 格'
  $('shopStorageHint').textContent=built.locker?'储物柜已固定 · 额外 3 格':'随身袋 · 安装储物柜可增加 3 格'
@@ -99,7 +106,7 @@ function shopPrint(){
 function shopInit(){
  if(shopScene)return
  shopScene=new T.Scene();shopScene.background=new T.Color(0x354757);shopScene.fog=new T.Fog(0x354757,11,30)
- shopCam=new T.PerspectiveCamera(38,1,.04,60)
+ shopPerspective=new T.PerspectiveCamera(38,1,.04,60);shopCam=shopPerspective;shopOrtho=new T.OrthographicCamera(-4,4,3,-3,.04,60)
  shopScene.add(new T.HemisphereLight(0xffe7c8,0x637799,1.68))
  for(let [x,y,z,c,i] of [[-4,7,-4,0xffdfbe,2.65],[5,3,4,0xb4c9e9,1.46],[1,4,-5,0xd2ddeb,.85]]){let l=new T.DirectionalLight(c,i);l.position.set(x,y,z);shopScene.add(l);if(x===-4){l.castShadow=true;l.shadow.mapSize.set(1024,1024);Object.assign(l.shadow.camera,{left:-5,right:5,top:5,bottom:-5,near:.5,far:20});l.shadow.normalBias=.022;l.shadow.bias=-.00015}}
  let ground=mesh(shopScene,new T.PlaneGeometry(150,150),new T.MeshStandardMaterial({color:0x6a7779,roughness:1,map:shopPaper()}),0,-.032,0);ground.rotation.x=-PI/2;ground.castShadow=false
@@ -111,11 +118,11 @@ function shopInit(){
  const tick=[];for(let n=0;n<72;n++){let a=n*PI/36,r=n%6===0?2.72:2.82;tick.push(r*cos(a),.005,r*sin(a),2.855*cos(a),.005,2.855*sin(a))}
  const tg=new T.BufferGeometry();tg.setAttribute('position',new T.Float32BufferAttribute(tick,3));shopScene.add(new T.LineSegments(tg,new T.LineBasicMaterial({color:0xc9c2ab,transparent:true,opacity:.72})))
 }
-function shopSection(cut){
+function shopSection(cut,height=.93){
  shopCut=cut
  for(let [m,orig,copy] of shopMats){m.material=orig;copy.dispose()}shopMats=[]
  if(cut){
-  const plane=new T.Plane(V(0,-1,0),.93)
+  const plane=new T.Plane(V(0,-1,0),height)
   for(let g of [shell,outside])g.traverse(m=>{if(m.isMesh){let orig=m.material;if(Array.isArray(orig))return;let copy=orig.clone();copy.clippingPlanes=[plane];copy.clipShadows=true;m.material=copy;shopMats.push([m,orig,copy])}})
  }
  roofFittings.visible=!cut;for(let arm of frontWipers)arm.visible=!cut;renderer.localClippingEnabled=cut;broken.visible=!cut&&!fixed;repaired.visible=!cut&&fixed
@@ -125,8 +132,8 @@ function shopAim(eye,at,seconds=1.12){
  shopMove={from:shopCam.position.clone(),look:shopLook.clone(),to:V(...eye),target:V(...at),start:shopT,seconds}
 }
 function shopSelect(id,viewName='cut'){
- if(shopJob)return
- shopId=id;if(shopTab!=='supplies')shopTab=isUtility(id)?'systems':'parts';shopView=viewName;let s=shopSpec(id)
+ if(shopJob||lifeJob)return
+ shopCam=shopPerspective;shopId=id;if(shopTab!=='supplies')shopTab=isUtility(id)?'systems':'parts';shopView=viewName;let s=shopSpec(id)
  shopExplodeTarget=viewName==='explode'&&W07.ok?1:0;
  if(viewName!=='explode')shopResetExplode();
  shopSection(!['whole','explode'].includes(viewName))
@@ -140,16 +147,18 @@ function shopSelect(id,viewName='cut'){
 function shopResetExplode(){if(W07.ok&&shopExplode>0){W07.pose({explode:0,doors:{}});shopExplode=0;shopExplodeTarget=0}}
 function shopPreview(){
  if(shopGhost){shopScene.remove(shopGhost);shopGhost.traverse(o=>{if(o.isMesh)o.material.dispose()});shopGhost=null}
- if(!shopCut||built[shopId]||shopJob)return
+ if(shopTab==='living'||!shopCut||built[shopId]||shopJob)return
  shopGhost=homeParts[shopId+'Installed'].clone(true);shopGhost.visible=true;shopGhost.position.copy(homeParts[shopId+'Installed'].position)
  shopGhost.traverse(o=>{if(o.isMesh){let original=o.material;o.material=new T.MeshBasicMaterial({color:original.color?original.color.clone().lerp(new T.Color(0xffd294),.27):0xffd294,map:original.map||null,transparent:true,opacity:.47,depthWrite:false,wireframe:false});o.castShadow=false;o.receiveShadow=false}else if(o.isLight)o.visible=false})
  shopScene.add(shopGhost)
 }
 function shopUI(){
+ document.body.classList.toggle('cabinliving',shopTab==='living');
+ $('shopHelp').textContent=shopTab==='living'?'固定机位 · 点击全貌、俯视或另一侧':'拖动观察 · 滚轮远近'
  let plan=plans.find(p=>p.id===shopId),spec=shopSpec(shopId),installed=!!built[shopId]
- $('shopMode').textContent={whole:'整车观察',cut:'安装点 · 局部剖面',side:'纵向剖面',top:'车厢俯视',explode:'部件分解 · 工程视图'}[shopView];
- $('shopPartPanel').hidden=shopTab==='supplies';$('shopSupplyPanel').hidden=shopTab!=='supplies';$('shopUtilityStatus').hidden=shopTab!=='systems';
- for(let [tab,id] of [['parts','shopTabParts'],['systems','shopTabSystems'],['supplies','shopTabSupplies']]){$(id).classList.toggle('active',shopTab===tab);$(id).disabled=!!shopJob;$(id).setAttribute?.('aria-pressed',String(shopTab===tab))}
+ $('shopMode').textContent={cabin:'车厢总览',plan:'车厢俯视','cabin-right':'车厢另一侧',whole:'整车观察',cut:'安装点 · 局部剖面',side:'纵向剖面',top:'车厢俯视',explode:'部件分解 · 工程视图'}[shopView];
+ $('shopLivingPanel').hidden=shopTab!=='living';$('shopPartPanel').hidden=['supplies','living'].includes(shopTab);$('shopSupplyPanel').hidden=shopTab!=='supplies';$('shopUtilityStatus').hidden=shopTab!=='systems';
+ for(let [tab,id] of [['living','shopTabLiving'],['parts','shopTabParts'],['systems','shopTabSystems'],['supplies','shopTabSupplies']]){$(id).classList.toggle('active',shopTab===tab);$(id).disabled=!!shopJob||!!lifeJob;$(id).setAttribute?.('aria-pressed',String(shopTab===tab))}
  shopCustomize();shopInventory();
  const list=plans.filter(p=>isUtility(p.id)===(shopTab==='systems'))
  $('shopCategory').textContent=shopTab==='systems'?'生活设施':'车厢设施'
@@ -163,13 +172,13 @@ function shopUI(){
  $('shopMaterial').textContent=installed?(useReq||'已装配 · 可使用'):req|| (stash[shopId]?'材料齐备 · 可安装':'待回收 · '+plan.material)
  const toggle=shopId==='lamp'||shopId==='heater'||shopId==='water'
  $('shopInstall').textContent=useReq|| (installed?(shopId==='lamp'?(lampOn?'关闭照明':'开启照明'):shopId==='heater'?(utilities.heat?'关闭暖风':'开启暖风'):shopId==='water'?(utilities.collect?'收起接水槽':'展开接水槽'):'已完成安装'):req?'前置设施未完成':stash[shopId]?'开始装配':'缺少材料')
- $('shopInstall').disabled=!!shopJob||(!installed&&(!stash[shopId]||!!req))||(installed&&!toggle)||(installed&&shopId==='heater'&&(!fixed||!utilities.heat&&utilities.charge<1))
- $('shopRest').disabled=!!shopJob||!fixed||!built.bed
- $('shopExit').disabled=!!shopJob
+ $('shopInstall').disabled=!!lifeJob||!!shopJob||(!installed&&(!stash[shopId]||!!req))||(installed&&!toggle)||(installed&&shopId==='heater'&&(!fixed||!utilities.heat&&utilities.charge<1))
+ $('shopRest').disabled=!!lifeJob||!!shopJob||!fixed||!built.bed
+ $('shopExit').disabled=!!shopJob||!!lifeJob
  $('shopList').replaceChildren()
  for(let p of list){let b=document.createElement('button');b.className='shopItem'+(p.id===shopId?' active':'');b.dataset.state=built[p.id]?'installed':stash[p.id]?'ready':'missing';b.disabled=!!shopJob
  let name=document.createElement('strong'),state=document.createElement('small');name.textContent=p.name;state.textContent=built[p.id]?'已安装':!stash[p.id]?'待回收':isUtility(p.id)&&!utilityReady(p.id)?'需前置设施':'可装配';b.append(name,state);b.onclick=()=>shopSelect(p.id);$('shopList').append(b)}
- for(let k of ['whole','cut','side','top','explode']){let b=$('shopView-'+k);b.disabled=!!shopJob||k==='explode'&&!W07.ok;b.classList.toggle('active',shopView===k);b.setAttribute?.('aria-pressed',String(shopView===k))}
+ for(let k of ['cabin','whole','cut','side','top','explode']){let b=$('shopView-'+k);b.disabled=!!shopJob||k==='explode'&&!W07.ok;b.classList.toggle('active',shopView===k);b.setAttribute?.('aria-pressed',String(shopView===k))}
 }
 function openWorkshop(){
  if(workshopOpen||busy||transfer||mode==='cover'||mode==='walk'||speed>.18){if(!workshopOpen)say('停稳车辆，回到车内后再整理家园。',4);return}
@@ -178,23 +187,24 @@ function openWorkshop(){
  shopInit();shopSaved={p:wagon.position.clone(),q:wagon.quaternion.clone(),parent:wagon.parent}
  shopSaved.parent.remove(wagon);shopScene.add(wagon);wagon.position.set(0,.01,0);wagon.rotation.set(0,0,0)
  inside.visible=outside.visible=shell.visible=true;view.visible=pilot.visible=false;if(glassHUD)glassHUD.visible=false
- workshopOpen=true;syncUtilities();shopTab='parts';shopId='bed';shopT=0;shopExplode=shopExplodeTarget=0;shopLook.set(0,.8,0);shopCam.position.set(8,4.7,-6)
+ workshopOpen=true;syncUtilities();shopTab='parts';shopId='bed';shopT=0;shopExplode=shopExplodeTarget=0;shopLook.set(0,.8,0);shopCam=shopPerspective;shopCam.position.set(8,4.7,-6)
  document.body.classList.add('workshop');$('workshop').hidden=false
  shopSelect(shopId,'whole');saveCamp();updateAudio()
 }
 function closeWorkshop(){
- if(!workshopOpen||shopJob)return
+ if(!workshopOpen||shopJob||lifeJob)return
  shopResetExplode();shopSection(false);if(shopGhost){shopScene.remove(shopGhost);shopGhost.traverse(o=>{if(o.isMesh)o.material.dispose()});shopGhost=null}
  shopScene.remove(wagon);shopSaved.parent.add(wagon);wagon.position.copy(shopSaved.p);wagon.quaternion.copy(shopSaved.q)
- workshopOpen=false;syncUtilities();shopSaved=null;shopDrag=null;document.body.classList.remove('workshop');$('workshop').hidden=true;buttons();camera();homeLookUntil=clock+5
+ workshopOpen=false;syncUtilities();shopSaved=null;shopDrag=null;document.body.classList.remove('workshop');document.body.classList.remove('cabinliving');$('workshop').hidden=true;buttons();camera();homeLookUntil=clock+5
 }
 function shopInstall(){
- if(shopJob)return
+ if(shopJob||lifeJob)return
  if(built[shopId]&&shopId==='lamp'){lampOn=!lampOn;homeLight.intensity=lampOn?3.2:0;saveCamp();shopUI();return}
  if(built[shopId]&&isUtility(shopId)){utilityToggle(shopId);shopUI();return}
  if(!stash[shopId]||built[shopId]||isUtility(shopId)&&!utilityReady(shopId))return
  let id=shopId,s=shopSpec(id),g=homeParts[id+'Installed'];shopResetExplode();shopExplodeTarget=0;shopView='cut';shopSection(true)
- shopJob={id,start:shopT,duration:7.6,g,parts:g.children.map((m,i)=>({m,p:m.position.clone(),q:m.quaternion.clone(),offset:V((i%2?1:-1)*(.25+i*.035),.65+(i%4)*.19,(i%3-1)*.26)}))}
+ const recipe=assemblyRecipes[id];shopJob={id,start:shopT,duration:recipe.seconds,g,parts:g.children.filter(m=>m.userData.assembly).map(m=>({m,p:m.position.clone(),q:m.quaternion.clone(),s:m.scale.clone()}))}
+ for(let k=0;k<4;k++)$('shopStep'+k).textContent=recipe.steps[k]
  shopPreview();shopAim(s.eye,s.at,.95);g.visible=true
  for(let a of shopJob.parts){a.m.visible=false}
  $('shopSequence').hidden=false;shopUI()
@@ -202,37 +212,63 @@ function shopInstall(){
 function shopAnimate(){
  let j=shopJob,p=clamp((shopT-j.start)/j.duration),s=shopSpec(j.id)
  $('shopPercent').textContent=Math.round(p*100)+'%';$('shopBar').value=p
- const step=p<.18?0:p<.67?1:p<.87?2:3;
- $('shopPhase').textContent=['定位安装点','部件就位 / 装配中','锁紧与检查','装配验收'][step];
+ const stage=min(j.parts.length-1,Math.floor(p*j.parts.length)),step=min(3,Math.floor(p*4));
+ $('shopPhase').textContent=j.parts[stage].m.name+' · '+(stage+1)+' / '+j.parts.length
  for(let k=0;k<4;k++)$('shopStep'+k).classList.toggle('current',k===step)
- if(p>.18&&!j.exploded){j.exploded=true;if(j.id==='bed')rearBench.visible=false;shopAim(s.eye.map((x,i)=>i===0?x*.81:i===1?x*.88:x*.90),s.at,2.1)}
- for(let [i,a] of j.parts.entries()){let u=ease((p-.20-i*.14/max(1,j.parts.length-1))/.44);a.m.visible=p>.20+i*.14/max(1,j.parts.length-1);a.m.position.copy(a.p).addScaledVector(a.offset,1-u);a.m.quaternion.copy(a.q)}
- if(p>.73&&!j.final){j.final=true;shopAim([3.9,3.7,5.4],[0,.85,.65],1.6)}
+ if(j.id==='bed')rearBench.visible=false
+ for(let [i,a] of j.parts.entries())assemblyPose(a,clamp(p*j.parts.length-i))
  if(p<1)return
- for(let a of j.parts){a.m.position.copy(a.p);a.m.quaternion.copy(a.q);a.m.visible=true}
+ for(let a of j.parts)assemblyPose(a,1)
  setFurnishing(j.id);stash[j.id]=false;shopJob=null;$('shopSequence').hidden=true;$('shopPhase').textContent='完工';saveCamp();shopUI()
 }
 function paintWorkshop(dt){
+ if(shopTab==='living'){
+  const step=min(dt,.25);clock+=step;const staged=wagon.position.clone();wagon.position.copy(shopSaved.p);updateWeather(step);wagon.position.copy(staged);syncUtilities();updateLifeUI();
+ }
  shopT+=min(dt,.8)
  if(shopJob)shopAnimate()
  if(W07.ok&&abs(shopExplode-shopExplodeTarget)>.001){shopExplode=mix(shopExplode,shopExplodeTarget,min(1,dt*4.4));W07.pose({explode:shopExplode,doors:{}})}
  if(shopMove){let t=ease((shopT-shopMove.start)/shopMove.seconds);shopCam.position.copy(shopMove.from).lerp(shopMove.to,t);shopLook.copy(shopMove.look).lerp(shopMove.target,t);if(t>=1)shopMove=null}
  let w=innerWidth,h=innerHeight,portrait=w/h<.85
- shopCam.aspect=w/h;shopCam.setViewOffset(w,h,portrait?0:-w*.13,portrait?h*.21:0,w,h);shopCam.fov=portrait?54:39;shopCam.updateProjectionMatrix()
+ if(shopTab==='living')fitCabin(w,h);else{shopCam.aspect=w/h;shopCam.setViewOffset(w,h,portrait?0:-w*.13,portrait?h*.21:0,w,h);shopCam.fov=39;shopCam.updateProjectionMatrix()}
  shopCam.lookAt(shopLook)
- shopMarker.visible=shopCut&&!shopJob;shopMarker.position.set(...shopSpec(shopId).at);shopMarker.quaternion.copy(shopCam.quaternion);shopMarker.scale.setScalar(1+.13*sin(shopT*3))
+ shopMarker.visible=shopTab!=='living'&&shopCut&&!shopJob;shopMarker.position.set(...shopSpec(shopId).at);shopMarker.quaternion.copy(shopCam.quaternion);shopMarker.scale.setScalar(1+.13*sin(shopT*3))
  shopPrint()
 }
 function bindWorkshop(){
+ $('shopTabLiving').onclick=()=>setShopTab('living');$('traveller').onclick=openCabin;
+ for(const k of ['pour','drink','eat','rest'])$('life-'+k).onclick=()=>startLifeAction(k);
+ $('life-heat').onclick=()=>{utilityToggle('heater');updateLifeUI(true)};$('life-collect').onclick=()=>{utilityToggle('water');updateLifeUI(true)};
+ $('life-lamp').onclick=()=>{if(!lifeJob&&built.lamp){lampOn=!lampOn;homeLight.intensity=lampOn?3.2:0;saveCamp();updateLifeUI(true)}};
+ for(const k of ['cabin','plan','cabin-right'])$('cabin-'+k).onclick=()=>showCabin(k);
  $('shopTabParts').onclick=()=>setShopTab('parts');$('shopTabSystems').onclick=()=>setShopTab('systems');$('shopTabSupplies').onclick=()=>setShopTab('supplies');$('shopSwap').onclick=shopSwap;
  $('shopExit').onclick=closeWorkshop;$('shopInstall').onclick=shopInstall
  $('shopRest').onclick=()=>{closeWorkshop();startHomeJob('rest')}
  $('shopCut').onclick=()=>{if(!shopJob)shopSelect(shopId,shopCut?'whole':'cut')}
- for(let k of ['whole','cut','side','top','explode'])$('shopView-'+k).onclick=()=>shopSelect(shopId,k)
- $('world').addEventListener('pointerdown',e=>{if(workshopOpen){shopDrag=[e.clientX,e.clientY];$('world').setPointerCapture(e.pointerId);e.stopImmediatePropagation()}},true)
- $('world').addEventListener('pointermove',e=>{if(!workshopOpen)return;e.stopImmediatePropagation();if(!shopDrag||shopJob)return
- shopMove=null;let v=shopCam.position.clone().sub(shopLook),s=new T.Spherical().setFromVector3(v);s.theta-=(e.clientX-shopDrag[0])*.008;s.phi=clamp(s.phi-(e.clientY-shopDrag[1])*.008,.15,1.49);shopCam.position.copy(shopLook).add(V().setFromSpherical(s));shopDrag=[e.clientX,e.clientY]},true)
+ for(let k of ['cabin','whole','cut','side','top','explode'])$('shopView-'+k).onclick=()=>k==='cabin'?showCabin('cabin'):setShopView(k)
+ $('world').addEventListener('pointerdown',e=>{if(workshopOpen){if(shopTab==='living'){e.stopImmediatePropagation();return}shopDrag=[e.clientX,e.clientY];$('world').setPointerCapture(e.pointerId);e.stopImmediatePropagation()}},true)
+ $('world').addEventListener('pointermove',e=>{if(!workshopOpen)return;e.stopImmediatePropagation();if(shopTab==='living'||!shopDrag||shopJob)return
+ shopMove=null;let v=shopCam.position.clone().sub(shopLook),s=new T.Spherical().setFromVector3(v);s.theta-=(e.clientX-shopDrag[0])*(touch?.004:.006);s.phi=clamp(s.phi-(e.clientY-shopDrag[1])*(touch?.003:.005),.15,1.49);shopCam.position.copy(shopLook).add(V().setFromSpherical(s));shopDrag=[e.clientX,e.clientY]},true)
  for(let e of ['pointerup','pointercancel','lostpointercapture'])$('world').addEventListener(e,()=>shopDrag=null)
- $('world').addEventListener('wheel',e=>{if(workshopOpen){e.preventDefault();e.stopImmediatePropagation();if(!shopJob){shopMove=null;let v=shopCam.position.clone().sub(shopLook);shopCam.position.copy(shopLook).add(v.setLength(clamp(v.length()+e.deltaY*.009,2.4,12)))}}},{capture:true,passive:false})
+ $('world').addEventListener('wheel',e=>{if(workshopOpen){e.preventDefault();e.stopImmediatePropagation();if(!shopJob&&shopTab!=='living'){shopMove=null;let v=shopCam.position.clone().sub(shopLook);shopCam.position.copy(shopLook).add(v.setLength(clamp(v.length()+e.deltaY*.009,2.4,12)))}}},{capture:true,passive:false})
  window.addEventListener('keydown',e=>{if(workshopOpen){if(e.key==='Escape')closeWorkshop();e.stopImmediatePropagation()}},true)
+}
+
+function setShopView(k){if(lifeJob)return;if(shopTab==='living')shopTab='parts';shopSelect(shopId,k)}
+function openCabin(){openWorkshop();if(workshopOpen&&!shopJob&&!lifeJob)showCabin('cabin')}
+function showCabin(viewName='cabin'){
+ if(!workshopOpen||shopJob||lifeJob)return
+ shopTab='living';shopView=viewName;shopCam=shopOrtho;shopMove=null;shopDrag=null;shopResetExplode();shopSection(true,.66);shopPreview()
+ shopLook.set(0,.75,.10)
+ const p=viewName==='plan'?[0,9,.11]:viewName==='cabin-right'?[-6,7,5.5]:[6,7,5.5]
+ shopCam.position.set(...p);shopCam.up.set(0,1,0);fitCabin(innerWidth,innerHeight);shopCam.lookAt(shopLook)
+ shopUI();updateLifeUI(true)
+}
+function fitCabin(w,h){
+ // Orthographic dollhouse view: fit the full car inside the unobstructed region.
+ const portrait=w/h<.85,panel=portrait?0:min(370,w*.35),top=portrait?h*.16:75,bottom=portrait?h*.50:32
+ const availableW=max(160,w-panel-24),availableH=max(130,h-top-bottom),aspect=w/h
+ const halfH=max(2.4*h/availableH,2.7*w/availableW/aspect)
+ shopCam.left=-halfH*aspect;shopCam.right=halfH*aspect;shopCam.top=halfH;shopCam.bottom=-halfH
+ shopCam.setViewOffset(w,h,-panel*.5,(bottom-top)*.5,w,h);shopCam.updateProjectionMatrix()
 }

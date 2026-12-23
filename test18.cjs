@@ -67,7 +67,7 @@ const THREE={...T,WebGLRenderer:class{constructor(){this.shadowMap={};this.domEl
  shopSelect('heater');shopInstall();ok(!shopJob&&$('shopInstall').disabled,'heater prerequisite')
  setShopTab('parts');
  for(let p of plans){
- shopSelect(p.id,'cut');shopInstall();ok(!!shopJob,'build started '+p.id);for(let i=0;i<100;i++)paintWorkshop(.08);ok(built[p.id]&&homeParts[p.id+'Installed'].visible,'build complete '+p.id)
+ shopSelect(p.id,'cut');shopInstall();ok(!!shopJob,'build started '+p.id);for(let i=0;i<250&&shopJob;i++)paintWorkshop(.08);ok(built[p.id]&&homeParts[p.id+'Installed'].visible,'build complete '+p.id)
  }
  ok(shopMats.length>0,'cutaway material');ok(supplyCapacity()===5,'locker capacity');ok(linenMat.color.getHex()===homeColors.linen[2][1],'linen persisted on install');closeWorkshop();ok(wagon.position.distanceTo(before)<.001&&wagon.parent===scene,'stage restore');console.log('workshop install and restoration OK')
  ok(!rearBench.visible,'rear seat not removed')
@@ -86,12 +86,49 @@ const THREE={...T,WebGLRenderer:class{constructor(){this.shadowMap={};this.domEl
  openHome();setShopTab('systems');shopSelect('heater');closeWorkshop();
 
  warmth=31;weatherAge=34;startHomeJob('rest');for(let i=0;i<300;i++){clock+=.035;updateWeather(.035);if(homeJobs)animateHome()}
- ok(rested&&warmth>80&&!busy&&utilities.water===2,'rest warmth and water '+warmth)
- saveCamp();let prior=JSON.parse(localStorage.getItem(HOME_KEY));ok(prior.built.bed&&prior.built.lamp&&prior.fixed&&prior.layout.side==='left'&&prior.layout.light===1&&prior.pickedSupplies.fuel&&!prior.supplies.fuel&&prior.supplies.parts&&prior.utilities.water===2&&prior.utilities.charge>0,'save')
+ ok(rested&&warmth>80&&!busy&&utilities.water===3,'rest warmth and water '+warmth)
+ saveCamp();let prior=JSON.parse(localStorage.getItem(HOME_KEY));ok(prior.built.bed&&prior.built.lamp&&prior.fixed&&prior.layout.side==='left'&&prior.layout.light===1&&prior.pickedSupplies.fuel&&!prior.supplies.fuel&&prior.supplies.parts&&prior.utilities.water===3&&prior.utilities.charge>0,'save')
  mode='walk';walkPos.set(13,1.59,-205);ok(shelterState().covered,'garage roof')
  walkPos.set(2,1.59,-80);ok(!shelterState().covered,'road exposure');while(!['shower','downpour','hail'].includes(forecast(weatherAge).key)||forecast(weatherAge).rain<.65)weatherAge++;warmth=70;updateWeather(1);ok(warmth<70,'cold in rain')
  camera();paintRain();ok(rainMesh.visible,'rain geometry')
  checkpoint=prior;built={};stash={};rearBench.visible=true;for(let p of plans)homeParts[p.id+'Installed'].visible=false;fixed=false;filmFound=tapeFound=false;mode='cover';resumeCamp();ok(mode==='rear'&&fixed&&built.bed&&built.locker&&built.lamp&&!rearBench.visible&&Math.abs(fuel-prior.fuel)<.001,'resume');ok(homeLayout.side==='left'&&homeParts.lampInstalled.scale.x===-1&&supplies.parts&&!supplies.fuel&&!supplyMeshes.fuel.visible&&utilities.water===prior.utilities.water&&utilities.charge===prior.utilities.charge,'restore layout, supplies and systems');console.log('full weather, shelter, salvage, seal, furnishings, rest and checkpoint restore OK',prior)
+
+ // 0.16: full cabin framing, separate mechanical groups and explicit living actions.
+ openHome();ok(shopTab==='living'&&shopCam.isOrthographicCamera&&$('shopPartPanel').hidden,'one-tap orthographic living view');
+ setShopTab('parts');ok(shopCam.isPerspectiveCamera&&shopView==='cut','living to assembly restores perspective camera');setShopTab('living');ok(shopCam.isOrthographicCamera,'return to full orthographic cabin');
+ const parking=shopSaved.p.clone(),worldAge=weatherAge;paintWorkshop(.2);ok(weatherAge>worldAge&&shopSaved.p.equals(parking),'living view advances world without moving parked vehicle');
+ for(const [w,h] of [[1280,800],[844,390],[390,844]]){
+  fitCabin(w,h);shopCam.lookAt(shopLook);shopCam.updateMatrixWorld(true);wagon.updateMatrixWorld(true)
+  for(const x of [-1.12,1.12])for(const y of [.35,1.6])for(const z of [-2.4,2.4]){
+   const q=wagon.localToWorld(V(x,y,z)).project(shopCam)
+   ok(abs(q.x)<.99&&abs(q.y)<.99,'full cabin fits '+w+'x'+h+' '+q.toArray())
+  }
+ }
+ for(const id of ['bed','locker','lamp','battery','heater','water']){
+  const g=homeParts[id+'Installed'],parts=g.children.filter(m=>m.userData.assembly)
+  ok(parts.length>=4&&new Set(parts.map(m=>m.name)).size===parts.length,'named assemblies '+id)
+  for(const m of parts){const a={m,p:m.position.clone(),q:m.quaternion.clone(),s:m.scale.clone()};assemblyPose(a,.5);ok(m.position.distanceTo(a.p)<=.056,'bounded assembly motion '+id);assemblyPose(a,1);ok(m.position.equals(a.p)&&m.quaternion.equals(a.q)&&m.scale.equals(a.s),'assembly exact restoration '+id)}
+ }
+ life=cleanLife({hunger:35,hydration:30,stamina:40,health:70});utilities.water=1;utilities.heat=false;updateLifeUI(true)
+ ok(!startLifeAction('drink'),'empty cup cannot hydrate');ok(startLifeAction('pour')&&utilities.water===.75&&life.hydration===30,'reserve exactly one cup, no automatic drinking')
+ ok(!startLifeAction('pour'),'no duplicate reservation');closeWorkshop();ok(workshopOpen,'cannot abort reserved action by leaving')
+ for(let i=0;i<16;i++)paintWorkshop(.25)
+ ok(!lifeJob&&life.cup===.25&&life.hydration<31,'water goes into physical cup only');const hydrationBefore=life.hydration
+ ok(startLifeAction('drink'),'manual drink begins');for(let i=0;i<14;i++)paintWorkshop(.25)
+ ok(!lifeJob&&life.cup===0&&life.hydration>hydrationBefore+29&&utilities.water>=.75&&!lifeCup.visible,'manual drink restores hydration exactly once')
+ const food0=life.rations,foodBefore=life.hunger;ok(startLifeAction('eat'),'eat begins');for(let i=0;i<18;i++)paintWorkshop(.25)
+ ok(!lifeJob&&life.rations===food0-1&&life.hunger>foodBefore+34,'food consumption and recovery')
+ utilities.charge=60;utilities.heat=false;warmth=30;life.stamina=40;const comfort0=life.comfort;ok(utilityToggle('heater'),'physical heater switch');for(let i=0;i<40;i++)paintWorkshop(.25)
+ ok(utilities.charge<60&&warmth>40&&life.stamina>43&&life.comfort>comfort0,'heater has power, warmth, stamina and comfort effects')
+ const stamina0=life.stamina,health0=life.health,waterBeforeRest=utilities.water;ok(startLifeAction('rest'),'bed rest begins');for(let i=0;i<40;i++)paintWorkshop(.25)
+ ok(!lifeJob&&life.stamina>stamina0+20&&life.health>health0&&utilities.water>=waterBeforeRest,'rest restores stamina and health without drinking for player')
+ utilities.charge=0;syncUtilities();updateLifeUI(true);ok(!utilities.heat&&$('life-heat').disabled,'empty battery stops heater')
+ closeWorkshop();const healthy=life.health;life.hunger=0;life.hydration=0;for(let i=0;i<14;i++)updateLife(5,forecast(weatherAge),shelterState())
+ ok(life.health<healthy&&life.exposure>45,'sustained unmet needs cause discomfort and health loss')
+ life.hunger=70;life.hydration=65;life.cup=.25;life.rations=1;saveCamp();const lifeCheckpoint=JSON.parse(localStorage.getItem(HOME_KEY));life=cleanLife();checkpoint=lifeCheckpoint;mode='cover';resumeCamp();
+ ok(life.hunger===70&&life.hydration===65&&life.cup===.25&&life.rations===1,'new needs and held cup restore from checkpoint')
+ ok(cleanLife({hunger:NaN,hydration:Infinity,rations:-6}).hydration===80&&cleanLife({}).health===100,'old and malformed saves get finite defaults')
+ console.log('cabin framing, named assemblies, manual drinking, food, heater, rest, health and saves OK')
 
  // Both branch drives and collision path to the actual notebook.
  function driveTo(stop){let n=0,maxError=0;while((d<stop||speed>.18)&&n++<5000){clock+=.033;drive(.033);monitor(.033);updateWeather(.033);let aim=leg===2?branchX(d):pathAim(d);maxError=Math.max(maxError,Math.abs(wagon.position.x-aim));if(d>184)ok(!obstacles.some(([l,h,a,b])=>wagon.position.x>l-.9&&wagon.position.x<h+.9&&-d>a-1.95&&-d<b+1.95),'car collision '+d+' '+wagon.position.x)}ok(d===stop&&speed<.18,'arrive '+stop+' got '+d);console.log('driven',stop,'branch',branch,'max lateral error',maxError)}

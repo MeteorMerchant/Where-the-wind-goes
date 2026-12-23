@@ -7,6 +7,7 @@ const homeColors={linen:[['赭红',0xb9644e],['海松绿',0x71948a],['麦芽黄'
 const supplyPlans=[
  {id:'fuel',name:'小燃油罐',detail:'补充 5 L 燃料',x:10.4,z:-201.5,color:0x9c5d42},
  {id:'parts',name:'备用零件',detail:'修复 12% 车况',x:18,z:-207.4,color:0x697f86},
+ {id:'meal',name:'密封干粮',detail:'饱食 +35 · 体力 +12',x:15.8,z:-208.8,color:0xb39b65},
  {id:'wrap',name:'保温袋',detail:'恢复 20% 保暖',x:13.85,z:-204.3,color:0xbb9a64}
 ]
 function supplyCapacity(){return built.locker?5:2}
@@ -26,9 +27,10 @@ function applyHomeLayout(){
  utilityLayout()
 }
 function supplyAvailable(id){return !!supplies[id]}
-function supplyUseful(id){return id==='fuel'?fuel<44.95:id==='parts'?integrity<99.5:warmth<99.5}
+function supplyUseful(id){if(id==='meal')return life.hunger<98;return id==='fuel'?fuel<44.95:id==='parts'?integrity<99.5:warmth<99.5}
 function useSupply(id){
  if(!workshopOpen||shopJob||!supplyAvailable(id)||!supplyUseful(id))return false
+ if(id==='meal')return startLifeAction('eat')
  if(id==='fuel')fuel=min(45,fuel+5);else if(id==='parts')integrity=min(100,integrity+12);else if(id==='wrap')warmth=min(100,warmth+20);else return false
  supplies[id]=false;saveCamp();monitor(0);updateHomeUI();return true
 }
@@ -39,6 +41,8 @@ function supplyScene(){
    rounded(g,paint(1,p.color),0,.22,0,.29,.42,.18,.035);box(g,trim,0,.45,0,.18,.048,.07);cylinder(g,chrome,.08,.42,-.01,.035,.045);label(g,'5 L',0,.23,.095,.15,.07,'#75533c','#e4c695',54)
   }else if(p.id==='parts'){
    rounded(g,paint(0,p.color),0,.13,0,.37,.24,.25,.025);box(g,trim,0,.26,0,.36,.045,.24);for(let x of [-.11,.11])box(g,chrome,x,.18,.13,.025,.06,.02);label(g,'PARTS',0,.1,.132,.23,.06,'#495657','#ded4b6',40)
+  }else if(p.id==='meal'){
+   cylinder(g,paint(1,p.color),0,.12,0,.12,.23);cylinder(g,chrome,0,.24,0,.12,.018);label(g,'FOOD',0,.12,.125,.18,.07,'#6a6140','#f5e5bb',40)
   }else{
    rounded(g,paint(3,p.color),0,.1,0,.30,.15,.25,.03);for(let x of [-.09,.09])box(g,trim,x,.11,0,.03,.17,.26);label(g,'HEAT',0,.1,.131,.17,.06,'#7f633e','#f1d8ac',48)
   }
@@ -54,9 +58,9 @@ function supplyAction(dist){
 }
 const HOME_KEY='wind-road-whitegrass-v09'
 const plans=[
- {id:'bed',name:'折叠睡铺',material:'木板和旧毯',cost:'1 组木板和旧毯',desc:'拆下后座，铺出可收起的睡铺。封窗后可以停车休息，恢复体温。',x:8.4,z:-207.5},
- {id:'locker',name:'储物柜',material:'旧收纳箱和绑带',cost:'1 组旧收纳箱和绑带',desc:'把工具固定在后备厢左侧，柜顶有固定的保温杯和搪瓷杯。',x:18,z:-207.4},
- {id:'lamp',name:'暖光灯',material:'12V 灯和备用电池',cost:'1 组灯和备用电池',desc:'独立小电池驱动的暖光灯，安装后可手动开关。',x:21.4,z:-207.4},
+ {id:'bed',name:'折叠睡铺',material:'木板和旧毯',cost:'1 组木板和旧毯',desc:'拆下后座，铺出睡铺。封窗后主动休息，恢复体温、体力和健康。',x:8.4,z:-207.5},
+ {id:'locker',name:'储物柜',material:'旧收纳箱和绑带',cost:'1 组旧收纳箱和绑带',desc:'工具收进柜里，携带容量从 2 格增至 5 格；杯具固定在柜顶。',x:18,z:-207.4},
+ {id:'lamp',name:'暖光灯',material:'12V 灯和备用电池',cost:'1 组灯和备用电池',desc:'独立电池照明，手动开关；点亮后提高车厢舒适度。',x:21.4,z:-207.4},
  ...utilityPlans
 ]
 function underRoof(x,z){
@@ -91,31 +95,39 @@ function homeScene(){
   label(g,p.name,0,-.18,.27,.63,.12,'#293c44','#f4e1b8',52)
  }
  // Each furnishing remains separate from the vehicle's static batched geometry.
- let bed=group(wagon);homeParts.bedInstalled=bed
+ let bedRoot=group(wagon);homeParts.bedInstalled=bedRoot;let bed=assemblyPart(bedRoot,"床架与锁脚","tighten")
+ for(const x of [-.14,.76]){box(bed,trim,x,.54,1.18,.035,.035,1.55);for(const z of [.49,1.0,1.51])box(bed,chrome,x,.50,z,.036,.16,.04)}
  for(let j=0;j<9;j++){
+  bed=assemblyPart(bedRoot,"铺放第 "+(j+1)+" 根床板","seat")
   let z=.491+j*.171
   rounded(bed,wood,.31,.593,z,1.02,.07,.163,.012)
-  if(j%3===0)for(let x of [-.18,.78])box(bed,chrome,x,.51,z,.036,.17,.04)
  }
+ bed=assemblyPart(bedRoot,"放入床垫","seat")
  rounded(bed,paint(3,0xf4dfbb),.31,.713,1.177,1.01,.16,1.55,.068)
  for(let j=0;j<8;j++)box(bed,0xd6bd93,.31,.797,.48+j*.18,.98,.004,.006)
+ bed=assemblyPart(bedRoot,"铺开毯子","hinge")
  linenMat=paint(3,0xb9644e).clone();rounded(bed,linenMat,.30,.815,.96,1.02,.06,1.005,.025)
  for(let z of [.49,.54,1.39,1.44])box(bed,0xf0c28b,.30,.849,z,.99,.006,.014)
  for(let i=0;i<5;i++)box(bed,0x9e5144,-.19,.808,.55+i*.18,.014,.055,.15)
+ bed=assemblyPart(bedRoot,"放好枕头","seat")
  rounded(bed,paint(3,0xf8e5c6),.31,.847,1.79,.59,.17,.33,.076)
  rounded(bed,0xb79476,.31,.918,1.79,.48,.017,.27,.007)
+ bed=assemblyPart(bedRoot,"扣紧固定带","tighten")
  for(let z of [.47,1.48])for(let x of [-.16,.78]){box(bed,trim,x,.805,z,.035,.021,.063);box(bed,0xd1bb93,x,.818,z,.028,.004,.046)}
  for(let j=0;j<12;j++)box(bed,0xb88970,.30,.849,.54+j*.073,.94,.002,.004)
- batch(bed)
- let locker=group(wagon);homeParts.lockerInstalled=locker
+ finishAssembly(bedRoot)
+ let lockerRoot=group(wagon);homeParts.lockerInstalled=lockerRoot;let locker=assemblyPart(lockerRoot,"定位柜壳","seat")
  rounded(locker,wood,-.55,.70,1.54,.52,.53,.76,.023)
  drawerMat=paint(3,0xe0b784).clone();for(let j=0;j<2;j++){
+  locker=assemblyPart(lockerRoot,"推入第 "+(j+1)+" 层抽屉","slide")
   let y=.57+j*.255
   rounded(locker,drawerMat,-.55,y,1.142,.473,.236,.045,.012)
   rod(locker,chrome,[-.64,y,1.105],[-.46,y,1.105],.015)
  }
+ locker=assemblyPart(lockerRoot,"固定台面","seat")
  rounded(locker,petrol,-.55,1.002,1.54,.52,.075,.76,.015)
  for(let z of [1.22,1.85])box(locker,trim,-.55,1.05,z,.56,.027,.032)
+ locker=assemblyPart(lockerRoot,"固定保温杯与搪瓷杯","tighten")
  // thermos and enamel cup secured on the surface
  cylinder(locker,0x536d68,-.58,1.136,1.66,.075,.22)
  cylinder(locker,chrome,-.58,1.265,1.66,.073,.044)
@@ -124,15 +136,18 @@ function homeScene(){
  ring(locker,cream,-.37,1.09,1.36,.039,.009)
  for(let x of [-.76,-.34]){box(locker,trim,x,.70,1.114,.029,.52,.025);for(let y of [.48,.91])oval(locker,chrome,x,y,1.097,.013,.012,.007)}
  for(let j=0;j<3;j++)box(locker,0x927c59,-.81,.49+j*.025,1.36,.006,.009,.43)
- batch(locker);locker.scale.z=.55;locker.position.z=.99
- let lamp=group(wagon);homeParts.lampInstalled=lamp
+ finishAssembly(lockerRoot);lockerRoot.scale.z=.55;lockerRoot.position.z=.99
+ let lampRoot=group(wagon);homeParts.lampInstalled=lampRoot;let lamp=assemblyPart(lampRoot,"拧紧灯座","turn")
  box(lamp,trim,-.68,1.48,.93,.08,.08,.20)
+ lamp=assemblyPart(lampRoot,"卡入灯罩","seat")
  rounded(lamp,0xc4b892,-.63,1.43,.93,.12,.10,.28,.021)
+ lamp=assemblyPart(lampRoot,"接好发光板","slide")
  lampGlowMat=new T.MeshBasicMaterial({color:0xffd8a1});rounded(lamp,lampGlowMat,-.63,1.378,.93,.102,.027,.249,.007)
+ lamp=assemblyPart(lampRoot,"固定线缆","tighten")
  rod(lamp,trim,[-.72,1.47,.9],[-.77,.99,1.14],.008)
- homeLight=new T.PointLight(0xffc184,3.2,2.8);homeLight.position.set(-.56,1.34,.94);lamp.add(homeLight)
+ homeLight=new T.PointLight(0xffc184,3.2,2.8);homeLight.position.set(-.56,1.34,.94);lamp.add(homeLight);finishAssembly(lampRoot)
  utilityScene();for(let p of plans)homeParts[p.id+'Installed'].visible=false
- applyHomeLayout();supplyScene()
+ applyHomeLayout();supplyScene();lifeProps()
  // Seeded world-space rain geometry, drawn only outside roof volumes.
  let n=touch?450:850,positions=new Float32Array(n*6),colors=new Float32Array(n*6)
  for(let i=0;i<n;i++){
@@ -184,7 +199,7 @@ function updateWeather(dt){
  if(wetness>.02)warmth=clamp(warmth-wetness*loss*dt,0,100)
  if(s.covered||s.inCar&&fixed)warmth=min(100,warmth+dt*(built.bed?.55:.12))
  if(homeJobs?.id==='rest')warmth=min(100,warmth+dt*6)
- updateUtilities(dt,w,s)
+ updateUtilities(dt,w,s);updateLife(dt,w,s)
  // A low condition floor keeps the short prototype recoverable.
  if(warmth<20&&mode==='walk'&&!s.covered)warmth=max(10,warmth)
  let gloom=max(wetness*.9,hail*.85)
@@ -220,7 +235,7 @@ function paintRain(){
   hailMesh.geometry.attributes.position.needsUpdate=true
  }
 }
-function openHome(){openWorkshop()}
+function openHome(){openCabin()}
 function renderHome(){
  $('homeSummary').textContent=(fixed?'右后窗已临时封好':'右后窗仍漏风')+'　·　'+plans.filter(p=>built[p.id]).length+'/'+plans.length+' 件设施'
  $('homeList').replaceChildren()
@@ -259,12 +274,12 @@ function focusHome(){
 }
 function saveCamp(){
  if(campSample||routeSample||d<180.85||!seen)return
- let c={v:2,d,leg,branch,discovered:{...discovered},notes:{...notes},x:workshopOpen?shopSaved.p.x:wagon.position.x,yaw:workshopOpen?new T.Euler().setFromQuaternion(shopSaved.q).y:wagon.rotation.y,weatherAge,weatherSeed,warmth,fuel,integrity,fixed,filmFound,tapeFound,stash:{...stash},built:{...built},rested,lampOn,layout:{...homeLayout},supplies:{...supplies},pickedSupplies:{...pickedSupplies},utilities:{...utilities}}
+ let c={v:2,d,leg,branch,discovered:{...discovered},notes:{...notes},x:workshopOpen?shopSaved.p.x:wagon.position.x,yaw:workshopOpen?new T.Euler().setFromQuaternion(shopSaved.q).y:wagon.rotation.y,weatherAge,weatherSeed,warmth,fuel,integrity,fixed,filmFound,tapeFound,stash:{...stash},built:{...built},rested,lampOn,layout:{...homeLayout},supplies:{...supplies},pickedSupplies:{...pickedSupplies},utilities:{...utilities},life:{...life}}
  try{localStorage.setItem(HOME_KEY,JSON.stringify(c));checkpoint=c}catch{}
 }
 function resumeCamp(){
  if(!validCheckpoint(checkpoint))return
- let c=checkpoint;homeLayout=cleanLayout(c.layout);supplies={};pickedSupplies={};for(let p of supplyPlans){pickedSupplies[p.id]=!!(c.pickedSupplies?.[p.id]||c.supplies?.[p.id]);supplies[p.id]=!!c.supplies?.[p.id];supplyMeshes[p.id].visible=!pickedSupplies[p.id]}applyHomeLayout();begin();leg=c.v===2?clamp(Number(c.leg)||0,0,2):0;branch=['north','water'].includes(c.branch)?c.branch:'';if(leg===2&&!branch)leg=1;d=c.v===2?clamp(Number(c.d)||181,181,nextStop()):181;discovered={west:true,white:true,...(c.discovered||{})};notes={...(c.notes||{})};wagon.position.set(Number.isFinite(c.x)?c.x:7.05,.012,-d);wagon.rotation.y=Number.isFinite(c.yaw)?c.yaw:0;seen=true;stopped=true;clock=7;weatherAge=c.weatherAge;resetWeather(Number.isFinite(c.weatherSeed)?c.weatherSeed:weatherSeed);warmth=clamp(c.warmth,0,100);fuel=clamp(c.fuel,0,45);integrity=clamp(c.integrity,1,100)
+ let c=checkpoint;life=cleanLife(c.life);lifeJob=null;homeLayout=cleanLayout(c.layout);supplies={};pickedSupplies={};for(let p of supplyPlans){pickedSupplies[p.id]=!!(c.pickedSupplies?.[p.id]||c.supplies?.[p.id]);supplies[p.id]=!!c.supplies?.[p.id];supplyMeshes[p.id].visible=!pickedSupplies[p.id]}applyHomeLayout();begin();life=cleanLife(c.life);leg=c.v===2?clamp(Number(c.leg)||0,0,2):0;branch=['north','water'].includes(c.branch)?c.branch:'';if(leg===2&&!branch)leg=1;d=c.v===2?clamp(Number(c.d)||181,181,nextStop()):181;discovered={west:true,white:true,...(c.discovered||{})};notes={...(c.notes||{})};wagon.position.set(Number.isFinite(c.x)?c.x:7.05,.012,-d);wagon.rotation.y=Number.isFinite(c.yaw)?c.yaw:0;seen=true;stopped=true;clock=7;weatherAge=c.weatherAge;resetWeather(Number.isFinite(c.weatherSeed)?c.weatherSeed:weatherSeed);warmth=clamp(c.warmth,0,100);fuel=clamp(c.fuel,0,45);integrity=clamp(c.integrity,1,100)
  filmFound=!!c.filmFound;tapeFound=!!c.tapeFound;spare.visible=!filmFound;tape.visible=!tapeFound
  if(c.fixed){fixed=complete=true;broken.visible=false;repaired.visible=true;film.scale.z=1;film.position.z=0;repairRoll.visible=false;for(let g of seal)g.visible=true}
  for(let p of plans){if(c.built[p.id])setFurnishing(p.id);else if(c.stash[p.id])stash[p.id]=true;homeParts[p.id].visible=!stash[p.id]&&!built[p.id]}
@@ -275,7 +290,7 @@ $('homeClose').onclick=()=>$('homeDialog').close()
 $('restHome').onclick=()=>startHomeJob('rest')
 $('continueHome').onclick=resumeCamp
 function sampleCamp(){
- campSample=true;begin();d=181;wagon.position.set(7.05,.012,-181);wagon.rotation.y=0;seen=true;stopped=true;clock=7
+ life=cleanLife({hunger:48,hydration:38,stamina:45,health:90});lifeJob=null;lifeNotice='';campSample=true;begin();d=181;wagon.position.set(7.05,.012,-181);wagon.rotation.y=0;seen=true;stopped=true;clock=7
  resetWeather();weatherAge=0;while(forecast(weatherAge).rain<.42&&weatherAge<160)weatherAge++;warmth=46;mode='rear';head=tilt=0;transfer=null
  filmFound=tapeFound=true;spare.visible=tape.visible=false
  for(let p of plans){stash[p.id]=true;homeParts[p.id].visible=false}

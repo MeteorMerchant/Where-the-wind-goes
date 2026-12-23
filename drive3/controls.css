@@ -140,3 +140,19 @@ body.workshop #tools,body.workshop #nav,body.workshop #vitals,body.workshop #act
 .utilityLine b{font-variant-numeric:tabular-nums;font-weight:600}
 #shopUtilityStatus progress{display:block;width:100%;height:6px;margin:6px 0 11px;accent-color:#537a70}
 #shopUtilityHint{display:block;font-size:11px;line-height:1.55;color:#5a6250}
+
+/* 0.16: a readable living page, paired with a fixed orthographic cabin view. */
+#traveller{position:absolute;left:2.4%;bottom:12px;z-index:2;font-size:12px;min-height:40px;padding:8px 12px;letter-spacing:0;background:#172c35e8}
+body.workshop #traveller,body.studio #traveller{display:none!important}
+.shopTabs{grid-template-columns:repeat(2,minmax(0,1fr));position:sticky;top:0;z-index:2;background:#ded1b2}
+#shopLivingPanel{display:grid;gap:12px}.lifeVitals{display:grid;gap:7px}.lifeVitals label{display:grid;grid-template-columns:35px 1fr 30px;align-items:center;font-size:14px;gap:8px}.lifeVitals progress{width:100%;height:8px;accent-color:#537a70}.lifeVitals b{text-align:right;font-size:13px;font-variant-numeric:tabular-nums}
+#lifeStores{font-size:12px;line-height:1.6;color:#4b6255}#lifeNotice{padding:9px;margin:0;background:#c5c6a9;color:#344e45;font-size:13px;min-height:48px;line-height:1.5}.lifeActions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 8px}.lifeActions>div{display:grid;align-content:start;gap:5px}.lifeActions small{color:#5d644f;font-size:11px;line-height:1.4}#workshop .lifeActions button{background:#405f53;color:#f6e8c8;font-size:14px;min-height:44px;padding:7px;letter-spacing:0}
+.cabinPresets{display:flex;gap:4px}#workshop .cabinPresets button{background:#e8dcbd;color:#355347;border-color:#a3997c;font-size:12px;min-height:38px;padding:5px;flex:1;letter-spacing:0}
+.shopPanel{touch-action:pan-y;overscroll-behavior:contain}.shopTabs button{letter-spacing:0!important}
+body.cabinliving .shopViews{display:none}body.cabinliving .shopStage{top:14%;left:40%;font-size:15px}body.cabinliving .shopFooter{font-size:12px}
+@media(max-width:850px) and (orientation:landscape){body.cabinliving .shopPanel{width:31vw;min-width:215px;top:17%;max-height:79%;padding:10px}#shopLivingPanel{gap:7px}.lifeVitals{gap:4px}.lifeVitals label{font-size:12px}.lifeActions{gap:8px 6px}}
+@media(orientation:portrait){body.cabinliving .shopPanel{left:3%;right:3%;bottom:2%;top:auto;max-height:48%;width:auto;padding:12px}body.cabinliving .shopStage{left:5%;top:13%;font-size:13px}.lifeActions{grid-template-columns:repeat(3,minmax(0,1fr))}.lifeVitals{grid-template-columns:1fr 1fr;gap:7px 12px}.lifeVitals label{grid-template-columns:28px 1fr 25px;font-size:12px;gap:4px}.lifeActions small{font-size:10px}#traveller{max-width:95vw;font-size:11px;bottom:8px}}
+
+#lifeFurniture{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}#workshop #lifeFurniture button{font-size:11px;min-height:33px;padding:5px;background:#d3c7ac;color:#39594a;border-color:#9c967c;letter-spacing:0}
+
+.lifeVitals progress{--ink:#4d7866;background:#b9b69e;border:1px solid #8e9b7e;appearance:none;border-radius:2px;overflow:hidden}.lifeVitals progress::-webkit-progress-bar{background:#b9b69e}.lifeVitals progress::-webkit-progress-value{background:#4d7866}.lifeVitals progress::-moz-progress-bar{background:#4d7866}
