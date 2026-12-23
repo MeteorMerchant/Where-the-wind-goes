@@ -62,10 +62,12 @@ function updateAudio(){
  wind.gain.setTargetAtTime(on?(mode==='walk'?.21:fixed?.045:.13)+speed*.003:0,t,.25)
 }
 function say(text,seconds=4){$('msg').textContent=text;$('msg').hidden=false;messageEnd=clock+seconds}
-function action(text,fn){task=fn;$('prompt').hidden=!text;if(text)$('prompt').textContent=text}
+function action(text,fn){task=fn;$('prompt').hidden=!text;if(text)$('prompt').textContent=touch?text.replace(/^E　/,''):text}
 function buttons(){
+ releasePad()
  $('action').innerHTML=mode==='drive'?'<button id="pov">'+(chase?'车内':'跟车')+' V</button><button id="rear">后排 R</button><button id="auto">'+(cruise?'退出巡航':'巡航 C')+'</button><button id="park">停车 P</button>':''
  $('help').textContent=mode==='walk'?'WASD 行走　拖动环顾　Shift 快走':mode==='drive'?'W 加速　A D 转向　S 刹车　H 隐藏界面':'拖动环顾　双击回正'
+ if(touch)for(let b of document.querySelectorAll('#action button,#tools button'))b.textContent=b.textContent.replace(/ [A-Z]$/,'')
  if($('park')){$('pov').onclick=switchView;$('park').onclick=park;$('auto').onclick=auto;$('rear').onclick=rear}
 }
 function seat(){
@@ -74,8 +76,8 @@ function seat(){
  else transfer=null
  action(null,null);mode='drive';head=tilt=0;buttons()
  if(fixed){say('风小了好多。今夜，总算能摊开地图了。',5);return}
- say(d<2?'雹停了。趁路面还没结冰，去前面的维修间找点东西封窗。':'按住鼠标拖动环顾，双击回正。',5.3)}
-function rear(){if(transfer)return;if(speed>.15){say('先停稳，再到后排看看。',2);return}moveView(.86);action(null,null);speed=0;mode='rear';cruise=false;head=tilt=0;buttons()}
+ say(d<2?'雹停了。趁路面还没结冰，去前面的维修间找点东西封窗。':'拖动环顾。材料齐了可停车在车内封窗。',5.3)}
+function rear(){if(transfer)return;if(busy)return;if(speed>.15){say('先停稳，再到后排看看。',2);return}moveView(.86);action(null,null);speed=0;mode='rear';cruise=false;head=tilt=0;buttons()}
 function auto(){if(mode!=='drive')return;if(d>=181){say('白草坡是这次试行的终点。');return}stopped=false;cruise=!cruise;buttons()}
 function park(){if(mode==='drive'){cruise=false;stopped=true;buttons()}}
 function enterWalk(){
@@ -88,14 +90,15 @@ function enterWalk(){
 }
 function interact(){if(!busy&&task&&!$('dialog').open){let fn=task;action('',null);fn()}}
 function begin(){
- audio();$('cover').hidden=true;mode='intro';clock=0;head=tilt=0;buttons()
+ try{audio()}catch{ac=null};$('cover').hidden=true;mode='intro';clock=0;head=tilt=0;buttons()
  say('昨天下午，路面还在冒热气。转眼就下起了冰雹。',3)
 }
 function popup(map=false){
  if(mode==='cover'||$('dialog').open)return
  keys={};drag=null
  $('heading').textContent=map?'七号公路　·　白草坡':'风过旷野　/　白草坡'
- $('journal').textContent=map?'西原　'+('━'.repeat(1+Math.floor(d/18)))+'●'+('┄'.repeat(max(0,10-Math.floor(d/18))))+'　白草坡\n\n'+Math.round(d)+' m　／　'+(seen?'旧加油站 · 维修间':'公路北段')+'\n'+(fixed?'右后窗已临时封好。':(filmFound?'✓':'○')+' 防水棚膜　　'+(tapeFound?'✓':'○')+' 密封胶带')+'\n'+(complete?'临时挡雨。下一站再找旧玻璃。':'在维修间找棚膜和胶带，带回去封住破窗。'):'H 隐藏或显示界面，G 切换画面精度。\nV 切换驾驶视角，拖动鼠标环绕车辆，滚轮拉近或拉远。\n停车后按 E 上下车，R 查看后排。按住鼠标自由转头，双击回正。\nW 加速，A / D 转向，S 或空格刹车，C 巡航，P 停车。\n步行时用 WASD，按住 Shift 快走，靠近物件按 E。\n本次试玩的终点是白草坡维修间。'
+ $('journal').textContent=map?'西原　'+('━'.repeat(1+Math.floor(d/18)))+'●'+('┄'.repeat(max(0,10-Math.floor(d/18))))+'　白草坡\n\n'+Math.round(d)+' m　／　'+(seen?'旧加油站 · 维修间':'公路北段')+'\n'+(fixed?'右后窗已临时封好。':(filmFound?'✓':'○')+' 防水棚膜　　'+(tapeFound?'✓':'○')+' 密封胶带')+'\n'+(complete?'临时挡雨。下一站再找旧玻璃。':'在维修间找棚膜和胶带，带回去封住破窗。'):'集齐棚膜和胶带后可停稳按 F 从车内封窗。\nH 隐藏或显示界面，G 切换画面精度。\nV 切换驾驶视角，拖动鼠标环绕车辆，滚轮拉近或拉远。\n停车后按 E 上下车，R 查看后排。按住鼠标自由转头，双击回正。\nW 加速，A / D 转向，S 或空格刹车，C 巡航，P 停车。\n步行时用 WASD，按住 Shift 快走，靠近物件按 E。\n本次试玩的终点是白草坡维修间。'
+ if(touch&&!map)$('journal').textContent='建议横屏。左手控制方向，右手按住油门或刹车。也可以直接点巡航。拖动空白处转头，点回正恢复朝向。\n停车后点下车，左下角摇杆行走。走到维修台前，点提示取走两件材料。可从车内或右后窗外封窗。'
  $('dialog').showModal();updateAudio()
 }
 $('quality').onclick=()=>{
@@ -107,14 +110,14 @@ $('sound').onclick=()=>{muted=!muted;$('sound').textContent='声音 '+(muted?'�
 $('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()
 $('prompt').onclick=()=>{if(!transfer)interact()};$('start').onclick=begin
 $('world').onpointerdown=e=>{drag=[e.clientX,e.clientY];$('world').setPointerCapture(e.pointerId)}
-$('world').onpointermove=e=>{if(!drag||transfer||mode==='intro'&&clock<6.45)return
+$('world').onpointermove=e=>{if(!drag||busy||transfer||mode==='intro'&&clock<6.45)return
  head-=(e.clientX-drag[0])*.005;tilt=clamp(tilt-(e.clientY-drag[1])*.004,-1.1,1.1);drag=[e.clientX,e.clientY]}
 $('world').onlostpointercapture=()=>drag=null
 $('world').ondblclick=()=>{head=tilt=0}
 onblur=()=>{drag=null;keys={}}
 onkeydown=e=>{
  if(mode==='cover'||$('dialog').open||e.ctrlKey||e.altKey||e.metaKey)return
- let k=e.key.toLowerCase();keys[k]=true
+ let k=e.key.toLowerCase();if(busy)return;keys[k]=true
  if(k===' '||k.startsWith('arrow'))e.preventDefault()
  if(e.repeat)return
  if(k==='escape')popup()
@@ -126,14 +129,14 @@ onkeydown=e=>{
  if(k==='c')auto()
  if(k==='p')park()
  if(k==='r'&&!transfer){if(mode==='drive')rear();else if(mode==='rear')seat()}
- if(k==='f')$('full').click()
+ if(k==='f'&&!$('patch').hidden)startRepair();else if(k==='f')$('full').click()
 }
 onkeyup=e=>delete keys[e.key.toLowerCase()]
 function drive(dt){
  let accel=d<181&&(keys.w||keys.arrowup),braking=keys.s||keys[' ']||keys.arrowdown
  if(accel)stopped=false
  if(braking&&cruise){cruise=false;buttons()}
- let target=stopped||braking?0:accel?19:cruise?13:0
+ let target=fuel<=0||stopped||braking?0:accel?19:cruise?13:0
  if(d>126)target=min(target,Math.sqrt(max(0,6.6*(181-d))),max(0,(181-d)*.93))
  if(d>180.86&&speed<.24){speed=0;target=0;if(d!==181||cruise||!seen){d=181;seen=true;cruise=false;buttons();say('到了。下车去看看，工具应该在红顶棚后面。',4)}}
  speed+=clamp(target-speed,-(braking||stopped?7:3.9)*dt,dt*(2.1+1.5*ease(speed/4))*(shift>0?.45:1))
@@ -155,16 +158,16 @@ function canStand(x,z){
 function walk(dt){
  if(keys.arrowleft)head+=dt*1.8;if(keys.arrowright)head-=dt*1.8
  let move=V(Number(!!keys.d)-Number(!!keys.a),0,Number(!!(keys.s||keys.arrowdown))-Number(!!(keys.w||keys.arrowup)))
- move.normalize().applyAxisAngle(V(0,1,0),head).multiplyScalar((keys.shift?5.25:2.42)*dt)
+ move.x+=stickX;move.z+=stickY;move.clampLength(0,1).applyAxisAngle(V(0,1,0),head).multiplyScalar((keys.shift||Math.hypot(stickX,stickY)>.88?5.25:2.42)*dt)
  if(canStand(walkPos.x+move.x,walkPos.z))walkPos.x+=move.x
  if(canStand(walkPos.x,walkPos.z+move.z))walkPos.z+=move.z
  bob+=move.length()*3.3;walkPos.y=1.59+.035*sin(bob)
  const dist=(x,z)=>Math.hypot(walkPos.x-x,walkPos.z-z),carDist=dist(wagon.position.x,-d)
  if(dist(12.8,-202)<9)seen=true
- if(!filmFound&&dist(11.88,-205.5)<2.2)action('E　取走防水棚膜',()=>{filmFound=true;spare.visible=false;say(tapeFound?'配件齐了。回到车的右后方封窗。':'这卷棚膜够宽。沿窗框裁一块，再找点胶带。')})
- else if(!tapeFound&&dist(13.85,-205.5)<2.2)action('E　取走密封胶带',()=>{tapeFound=true;tape.visible=false;say(filmFound?'配件齐了。回到车的右后方封窗。':'再找块能挡雨的薄膜。')})
+ if(!filmFound&&dist(11.88,-205.5)<2.2)action('E　取走防水棚膜',()=>{filmFound=true;spare.visible=false;say(tapeFound?'带回车内或车右后方，就可以封窗了。':'这卷棚膜够宽。沿窗框裁一块，再找点胶带。')})
+ else if(!tapeFound&&dist(13.85,-205.5)<2.2)action('E　取走密封胶带',()=>{tapeFound=true;tape.visible=false;say(filmFound?'带回车内或车右后方，就可以封窗了。':'再找块能挡雨的薄膜。')})
  else if(!fixed&&dist(wagon.position.x+.95,1.05-d)<1.95)action(filmFound&&tapeFound?'E　裁膜封窗':'E　查看破损',()=>{
- if(filmFound&&tapeFound){broken.visible=false;repaired.visible=true;fixed=true;complete=true;say('裁掉多余的膜，四边压牢。还得找块真正的玻璃。',6)}
+ if(filmFound&&tapeFound)startRepair()
  else say('这里需要棚膜和防水胶带。')})
  else if(carDist<3.05)action('E　坐回驾驶位',seat)
  else action(null,null)
@@ -174,8 +177,10 @@ function camera(){
  const third=chase&&driving
  document.body.classList.toggle('chasing',third)
  view.visible=driving;outside.visible=mode==='walk'||third
- pilot.visible=third;gaze.rotation.y=turn*.18;gaze.rotation.x=.035*sin(clock*1.6)+.19*sin(shift*PI)
- let fov=third?51:mode==='walk'?65:68
+ pilot.visible=third
+ for(let eye of eyes)eye.scale.y=.08+.92*ease(abs(clock%4.85-2.4)/.099)
+ gaze.rotation.y=turn*.18;gaze.rotation.x=.035*sin(clock*1.6)+.19*sin(shift*PI)
+ let fov=third?mix(32,51,ease((boom-3.2)/3)):mode==='walk'?65:68
  if(cam.fov!==fov){cam.fov=fov;cam.updateProjectionMatrix()}
  for(let tire of tires)tire.rotation.x=-travel/.35
  if(mode==='drive')followAngle+= (wagon.rotation.y-followAngle)*(1-Math.exp(-7*elapsed))
@@ -226,22 +231,23 @@ function frame(ms){
  if(document.hidden||mode==='cover'||$('dialog').open)return
  elapsed=dt;clock+=dt
  if(clock>messageEnd)$('msg').hidden=true
- if(mode==='intro'){
+ if(busy)animateSeal()
+ else if(mode==='intro'){
  if(clock>2.94&&clock<3.8&&messageEnd<=3.1)say('雹子砸穿了右后窗。还好赶在封路前躲进了落石棚。',5.8)
  if(clock>6.45)action('E　坐到驾驶位',seat)
  }else if(mode==='drive'&&!transfer)drive(dt)
  else if(transfer)action(null,null)
  else if(mode==='walk')walk(dt)
  else action('E　坐回驾驶位',seat)
- camera();updateAudio()
- let info=mode==='drive'?'白草坡　'+Math.ceil(181-d)+' m <span>'+Math.round(speed*3.6)+' km/h　D'+gearNo+'</span>':mode==='walk'?(fixed?'后窗已临时封好':filmFound&&tapeFound?'回到车辆右后方':seen?'寻找维修间的配件':'沿公路向前')+' <span>物资 '+(Number(filmFound)+Number(tapeFound))+'/2</span>':'西原　<span>06:10</span>'
+ monitor(dt);camera();if(busy)focusRepair();updateAudio()
+ let info=mode==='drive'?'白草坡　'+Math.ceil(181-d)+' m <span>'+Math.round(speed*3.6)+' km/h　D'+gearNo+'</span>':mode==='walk'?(fixed?'后窗已临时封好':filmFound&&tapeFound?'回车内或右后窗':seen?'寻找维修间的配件':'沿公路向前')+' <span>物资 '+(Number(filmFound)+Number(tapeFound))+'/2</span>':'西原　<span>06:10</span>'
  if(info!==lastInfo){$('nav').innerHTML=info;lastInfo=info}
- if(!chase)reflectRoad()
+ if(!chase&&!busy)reflectRoad()
  paintFrame()
 }
 async function init(){
  await Promise.all([$('sky').decode(),$('tex').decode(),$('atlas').decode()])
- landscape();station();car();preparePrint();pose(0,0);wagon.position.x=route(0);camera();renderer.render(scene,cam)
+ landscape();station();car();repairProps();preparePrint();pose(0,0);wagon.position.x=route(0);camera();renderer.render(scene,cam)
  $('start').disabled=false;$('start').textContent='▶　开始旅程';requestAnimationFrame(frame)
 }
 init().catch(e=>{$('start').textContent='无法载入场景';console.error(e)})

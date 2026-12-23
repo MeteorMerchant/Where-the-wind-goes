@@ -5,9 +5,9 @@ try{
 const page=await browser.newPage({viewport:{width:1000,height:562}})
 const errors=[]
 page.on('pageerror',e=>{console.log(e.message);errors.push(e.message)});page.on('console',m=>{if(m.type()==='error')console.log(m.text().slice(0,430));if(m.type()==='error'||m.text().includes('GL_INVALID'))errors.push(m.text().slice(0,180))})
-await page.goto(require('url').pathToFileURL(path.resolve('outputs/风过旷野-棚下清晨.html')).href)
+await page.goto(require('url').pathToFileURL(path.resolve('outputs/风过旷野-云隙.html')).href)
 await page.waitForSelector('#start:enabled',{timeout:20000});await page.click('#start')
-async function shot(id,s){await page.evaluate(s);await page.waitForTimeout(440);await page.screenshot({path:'outputs/v6'+id+'.jpg',quality:90,timeout:12000})}
+async function shot(id,s){await page.evaluate(s);await page.waitForTimeout(440);await page.screenshot({path:'outputs/v7'+id+'.jpg',quality:90,timeout:12000})}
 console.log(await page.evaluate(()=>{
  // Test the path in both directions against the actual batched seat and shell triangles.
  clock=7;camera()
@@ -54,6 +54,10 @@ console.log(await page.evaluate(()=>{
  go('w',66);go('d',149);go('w',412);interact();walk(.02);interact()
  if(!filmFound||!tapeFound)throw Error('bench '+walkPos.toArray())
  go('s',501);go('a',88);interact()
+ if(!busy||fixed)throw Error('repair skipped')
+ clock+=1.7;animateSeal()
+ if(film.scale.z<=0||film.scale.z>=1)throw Error('film did not unroll')
+ clock+=4.4;animateSeal()
  if(!fixed||broken.visible||!repaired.visible)throw Error('repair '+walkPos.toArray())
  walk(.02);interact()
  if(mode!=='drive')throw Error('reenter')

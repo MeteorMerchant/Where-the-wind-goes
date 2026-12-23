@@ -173,7 +173,7 @@ function summer(){
  if(!dead)for(let k=0;k<3;k++)crown.dab(u,y-h*.19,v,h*(.24+.21*spread),h*(.26+.22*rnd()),a+k*PI/3,new T.Color(i%4===0?0xf4bb7a:0xfffddd).multiplyScalar(.4+j*.105))
  }
  }
- for(let i=0;i<24300;i++){
+ for(let i=0;i<(touch?12400:24300);i++){
  let z=rnd()*312-263,side=rnd()<.5?-1:1,dist=4.95+Math.pow(rnd(),1.83)*48,x=route(-z)+side*dist
  if(abs(x)<6.38&&z> -5.75&&z<13)continue
  if(x>2&&x<25.5&&z<-172.6&&z>-215.6)continue

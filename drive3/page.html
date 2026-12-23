@@ -21,12 +21,15 @@ dialog{background:#142738ee;color:#fff3d7;border:1px solid #fffecc66;max-width:m
 .chasing #msg{bottom:auto;top:12%;font-size:clamp(14px,1.22vw,23px)}
 .quiet #tools,.quiet #action,.quiet #prompt,.quiet #msg,.quiet #help,.quiet #nav{display:none}
 @media(max-width:650px){#tools button,#action button{font-size:10px;padding:.5em}#nav{font-size:11px}}
-</style></head><body>
+/*CONTROL*/</style></head><body>
 <img hidden id="atlas" src="@atlas@"><img hidden id="sky" src="@sky@"><img hidden id="tex" src="@materials@">
 <canvas id="world"></canvas><div id="film"></div>
 <div id="nav"></div><div id="tools"><button id="quality">精细 G</button><button id="book">图册 M</button><button id="sound">声音 开</button><button id="full">全屏</button><button id="menu">菜单</button></div>
 <div id="help"></div><div id="action"></div><div id="msg" hidden></div><button id="prompt" hidden></button>
-<div id="cover"><img src="@main@"><article><h1>风过旷野</h1><small>WHERE THE WIND GOES</small><button id="start" disabled>正在准备旅程…</button></article><em>棚下清晨　 /　 0.6.0</em></div>
-<div id="night"></div>
+<div id="cover"><img src="@main@"><article><h1>风过旷野</h1><small>WHERE THE WIND GOES</small><button id="start" disabled>正在准备旅程…</button></article><em>云隙　 /　 0.7.0</em></div>
+<aside id="vitals"><label>耐久<progress id="metal" max="100" value="68" style="--ink:#91d0bd"></progress><b id="condition"></b></label><label>燃料<progress id="petrol" max="45" value="32.6" style="--ink:#f5c877"></progress><b id="litres"></b></label></aside>
+<button id="patch" hidden>车内封窗 · F</button>
+<div id="pad"><div><button data-key="a">◀</button><button data-key="d">▶</button></div><div><button data-key="s">刹车</button><button data-key="w">油门</button></div></div>
+<div id="stick"><i></i></div><button id="resetLook">回正</button><button id="zoom">远近</button><div id="night"></div>
 <dialog id="dialog"><h2 id="heading"></h2><div id="journal"></div><button id="resume">继续</button><button id="again">重新开始</button></dialog>
-<script>/*THREE*/</script><script>/*GAME*/</script></body></html>
+<script>window.addEventListener('error',e=>{if(!document.querySelector('#cover').hidden)document.querySelector('#start').textContent='加载失败，请用支持 WebGL 的浏览器打开'})</script><script>/*THREE*/</script><script>/*GAME*/</script></body></html>

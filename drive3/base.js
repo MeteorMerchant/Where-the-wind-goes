@@ -1,14 +1,16 @@
 const T=THREE,$=id=>document.getElementById(id),V=(...p)=>new T.Vector3(...p),PI=Math.PI,{sin,cos,abs,min,max}=Math
 let seed=277;function rnd(){seed=(Math.imul(1664525,seed)+1013904223)>>>0;return seed/4294967296}
 const clamp=(n,a=0,b=1)=>max(a,min(n,b)),mix=(a,b,t)=>a+(b-a)*t,ease=t=>clamp(t)**2*(3-2*clamp(t))
-const renderer=new T.WebGLRenderer({canvas:$('world'),antialias:true,powerPreference:'high-performance'})
+const touch=navigator.maxTouchPoints>0||matchMedia('(pointer:coarse)').matches
+document.body.classList.toggle('touch',touch)
+const renderer=new T.WebGLRenderer({canvas:$('world'),antialias:!touch,powerPreference:'high-performance'})
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap
 const scene=new T.Scene(),cam=new T.PerspectiveCamera(68,1,.025,800)
 scene.background=new T.Color(0xbad3df);scene.fog=new T.FogExp2(0x94b3d7,.0054)
 const sun=new T.DirectionalLight(0xffe5bb,2.28),hemi=new T.HemisphereLight(0xfff8ee,0xa6a7d1,1.42)
-scene.add(sun,hemi,sun.target);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048)
+scene.add(sun,hemi,sun.target);sun.castShadow=true;sun.shadow.mapSize.set(touch?768:2048,touch?768:2048)
 Object.assign(sun.shadow.camera,{left:-27,right:27,top:27,bottom:-27,near:.5,far:135});sun.shadow.camera.updateProjectionMatrix();sun.shadow.bias=-.00016;sun.shadow.normalBias=.014
-function resize(){let w=innerWidth,h=innerHeight;cam.aspect=w/h;cam.updateProjectionMatrix();renderer.setPixelRatio(min(devicePixelRatio,2560/w,1600/h));renderer.setSize(w,h,false)}
+function resize(){let w=innerWidth,h=innerHeight;cam.aspect=w/h;cam.updateProjectionMatrix();renderer.setPixelRatio(min(devicePixelRatio,(touch?1280:2560)/w,(touch?1280:1600)/h));renderer.setSize(w,h,false)}
 window.addEventListener('resize',resize);resize()
 function group(p,x=0,y=0,z=0){let g=new T.Group();p.add(g);g.position.set(x,y,z);return g}
 let mats=new Map()
@@ -50,8 +52,8 @@ function landscape(){
  rockShelter()
  // Use the illustration only in the low sky. Fade to a common zenith before longitude converges.
  const src=$('sky'),dome=document.createElement('canvas')
- dome.width=4096;dome.height=1280
- const ctx=dome.getContext('2d'),fade=ctx.createLinearGradient(0,0,0,1280)
+ dome.width=touch?2048:4096;dome.height=1280
+ const ctx=dome.getContext('2d');ctx.scale(dome.width/4096,1);const fade=ctx.createLinearGradient(0,0,0,1280)
  fade.addColorStop(0,'#153567');fade.addColorStop(.34,'#26578e');fade.addColorStop(.64,'#639bcc');fade.addColorStop(1,'#efcfb1')
  ctx.fillStyle=fade;ctx.fillRect(0,0,4096,1280)
  for(let i=0;i<4096;i++){
@@ -63,9 +65,15 @@ function landscape(){
  draw(u,1)
  if(u<.12)draw(.88+u,1-ease(u/.12))
  }
+ // Place a full-resolution cloud tower in the forward sector, feathering its perimeter.
+ for(let i=0;i<1370;i++){
+ let a=i/1370
+ ctx.globalAlpha=ease(a/.17)*ease((1-a)/.14)
+ ctx.drawImage(src,a*(src.width-2),0,2,src.height*.96,1885+i,382,1,898)
+ }
  ctx.globalAlpha=1
  let blue=ctx.createLinearGradient(0,0,0,1120)
- blue.addColorStop(0,'#173a71');blue.addColorStop(.31,'#22518b');blue.addColorStop(.56,'#3b7ab6ad');blue.addColorStop(.89,'#538bc000')
+ blue.addColorStop(0,'#173a71');blue.addColorStop(.31,'#22518b');blue.addColorStop(.49,'#3b7ab644');blue.addColorStop(.63,'#538bc000')
  ctx.fillStyle=blue;ctx.fillRect(0,0,4096,1120)
  const skyTex=new T.CanvasTexture(dome);skyTex.colorSpace=T.SRGBColorSpace;skyTex.wrapS=T.RepeatWrapping;skyTex.needsUpdate=true
  let geo=new T.SphereGeometry(510,80,48),uv=geo.attributes.uv

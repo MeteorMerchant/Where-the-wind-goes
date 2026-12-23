@@ -1,0 +1,50 @@
+body{touch-action:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#vitals{position:absolute;z-index:2;top:calc(3.5vh + 56px);left:2.4vw;padding:9px 13px;background:#101e31bb;border:1px solid #ffe8b934;border-radius:5px;display:grid;gap:6px}
+#vitals label{font-size:12px;display:grid;grid-template-columns:auto 88px 54px;gap:9px;align-items:center}
+#vitals b{text-align:right;font:12px monospace}
+progress{appearance:none;-webkit-appearance:none;background:#ffffff25;width:100%;height:5px;border:0;overflow:hidden;border-radius:6px;color:var(--ink)}
+progress::-webkit-progress-bar{background:#ffffff09}progress::-webkit-progress-value{background:var(--ink)}
+progress::-moz-progress-bar{background:var(--ink)}
+#patch{position:absolute;z-index:2;bottom:14%;right:2.4vw;background:#ffc873;color:#30231a}
+#pad,#stick,#resetLook,#zoom,.quiet #vitals,.quiet #patch,.working #vitals,.working #prompt,.working #help{display:none}
+.touch #resetLook,.touch.chasing #zoom,.touch[data-mode=drive] #pad,.touch[data-mode=walk] #stick{display:flex}
+.touch.working #pad,.touch.working #stick,.touch.working #resetLook,.touch.working #zoom{display:none}
+.touch #help{display:none}
+.touch #vitals{top:51px;left:max(12px,env(safe-area-inset-left));padding:6px 9px;gap:4px}
+.touch #vitals label{grid-template-columns:auto 56px 48px;font-size:11px;gap:6px}
+.touch #vitals b{font-size:11px}
+.touch #nav{font-size:12px;top:max(9px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));padding:7px}
+.touch #tools{top:max(9px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right))}
+.touch #tools button,.touch #action button,.touch #resetLook,.touch #zoom{font-size:12px;padding:7px 10px;min-height:34px}
+.touch #action{top:52px;right:max(10px,env(safe-area-inset-right));bottom:auto;gap:4px}
+.touch #pad{position:absolute;inset:auto max(20px,env(safe-area-inset-right)) max(18px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left));justify-content:space-between;pointer-events:none}
+#pad div{display:flex;gap:12px;pointer-events:auto}
+#pad button{width:clamp(57px,8vw,78px);height:60px;font-size:16px;padding:0;background:#101e32af;border-radius:16px;touch-action:none}
+#pad button.down{color:#101e32;background:#ffd997}
+#pad [data-key=w]{color:#ffe19c;border-color:#ffe19c}
+#stick{position:absolute;bottom:max(19px,env(safe-area-inset-bottom));left:max(24px,env(safe-area-inset-left));width:104px;height:104px;background:#15253a8a;border:1px solid #fffa;border-radius:50%;align-items:center;justify-content:center;touch-action:none}
+#stick i{display:block;width:43px;height:43px;border-radius:50%;background:#fff1cfc9;pointer-events:none}
+#resetLook,#zoom{position:absolute;right:max(15px,env(safe-area-inset-right));bottom:32%;align-items:center}
+#zoom{bottom:calc(32% + 41px)}
+.touch #prompt{bottom:max(26px,env(safe-area-inset-bottom));font-size:14px;padding:10px 15px;background:#15263aef}
+.touch #patch{right:auto;bottom:calc(max(26px,env(safe-area-inset-bottom)) + 50px);left:50%;transform:translateX(-50%);font-size:14px}
+.touch #msg,.touch.chasing #msg{top:auto;bottom:31%;max-width:61%;font-size:14px;padding:6px 12px}
+.touch #cover button{font-size:17px;padding:12px 24px}
+.touch #cover em{font-size:12px}
+.touch dialog{font-size:14px;max-height:78dvh;max-width:83vw;padding:16px;touch-action:pan-y}
+@media(orientation:portrait){
+.touch #cover img{object-position:63% center}
+.touch #cover article{top:9%;left:4%;width:92%}
+.touch #cover h1{font-size:16vw}
+.touch #cover small{font-size:3vw;margin:5vw auto}
+.touch #tools{top:calc(max(9px,env(safe-area-inset-top)) + 88px);left:12px;right:auto}
+.touch #action{top:calc(max(9px,env(safe-area-inset-top)) + 128px);left:12px;right:auto}
+.touch #msg,.touch.chasing #msg{bottom:24%;max-width:88%}
+.touch #prompt{bottom:calc(100px + env(safe-area-inset-bottom))}
+.touch #patch{bottom:calc(148px + env(safe-area-inset-bottom))}
+.touch #pad button{width:54px}
+.touch #vitals{top:calc(max(9px,env(safe-area-inset-top)) + 37px)}
+}
+@media(max-height:460px){.touch #msg,.touch.chasing #msg{font-size:12px;bottom:29%}.touch #cover article{top:8%}.touch #patch{bottom:18%}.touch #pad button{height:52px}}
+
+.quiet :is(#pad,#resetLook,#zoom,#stick){display:none!important}
