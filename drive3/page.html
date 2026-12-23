@@ -52,13 +52,28 @@ body.raining #vitals{border-color:#b5d1d566}
 #studioPanel p{font-size:13px;margin:0;color:#dfd7c8}#studioPanel footer{display:flex;justify-content:center;gap:12px}#studioPanel button{pointer-events:auto;background:#182c3ee8;padding:10px 16px}
 body.studio #cover,body.studio #tools,body.studio #vitals,body.studio #action,body.studio #msg,body.studio #nav,body.studio #prompt,body.studio #patch,body.studio #pad,body.studio #stick,body.studio #resetLook,body.studio #zoom,body.studio #help,body.studio #film{display:none!important}
 @media(max-width:600px){#coverStudio{margin-left:0;margin-top:8px}#studioPanel h2{font-size:22px}}
+#instrumentTitle{font:10px monospace;letter-spacing:.08em;color:#ecd6a4;border-bottom:1px solid #f9e6ad45;padding-bottom:5px}
+#vitals{top:auto;left:auto;right:2.4vw;bottom:26%;background:#172a32ed;border-color:#b6c8af77;box-shadow:0 7px 22px #0b172d66;max-width:245px;pointer-events:none}
+#vitals.gaze{left:var(--gx);top:var(--gy);right:auto;bottom:auto;transform:translate(-50%,-105%)}
+#vitals label{grid-template-columns:auto 72px 52px;font-size:11px}
+#weatherName{font-size:11px;line-height:1.4}
+body[data-mode=drive]:not(.chasing) #nav,body[data-mode=rear] #nav{display:none}
+#sampleHome{margin-top:8px;margin-left:8px}
+#cover article button{white-space:nowrap}
+#action{flex-wrap:wrap;max-width:82vw;justify-content:flex-end}
+.touch #vitals{top:auto;left:auto;right:12px;bottom:30%;max-width:210px}
+.touch #vitals.gaze{top:var(--gy);left:var(--gx);right:auto;bottom:auto}
+.touch #tools{flex-wrap:wrap;max-width:96vw}
+.touch #action{top:80px;max-width:96vw}
+@media(orientation:portrait){.touch #tools{top:12px}.touch #action{top:96px}.touch #vitals{top:auto;left:auto;bottom:34%;right:10px}}
+@media(max-width:600px){#sampleHome{margin-left:0}#cover button{padding:8px 12px;font-size:14px}}
 </style></head><body>
 <img hidden id="atlas" src="@atlas@"><img hidden id="sky" src="@sky@"><img hidden id="tex" src="@materials@">
 <canvas id="world"></canvas><div id="film"></div>
-<div id="nav"></div><div id="tools"><button id="quality">精细 G</button><button id="book">图册 M</button><button id="sound">声音 开</button><button id="full">全屏</button><button id="menu">菜单</button></div>
+<div id="nav"></div><div id="tools"><button id="quality">精细 G</button><button id="book">图册 M</button><button id="instrument" aria-pressed="false">仪表 I</button><button id="sound">声音 开</button><button id="full">全屏</button><button id="menu">菜单</button></div>
 <div id="help"></div><div id="action"></div><div id="msg" hidden></div><button id="prompt" hidden></button>
-<div id="cover"><img src="@main@"><article><h1>风过旷野</h1><small>WHERE THE WIND GOES</small><button id="start" disabled>正在准备旅程…</button><button id="continueHome" hidden>继续营地</button><button id="coverStudio">角色预览</button></article><em>雨下的家　 /　 0.9.0</em></div>
-<aside id="vitals"><label>耐久<progress id="metal" max="100" value="68" style="--ink:#91d0bd"></progress><b id="condition"></b></label><label>燃料<progress id="petrol" max="45" value="32.6" style="--ink:#f5c877"></progress><b id="litres"></b></label><label>体温<progress id="warmth" max="100" value="82" style="--ink:#ddc6a0"></progress><b id="warmthN"></b></label><div id="weatherName"></div><small id="forecast"></small></aside>
+<div id="cover"><img src="@main@"><article><h1>风过旷野</h1><small>WHERE THE WIND GOES</small><button id="start" disabled>正在准备旅程…</button><button id="continueHome" hidden>继续营地</button><button id="sampleHome" disabled>营地练习</button><button id="coverStudio">角色预览</button></article><em>云墙与仪表　 /　 0.9.1</em></div>
+<aside id="vitals" hidden><div id="instrumentTitle">旧工程终端 · 车辆诊断</div><label>耐久<progress id="metal" max="100" value="68" style="--ink:#91d0bd"></progress><b id="condition"></b></label><label>燃料<progress id="petrol" max="45" value="32.6" style="--ink:#f5c877"></progress><b id="litres"></b></label><label>保暖<progress id="warmth" max="100" value="82" style="--ink:#ddc6a0"></progress><b id="warmthN"></b></label><div id="weatherName"></div><small id="forecast"></small></aside>
 <button id="patch" hidden>车内封窗 · F</button>
 <div id="pad"><div><button data-key="a">◀</button><button data-key="d">▶</button></div><div><button data-key="s">刹车</button><button data-key="w">油门</button></div></div>
 <div id="stick"><i></i></div><button id="resetLook">回正</button><button id="zoom">远近</button><div id="night"></div>

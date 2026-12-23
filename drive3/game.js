@@ -65,10 +65,12 @@ function say(text,seconds=4){$('msg').textContent=text;$('msg').hidden=false;mes
 function action(text,fn){task=fn;$('prompt').hidden=!text;if(text)$('prompt').textContent=touch?text.replace(/^E　/,''):text}
 function buttons(){
  releasePad()
- $('action').innerHTML=mode==='drive'?'<button id="pov">'+(chase?'车内':'跟车')+' V</button><button id="rear">后排 R</button><button id="auto">'+(cruise?'退出巡航':'巡航 C')+'</button><button id="park">停车 P</button><button id="home">家园 B</button>':mode==='rear'?'<button id="home">家园 B</button>':''
+ $('action').innerHTML=mode==='drive'?'<button id="pov">'+(chase?'车内':'跟车')+' V</button><button id="rear">后排 R</button><button id="auto">'+(cruise?'退出巡航':'巡航 C')+'</button><button id="park">停车 P</button><button id="home">家园 B</button><button id="door">下车 E</button>':mode==='rear'?'<button id="home">家园 B</button><button id="frontSeat">驾驶位 R</button>':''
  $('help').textContent=mode==='walk'?'WASD 行走　拖动环顾　Shift 快走':mode==='drive'?'W 加速　A D 转向　S 刹车　H 隐藏界面':'拖动环顾　双击回正'
  if(touch)for(let b of document.querySelectorAll('#action button,#tools button'))b.textContent=b.textContent.replace(/ [A-Z]$/,'')
  if($('home'))$('home').onclick=openHome
+ if($('door'))$('door').onclick=enterWalk
+ if($('frontSeat'))$('frontSeat').onclick=seat
  if($('park')){$('pov').onclick=switchView;$('park').onclick=park;$('auto').onclick=auto;$('rear').onclick=rear}
 }
 function seat(){
@@ -80,7 +82,7 @@ function seat(){
  say(d<2?'雹停了。趁路面还没结冰，去白草坡修窗，找些能改造车的材料。':'拖动环顾。材料齐了可停车在车内封窗。',5.3)}
 function rear(){if(transfer)return;if(busy)return;if(speed>.15){say('先停稳，再到后排看看。',2);return}moveView(.86);action(null,null);speed=0;mode='rear';cruise=false;head=tilt=0;buttons()}
 function auto(){if(mode!=='drive')return;if(d>=181){say('白草坡是这次试行的终点。');return}stopped=false;cruise=!cruise;buttons()}
-function park(){if(mode==='drive'){cruise=false;stopped=true;buttons()}}
+function park(){if(mode==='drive'){cruise=false;stopped=true;keys={};buttons()}}
 function enterWalk(){
  if(speed>.18||mode!=='drive')return
  moveView(.62);speed=0;mode='walk';cruise=false;stopped=true;walkAngle=0;head=d>163?-.29:0;tilt=0;for(let x of [-1.53,1.53,-1.92,1.92]){
@@ -126,6 +128,7 @@ onkeydown=e=>{
  if(k==='escape')popup()
  if(k==='m')popup(true)
  if(k==='b')openHome()
+ if(k==='i')toggleInstruments()
  if(k==='e'&&!transfer)interact()
  if(k==='v')switchView()
  if(k==='h'){hiddenUI=!hiddenUI;document.body.classList.toggle('quiet',hiddenUI)}
@@ -143,7 +146,7 @@ function drive(dt){
  let target=fuel<=0||stopped||braking?0:accel?19:cruise?13:0
  if(wetness>.2)target*=mix(1,.66,wetness)
  if(d>126)target=min(target,Math.sqrt(max(0,6.6*(181-d))),max(0,(181-d)*.93))
- if(d>180.86&&speed<.24){speed=0;target=0;if(d!==181||cruise||!seen){d=181;seen=true;cruise=false;buttons();say('到了。维修间里有封窗材料，后方货架上也许有可回收的家具。',5);saveCamp()}}
+ if(d>=180.85&&speed<.30){speed=0;target=0;if(d!==181||cruise||!seen){d=181;seen=true;cruise=false;buttons();say('到了。维修间里有封窗材料，后方货架上也许有可回收的家具。',5);saveCamp()}}
  speed+=clamp(target-speed,-(braking||stopped?7:3.9)*dt,dt*(2.1+1.5*ease(speed/4))*(shift>0?.45:1))
  speed=max(0,speed)
  let direction=Number(!!(keys.a||keys.arrowleft))-Number(!!(keys.d||keys.arrowright))
@@ -233,29 +236,29 @@ function camera(){
 let elapsed=.016,previous=0,prevMode='',lastInfo=''
 function frame(ms){
  requestAnimationFrame(frame)
- let dt=min(.055,(ms-previous)/1000);previous=ms
+ let wallDt=min(5,max(0,(ms-previous)/1000)),dt=min(.5,wallDt);previous=ms
  if(studioOpen){paintStudio(ms);return}
  if(document.hidden||mode==='cover'||$('dialog').open||$('homeDialog').open)return
- elapsed=dt;clock+=dt
+ elapsed=min(.1,dt);clock+=wallDt
  if(clock>messageEnd)$('msg').hidden=true
  if(busy){if(homeJobs)animateHome();else{let was=fixed;animateSeal();if(!was&&fixed)saveCamp()}}
  else if(mode==='intro'){
  if(clock>2.94&&clock<3.8&&messageEnd<=3.1)say('雹子砸穿了右后窗。还好赶在封路前躲进了落石棚。',5.8)
  if(clock>6.45)action('E　坐到驾驶位',seat)
- }else if(mode==='drive'&&!transfer)drive(dt)
+ }else if(mode==='drive'&&!transfer){let n=max(1,Math.ceil(dt/.05));for(let i=0;i<n;i++)drive(dt/n)}
  else if(transfer)action(null,null)
- else if(mode==='walk')walk(dt)
+ else if(mode==='walk'){let n=max(1,Math.ceil(dt/.05));for(let i=0;i<n;i++)walk(dt/n)}
  else action('E　坐回驾驶位',seat)
- monitor(dt);if($('home'))$('home').disabled=speed>.18||!!transfer||busy;updateWeather(dt);camera();if(busy){if(homeJobs)focusHome();else if(repair)focusRepair()}else if(mode==='rear'&&clock<homeLookUntil)focusHome();paintRain();updateAudio()
- let info=mode==='drive'?'白草坡　'+Math.ceil(181-d)+' m <span>'+Math.round(speed*3.6)+' km/h　D'+gearNo+'</span>':mode==='walk'?(fixed?'后窗已临时封好':filmFound&&tapeFound?'回车内或右后窗':seen?'寻找维修间的配件':'沿公路向前')+' <span>物资 '+(Number(filmFound)+Number(tapeFound))+'/2</span>':'西原　<span>06:10</span>'
+ monitor(dt);if($('home'))$('home').disabled=speed>.18||!!transfer||busy;if($('door'))$('door').disabled=speed>.18||!!transfer||busy;updateWeather(wallDt);camera();if(busy){if(homeJobs)focusHome();else if(repair)focusRepair()}else if(mode==='rear'&&clock<homeLookUntil)focusHome();paintRain();inspectInstruments();updateAudio()
+ let info=mode==='drive'?'白草坡　'+Math.ceil(181-d)+' m <span>'+Math.round(speed*3.6)+' km/h　D'+gearNo+'</span>':mode==='walk'?(fixed?'后窗已临时封好':filmFound&&tapeFound?'回车内或右后窗':seen?'寻找维修间的配件':'沿公路向前')+' <span>物资 '+(Number(filmFound)+Number(tapeFound))+'/2</span>':(d>160?'白草坡':'西原')+'　<span>'+ (campSample?'营地练习':'06:10')+'</span>'
  if(info!==lastInfo){$('nav').innerHTML=info;lastInfo=info}
  if(!chase&&!busy)reflectRoad()
  paintFrame()
 }
 async function init(){
  await Promise.all([$('sky').decode(),$('tex').decode(),$('atlas').decode()])
- landscape();station();car();studioInput();repairProps();homeScene();preparePrint();pose(0,0);wagon.position.x=route(0);camera();renderer.render(scene,cam)
- $('start').disabled=false;$('start').textContent='▶　开始旅程';requestAnimationFrame(frame)
+ landscape();initWeatherSky();station();car();studioInput();repairProps();homeScene();preparePrint();pose(0,0);wagon.position.x=route(0);camera();renderer.render(scene,cam)
+ $('start').disabled=false;$('sampleHome').disabled=false;$('start').textContent='▶　开始旅程';requestAnimationFrame(frame)
 }
 init().catch(e=>{$('start').textContent='无法载入场景';console.error(e)})
 

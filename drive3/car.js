@@ -1,6 +1,6 @@
 const broken=group(wagon,.891,1.185,1.05),repaired=group(wagon,.891,1.185,1.05),wheel=group(wagon,-.41,.89,-.465),gear=group(wagon,.015,.48,-.24)
 const arms=[],skin=0xe9a77a,red=0xb93023,trim=0x303d43
-let needle,cloth,shifter,rearBench,frontWipers=[]
+let fuelNeedle,needle,cloth,shifter,rearBench,frontWipers=[]
 const tires=[],pilot=group(wagon)
 const mirrorBuffer=new T.WebGLRenderTarget(576,168),mirrorCam=new T.PerspectiveCamera(23,384/112,.05,790)
 const silver=new T.MeshBasicMaterial({map:mirrorBuffer.texture,color:0xcbd9e4})
@@ -223,6 +223,11 @@ function car(){
  for(let k=0;k<=22;k++){let a=(k/22-.5)*4.56
  box(dial,0xf5d5a2,.076*sin(a),.076*cos(a),.003,.0028,k%2?.009:.017,.004).rotation.z=-a}
  }
+ label(inside,'km/h',-.54,.863,-.580,.074,.020,'#19212b','#dacab1',64)
+ label(inside,'FUEL',-.286,.863,-.580,.074,.020,'#19212b','#dacab1',64)
+ label(inside,'E',-.347,.873,-.579,.022,.021,'#19212b','#e2ab80',64)
+ label(inside,'F',-.225,.873,-.579,.022,.021,'#19212b','#dacab1',64)
+ fuelNeedle=group(wagon,-.286,.908,-.58);box(fuelNeedle,0xe5bf82,0,.035,0,.004,.075,.006)
  needle=group(wagon,-.54,.908,-.58);box(needle,0xf78849,0,.035,0,.004,.075,.006)
  rounded(inside,black,.023,.771,-.596,.342,.237,.041)
  face(inside,paint(4),.023,.771,-.572,.323,.222)
@@ -299,6 +304,7 @@ function pose(angle,shift){
  wheel.rotation.order='XZY';wheel.rotation.z=angle
  gear.rotation.x=.25*sin(shift*PI*2)
  needle.rotation.z=2.127-speed*.1094
+ fuelNeedle.rotation.z=2.1-4.2*clamp(fuel/45)
  const shiftAmount=Math.min(ease(shift*3.4),ease((1-shift)*3.4))
  for(let {dir,sleeve,cuff,hand,digits} of arms){
  let a=dir*.99-angle
