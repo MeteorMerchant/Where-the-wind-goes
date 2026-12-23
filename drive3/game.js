@@ -180,6 +180,7 @@ function walk(dt){
  if(!filmFound&&dist(11.88,-205.5)<2.2)action('E　取走防水棚膜',()=>{filmFound=true;spare.visible=false;say(tapeFound?'带回车内或车右后方，就可以封窗了。':'这卷棚膜够宽。沿窗框裁一块，再找点胶带。')})
  else if(!tapeFound&&dist(13.85,-205.5)<2.2)action('E　取走密封胶带',()=>{tapeFound=true;tape.visible=false;say(filmFound?'带回车内或车右后方，就可以封窗了。':'再找块能挡雨的薄膜。')})
  else if(salvageAction(dist))return
+ else if(supplyAction(dist))return
  else if(siteAction(dist))return
  else if(!fixed&&dist(wagon.position.x+.95,1.05-d)<1.95)action(filmFound&&tapeFound?'E　裁膜封窗':'E　查看破损',()=>{
  if(filmFound&&tapeFound)startRepair()

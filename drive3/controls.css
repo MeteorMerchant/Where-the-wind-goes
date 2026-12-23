@@ -110,3 +110,25 @@ body.workshop #tools,body.workshop #nav,body.workshop #vitals,body.workshop #act
 .shopSteps{gap:7px;display:grid!important;grid-template-columns:repeat(4,1fr);margin-top:5px}.shopSteps span{font-size:11px;color:#aab7b0;border-top:2px solid #75837d;padding-top:6px}.shopSteps span.current{color:#f3d9a8;border-color:#e8b67a}
 @media(max-width:850px) and (orientation:landscape){.shopPanel{width:28vw;min-width:190px;padding:10px;top:17%;bottom:5%}.shopViews{top:12%;right:3%;max-width:65%}.shopStage{top:24%;left:35%}.shopData h3{font-size:19px}.shopData p{font-size:11px}.shopFooter{display:none}}
 @media(max-width:650px),(orientation:portrait){#workshop{background:linear-gradient(0deg,#17242eed 0%,#263a43c9 37%,transparent 62%)}.shopHeader{top:2%;left:4%;right:4%}.shopHeader h2{font-size:24px}.shopHeader small{font-size:9px}.shopViews{top:12%;left:4%;right:4%;max-width:none;justify-content:center;flex-wrap:wrap}#workshop .shopViews button{padding:5px 8px;min-height:29px;font-size:11px}.shopStage{left:5%;top:23%;font-size:14px}.shopStage small{display:none}.shopPanel{width:auto;left:4%;right:4%;top:auto;bottom:3%;max-height:40%;padding:10px;gap:6px}.shopData h3{font-size:19px}.shopData p{font-size:11px}.shopCaption{padding:0 0 5px}.shopData{padding-top:6px}#workshop .shopItem{min-height:33px;padding:5px 6px}.shopData #shopInstall,.shopData #shopRest{min-height:34px}.shopFooter{display:none}#shopSequence{left:4%;right:4%;bottom:45%;padding:9px 12px}}
+
+/* 0.14: extra pages in the same paper maintenance notebook. */
+.shopPanel{gap:10px;bottom:auto;max-height:73%}
+.shopTabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding-bottom:6px;border-bottom:1px solid #82765f65}
+#workshop .shopTabs button{background:#d2c4a6;color:#41534a;border-color:#867b64;font-size:12px;padding:8px 4px;min-height:32px}
+#workshop .shopTabs button.active{background:#3c5550;color:#f9e8c1;border-color:#2b4840}
+#shopPartPanel,#shopSupplyPanel{display:grid;gap:10px}
+.shopCustomize{border-top:1px solid #82765f65;padding-top:8px;margin-bottom:12px;color:#42564a}
+.shopLayoutRow{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px}
+#workshop #shopSwap{background:#d8cbb0;color:#40574c;border-color:#8f8369;font-size:11px;min-height:29px;padding:5px 7px}
+#shopLayoutHint{font-size:10px;color:#726953;display:block;margin:5px 0 8px;line-height:1.45}
+.shopColorLabel{font-size:12px;display:block;margin-bottom:5px}
+#shopSwatches{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+#workshop .shopSwatch{background:#d9ccb0;color:#43554b;border-color:#a39579;font-size:10px;padding:5px 2px;display:flex;align-items:center;gap:4px;justify-content:center;min-height:29px;letter-spacing:0}
+#workshop .shopSwatch.active{outline:2px solid #4f6858;outline-offset:-2px;background:#ece0c0}
+.shopSwatch i{width:12px;height:12px;flex-shrink:0;border:1px solid #514a3c66}
+#shopStorageHint{font-size:12px;margin:0;color:#516051}
+#shopResources{font-size:11px;padding:9px 5px;background:#d3c4a4;border:1px solid #aa9d80;color:#42564a;line-height:1.6}
+#shopStockList{display:grid;gap:7px}.stockRow{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #a7987a77;padding:8px 0;gap:6px}.stockRow strong{font-size:13px;font-weight:600}.stockRow small{display:block;color:#736c58;font-size:10px;margin-top:3px}
+#workshop .stockRow button{background:#465f52;color:#f1dfb8;border-color:#344c42;min-width:52px;padding:6px}
+@media(max-width:850px) and (orientation:landscape){.shopPanel{max-height:76%}}
+@media(max-width:650px),(orientation:portrait){.shopPanel{top:auto;bottom:3%;max-height:43%;gap:5px}.shopTabs{padding-bottom:3px}.shopTabs button{min-height:27px!important;padding:4px!important}.shopCustomize{padding-top:5px;margin-bottom:6px}#shopPartPanel,#shopSupplyPanel{gap:6px}}
