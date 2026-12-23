@@ -1,7 +1,7 @@
 const broken=group(wagon,.891,1.185,1.05),repaired=group(wagon,.891,1.185,1.05),wheel=group(wagon,-.41,.89,-.465),gear=group(wagon,.015,.48,-.24)
 const arms=[],skin=0xe9a77a,red=0xb93023,trim=0x303d43
 let fuelNeedle,needle,cloth,shifter,rearBench,frontWipers=[]
-const tires=[],pilot=group(wagon)
+const tires=[],pilot=group(wagon),roofFittings=group(wagon)
 const mirrorBuffer=new T.WebGLRenderTarget(576,168),mirrorCam=new T.PerspectiveCamera(23,384/112,.05,790)
 const silver=new T.MeshBasicMaterial({map:mirrorBuffer.texture,color:0xcbd9e4})
 const mirrors=[-1,1].map(dir=>{
@@ -74,11 +74,11 @@ function car(){
  box(outside,black,0,.919,2.069,.84,.019,.019).rotation.z=.095
  for(let i=0;i<5;i++)box(outside,chrome,0,.571+i*.052,-2.169,.989,.01,.015)
  // Cockpit mirror, sun visor, radio vents and wipers.
- rod(inside,trim,[0,1.495,-.918],[0,1.405,-.841],.012)
- rounded(inside,chrome,0,1.392,-.836,.291,.092,.04)
- rounded(inside,black,0,1.392,-.822,.281,.083,.019)
- reflection(inside,0,1.393,-.812,.257,.068,0,1)
- box(inside,0xbaa88b,-.447,1.482,-.927,.622,.032,.26)
+ rod(roofFittings,trim,[0,1.495,-.918],[0,1.405,-.841],.012)
+ rounded(roofFittings,chrome,0,1.392,-.836,.291,.092,.04)
+ rounded(roofFittings,black,0,1.392,-.822,.281,.083,.019)
+ reflection(roofFittings,0,1.393,-.812,.257,.068,0,1)
+ box(roofFittings,0xbaa88b,-.447,1.482,-.927,.622,.032,.26)
  for(let s of [-1,1]){
  let pivot=group(wagon,s*.414-.13,.952,-1.247);pivot.rotation.x=.43
  let arm=group(pivot);frontWipers.push(arm)
@@ -292,7 +292,7 @@ function car(){
  batch(digits)
  arms.push({dir,sleeve,cuff,hand,digits})
  }
- rearBench.removeFromParent();batch(rearBench);batch(inside);inside.add(rearBench);batch(shell)
+ batch(roofFittings);rearBench.removeFromParent();batch(rearBench);batch(inside);inside.add(rearBench);batch(shell)
  for(let hub of tires)hub.parent.removeFromParent()
  batch(outside)
  for(let hub of tires)outside.add(hub.parent)

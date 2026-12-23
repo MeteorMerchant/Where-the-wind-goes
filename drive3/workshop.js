@@ -25,7 +25,7 @@ function shopSection(cut){
   const plane=new T.Plane(V(0,-1,0),.93)
   for(let g of [shell,outside])g.traverse(m=>{if(m.isMesh){let orig=m.material;if(Array.isArray(orig))return;let copy=orig.clone();copy.clippingPlanes=[plane];copy.clipShadows=true;m.material=copy;shopMats.push([m,orig,copy])}})
  }
- renderer.localClippingEnabled=cut;broken.visible=!cut&&!fixed;repaired.visible=!cut&&fixed
+ roofFittings.visible=!cut;for(let arm of frontWipers)arm.visible=!cut;renderer.localClippingEnabled=cut;broken.visible=!cut&&!fixed;repaired.visible=!cut&&fixed
  $('shopCut').textContent=cut?'剖视 · 开':'剖视 · 关'
 }
 function shopAim(eye,at,seconds=1.12){
@@ -75,7 +75,7 @@ function openWorkshop(){
 }
 function closeWorkshop(){
  if(!workshopOpen||shopJob)return
- shopSection(false);if(shopGhost){shopScene.remove(shopGhost);shopGhost=null}
+ shopSection(false);if(shopGhost){shopScene.remove(shopGhost);shopGhost.traverse(o=>{if(o.isMesh)o.material.dispose()});shopGhost=null}
  shopScene.remove(wagon);shopSaved.parent.add(wagon);wagon.position.copy(shopSaved.p);wagon.quaternion.copy(shopSaved.q)
  workshopOpen=false;shopSaved=null;shopDrag=null;document.body.classList.remove('workshop');$('workshop').hidden=true;buttons();camera();homeLookUntil=clock+5
 }
@@ -101,11 +101,11 @@ function shopAnimate(){
  setFurnishing(j.id);stash[j.id]=false;shopJob=null;$('shopSequence').hidden=true;$('shopPhase').textContent='完工';saveCamp();shopUI()
 }
 function paintWorkshop(dt){
- shopT+=min(dt,.08)
+ shopT+=min(dt,.8)
  if(shopJob)shopAnimate()
  if(shopMove){let t=ease((shopT-shopMove.start)/shopMove.seconds);shopCam.position.copy(shopMove.from).lerp(shopMove.to,t);shopLook.copy(shopMove.look).lerp(shopMove.target,t);if(t>=1)shopMove=null}
  let w=innerWidth,h=innerHeight,portrait=w/h<.85
- shopCam.aspect=w/h;shopCam.setViewOffset(w,h,portrait?0:-w*.115,portrait?h*.14:0,w,h)
+ shopCam.aspect=w/h;shopCam.setViewOffset(w,h,portrait?0:-w*.09,portrait?h*.14:0,w,h)
  shopCam.lookAt(shopLook)
  shopMarker.visible=shopCut&&!shopJob;shopMarker.position.set(...shopSpecs[shopId].at);shopMarker.quaternion.copy(shopCam.quaternion);shopMarker.scale.setScalar(1+.13*sin(shopT*3))
  renderer.setRenderTarget(null);renderer.render(shopScene,shopCam)
