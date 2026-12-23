@@ -132,6 +132,10 @@ W07.anchor=n=>{let a=W07.info.anchors[n];if(!a)return null;let o=wagon.getObject
 { // hook in without editing game.js, car.js or repair.js
  const station=prepareStation,old=car,props=repairProps
  prepareStation=async()=>{await Promise.all([station(),w7Load().catch(e=>{W07.error=e})])}
- car=()=>{old();if(!W07.error)try{w7Car();W07.ok=true}catch(e){W07.error=e}if(W07.error)console.warn('W-07 art unavailable, keeping the old wagon:',W07.error.message)}
+ car=()=>{old();if(!W07.error){
+  const groups=[shell,inside,outside,roofFittings,rearBench,wheel,gear,needle,broken,repaired,...tires,...frontWipers];
+  const snapshot=groups.map(g=>({g,children:[...g.children],p:g.position.clone(),q:g.quaternion.clone()})),oldCloth=cloth;
+  try{w7Car();W07.ok=true}catch(e){W07.error=e;for(const {g,children,p,q} of snapshot){g.clear();g.add(...children);g.position.copy(p);g.quaternion.copy(q)}cloth=oldCloth;delete wagon.userData.w07}
+ }if(W07.error)console.warn('W-07 art unavailable, keeping the old wagon:',W07.error.message)}
  repairProps=()=>{props();if(W07.ok)seal.forEach((g,j)=>{g.clear();g.add(...w7Meshes('RearWindowR_Tape'+j))})}
 }

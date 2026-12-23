@@ -88,3 +88,25 @@ body.workshop #tools,body.workshop #nav,body.workshop #vitals,body.workshop #act
 
 #sampleArt{margin:8px 0 0 8px;background:#234559b8;border-color:#f2ddac95}
 @media(max-width:600px){#sampleArt{margin-left:0}}
+
+/* 0.13: an aged maintenance notebook, framing the actual wagon rather than covering it. */
+#workshop{color:#e6d9bb;background:linear-gradient(90deg,#17232eef 0%,#26384680 24%,transparent 42%),linear-gradient(0deg,#17232e9c,transparent 23%);font-family:system-ui,"Microsoft YaHei",sans-serif}
+.shopHeader{top:3.4%;left:3.2%;right:3.2%;align-items:center}
+.shopHeader small{font:11px/1.3 monospace;color:#c1baa3;letter-spacing:.13em}
+.shopHeader h2{font-size:clamp(25px,3vw,39px);letter-spacing:.07em;margin:4px 0;color:#eadab8}
+.shopPanel{left:3.2%;top:19%;bottom:8%;width:clamp(235px,25vw,330px);padding:16px;background:repeating-linear-gradient(0deg,#6e593a08 0 1px,transparent 1px 5px),linear-gradient(125deg,#ede0bf,#cfc1a3);border:1px solid #e8d6ac;box-shadow:6px 6px 0 #161e2470,inset 0 0 0 4px #69583a16;color:#35433e;gap:12px}
+.shopCaption{color:#4d5b50;border-color:#716b5366;font:11px monospace}
+#workshop .shopItem{color:#3c4841;background:#e4d7ba;border:1px solid #82765f65;border-radius:1px;min-height:43px;box-shadow:none;padding:9px 10px}
+#workshop .shopItem.active{color:#f9e8c1;background:#3c5550;border-color:#2b4840;box-shadow:inset 4px 0 #c88b55}
+.shopItem small{color:#796c53}#workshop .shopItem.active small{color:#e9d8b6}
+.shopItem[data-state="installed"] small:before{content:'✓ ';color:#658b70}.shopItem[data-state="ready"] small:before{content:'+ ';color:#a46b32}
+.shopData{border-color:#80745e88;padding-top:12px}.shopData h3{color:#354b43;font-size:25px}.shopData>small{color:#766a55}.shopData p{color:#4d5145;font-size:12px}.shopData dl{color:#726a52;gap:6px}.shopData dd{color:#3d554b}.shopData #shopInstall{background:#465f52;color:#f1dfb8;border-color:#344c42;min-height:42px}.shopData #shopRest{background:#d7c8aa;color:#43574e;border-color:#8f8369}
+.shopViews{top:4%;right:17%;gap:3px;max-width:60%;justify-content:flex-end}
+#workshop .shopViews button,#workshop #shopExit{background:#263c49d9;color:#e5d7b9;border-color:#9caa9b80;border-radius:1px;min-height:35px}
+#workshop .shopViews button.active{background:#e2c99e;color:#34463f;border-color:#f0d7b0}
+.shopStage{position:absolute;left:34%;top:15%;border-left:2px solid #d5b080;padding:3px 11px;color:#eed7ad;font:18px Georgia,serif;pointer-events:none}.shopStage small{display:block;color:#aabbb5;font:10px monospace;margin-top:5px}
+.shopFooter{bottom:3.4%;left:34%;right:3.2%;font:11px monospace;color:#c3c6b7}
+#shopSequence{left:36%;right:5%;bottom:8%;background:#21343de9;border:1px solid #c8b18b;border-left:3px solid #dca35e;padding:15px 19px;box-shadow:4px 4px #18242a55}
+.shopSteps{gap:7px;display:grid!important;grid-template-columns:repeat(4,1fr);margin-top:5px}.shopSteps span{font-size:11px;color:#aab7b0;border-top:2px solid #75837d;padding-top:6px}.shopSteps span.current{color:#f3d9a8;border-color:#e8b67a}
+@media(max-width:850px) and (orientation:landscape){.shopPanel{width:28vw;min-width:190px;padding:10px;top:17%;bottom:5%}.shopViews{top:12%;right:3%;max-width:65%}.shopStage{top:24%;left:35%}.shopData h3{font-size:19px}.shopData p{font-size:11px}.shopFooter{display:none}}
+@media(max-width:650px),(orientation:portrait){#workshop{background:linear-gradient(0deg,#17242eed 0%,#263a43c9 37%,transparent 62%)}.shopHeader{top:2%;left:4%;right:4%}.shopHeader h2{font-size:24px}.shopHeader small{font-size:9px}.shopViews{top:12%;left:4%;right:4%;max-width:none;justify-content:center;flex-wrap:wrap}#workshop .shopViews button{padding:5px 8px;min-height:29px;font-size:11px}.shopStage{left:5%;top:23%;font-size:14px}.shopStage small{display:none}.shopPanel{width:auto;left:4%;right:4%;top:auto;bottom:3%;max-height:40%;padding:10px;gap:6px}.shopData h3{font-size:19px}.shopData p{font-size:11px}.shopCaption{padding:0 0 5px}.shopData{padding-top:6px}#workshop .shopItem{min-height:33px;padding:5px 6px}.shopData #shopInstall,.shopData #shopRest{min-height:34px}.shopFooter{display:none}#shopSequence{left:4%;right:4%;bottom:45%;padding:9px 12px}}

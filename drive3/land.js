@@ -34,6 +34,13 @@ function pavement(yard){
  x=u;y=v}}
  for(let i=0;i<(yard?18:84);i++)fault(rnd()*1024,rnd()*H,rnd()*6,4+rnd()*18)
  for(let i=0;i<H*16;i++)stroke(rnd()*1024,rnd()*H,rnd()*4,rnd()*5,i%3?'#40364142':'#ffffff30')
+ // Scattered aggregate and faded longitudinal brush strokes, independent from layout RNG.
+ let rseed=9827;const r=()=>{rseed=(Math.imul(1664525,rseed)+1013904223)>>>0;return rseed/4294967296}
+ if(!yard){
+  for(let i=0;i<2200;i++){let x=r()*1024,y=r()*H;stroke(x,y,1+r()*3,2+r()*13,i%3?'#bdad9250':'#30333a4a')}
+  for(let i=0;i<90;i++){let x=r()*1024,y=r()*H;g.beginPath();g.moveTo(x,y);g.lineTo(x+2+r()*7,y+6+r()*23);g.strokeStyle='#31382d55';g.lineWidth=.8+r()*1.7;g.stroke()}
+  for(let i=0;i<420;i++){let y=r()*H,x=i%2?505+r()*14:73+r()*12;stroke(x,y,2+r()*5,2+r()*7,'#8a847377')}
+ }
  let map=new T.CanvasTexture(c);map.colorSpace=T.SRGBColorSpace;map.anisotropy=8;map.wrapT=map.wrapS=T.RepeatWrapping
  if(yard)map.repeat.set(2,4)
  let surface=new T.MeshLambertMaterial({map,side:T.DoubleSide})
@@ -99,7 +106,10 @@ function ranges(){
  vec2 n=texture2D(rock,p*.048).rg;
  float detail=sin(hill.y*1.4+p.x*.4+sin(p.y*.7)*1.2+n.x*12.)*.041;
  float band=sin(p.x*.61+p.y*.56+sin(hill.y*.52)+n.y*6.);
- outgoingLight*=.875+detail+.73*n.y+.019*band;
+ // Fine irregular brush contours follow the terrain, not the screen.
+ vec2 brush=p*vec2(.13,.21)+vec2(hill.y*.17);float fleck=texture2D(rock,brush).r;
+ float strata=smoothstep(.35,.68,n.x)*.09+smoothstep(.59,.72,fleck)*.035;
+ outgoingLight*=.865+detail+.70*n.y+.022*band+strata;
  #include <opaque_fragment>`)
  }
  let m=mesh(scene,g,hillside,0,0,0);m.castShadow=false
@@ -154,20 +164,20 @@ function brushes(leaves,flowers=false){
 }
 function summer(){
  scene.userData.breeze={value:0}
- const crown=brushes(true),meadow=brushes(false),daisy=brushes(false,true)
+ const crown=brushes(true),meadow=brushes(false),daisy=brushes(false,true),bark=surface(3,0x776b50,1,3)
  for(let i=0;i<144;i++){
  let z=rnd()*372-307,x=route(-z)+(rnd()<.5?-1:1)*(17+rnd()*75)
  if(x>0&&x<36&&z<-157&&z>-232||noise(x*.044,z*.035)<.33)continue
  let h=3+rnd()*8
- cylinder(land,leather,x,h*.32,z,h*.022,h*.66,9)
+ cylinder(land,bark,x,h*.32,z,h*.022,h*.66,12)
  if(abs(x)<30)obstacles.push([x-.4,x+.4,z-.4,z+.4])
  let dead=i%5===1||i%11===3,spread=.6+1.25*rnd()
  for(let j=0;j<7;j++){
  let a=2.39*j,u=x+cos(a)*h*.165,v=z+sin(a)*h*.165,y=h*(.53+j*.053)
- rod(land,leather,[x,h*.31,z],[u,y,v],h*.012,6)
+ rod(land,bark,[x,h*.31,z],[u,y,v],h*.012,8)
  for(let sign of [-1,1]){
  let tip=[u+sign*h*.096,y+h*(.08+rnd()*.13),v+h*.074]
- rod(land,leather,[u,y,v],tip,h*.006,5)
+ rod(land,bark,[u,y,v],tip,h*.006,7)
  if(dead)rod(land,leather,tip,[tip[0]+.24,tip[1]+.45,tip[2]-.39],.019,4)
  }
  if(!dead)for(let k=0;k<3;k++)crown.dab(u,y-h*.19,v,h*(.24+.21*spread),h*(.26+.22*rnd()),a+k*PI/3,new T.Color(i%4===0?0xf4bb7a:0xfffddd).multiplyScalar(.4+j*.105))

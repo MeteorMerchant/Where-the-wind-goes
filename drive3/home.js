@@ -4,7 +4,7 @@ let campSample=false,lastFrontKey="",weatherAge=-1,wetness=0,hail=0,warmth=82,st
 const HOME_KEY='wind-road-whitegrass-v09'
 const plans=[
  {id:'bed',name:'折叠睡铺',material:'木板和旧毯',cost:'1 组木板和旧毯',desc:'拆下后座，铺出可收起的睡铺。封窗后可以停车休息，恢复体温。',x:8.4,z:-207.5},
- {id:'locker',name:'储物柜',material:'旧收纳箱和绑带',cost:'1 组旧收纳箱和绑带',desc:'把工具固定在后排左侧，柜顶有固定的保温杯和搪瓷杯。',x:18,z:-207.4},
+ {id:'locker',name:'储物柜',material:'旧收纳箱和绑带',cost:'1 组旧收纳箱和绑带',desc:'把工具固定在后备厢左侧，柜顶有固定的保温杯和搪瓷杯。',x:18,z:-207.4},
  {id:'lamp',name:'暖光灯',material:'12V 灯和备用电池',cost:'1 组灯和备用电池',desc:'独立小电池驱动的暖光灯，安装后可手动开关。',x:21.4,z:-207.4}
 ]
 function underRoof(x,z){
@@ -52,6 +52,8 @@ function homeScene(){
  for(let i=0;i<5;i++)box(bed,0x9e5144,-.19,.808,.55+i*.18,.014,.055,.15)
  rounded(bed,paint(3,0xf8e5c6),.31,.847,1.79,.59,.17,.33,.076)
  rounded(bed,0xb79476,.31,.918,1.79,.48,.017,.27,.007)
+ for(let z of [.47,1.48])for(let x of [-.16,.78]){box(bed,trim,x,.805,z,.035,.021,.063);box(bed,0xd1bb93,x,.818,z,.028,.004,.046)}
+ for(let j=0;j<12;j++)box(bed,0xb88970,.30,.849,.54+j*.073,.94,.002,.004)
  batch(bed)
  let locker=group(wagon);homeParts.lockerInstalled=locker
  rounded(locker,wood,-.55,.70,1.54,.52,.53,.76,.023)
@@ -68,7 +70,9 @@ function homeScene(){
  cylinder(locker,cream,-.43,1.085,1.36,.055,.12)
  cylinder(locker,0x5e5747,-.43,1.147,1.36,.041,.007)
  ring(locker,cream,-.37,1.09,1.36,.039,.009)
- batch(locker)
+ for(let x of [-.76,-.34]){box(locker,trim,x,.70,1.114,.029,.52,.025);for(let y of [.48,.91])oval(locker,chrome,x,y,1.097,.013,.012,.007)}
+ for(let j=0;j<3;j++)box(locker,0x927c59,-.81,.49+j*.025,1.36,.006,.009,.43)
+ batch(locker);locker.scale.z=.55;locker.position.z=.99
  let lamp=group(wagon);homeParts.lampInstalled=lamp
  box(lamp,trim,-.68,1.48,.93,.08,.08,.20)
  rounded(lamp,0xc4b892,-.63,1.43,.93,.12,.10,.28,.021)
