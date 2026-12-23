@@ -48,6 +48,28 @@ const land=group(scene),wagon=group(scene),inside=group(wagon),shell=group(wagon
 const route=d=>d<138?5.2*(1-cos((138-d)*PI/69)):0
 const stationZ=-199, obstacles=[]
 function wall(p,c,x,y,z,w,h,d){box(p,c,x,y,z,w,h,d);obstacles.push([x-w/2-.27,x+w/2+.27,z-d/2-.27,z+d/2+.27])}
+// ground, poles, ranges and summer are the old procedural versions. landscape.js replaces them and falls back to them.
+function ground(){
+ let grass=box(land,surface(2,0xdfd492,73,88),0,-.154,-255,500,.27,900);grass.castShadow=false
+}
+function poles(){
+ for(let d=-24;d<300;d+=28){
+ let x=route(d)-6,nx=route(d+28)-6
+ obstacles.push([x-.35,x+.35,-d-.35,-d+.35])
+ cylinder(land,wood,x,3.9,-d,.115,7.8,12)
+ for(let y of [1,1.23,5.62,6.24,7.04])cylinder(land,black,x,y,-d,.124,.055)
+ for(let i of [-1,1])rod(land,trim,[x,6.52,-d],[x+.86*i,7.33,-d],.033)
+ box(land,black,x,1.6,-d,.24,.34,.244)
+ box(land,cream,x,1.66,-d,.247,.155,.25)
+ if(d%56===4){box(land,petrol,x-.36,6.19,-d,.4,.75,.37)
+ for(let i=0;i<8;i++)box(land,trim,x-.52+i*.046,6.19,-d+.217,.019,.63,.066)}
+ box(land,leather,x,7.35,-d,2.6,.13,.15)
+ for(let j of [-1,0,1]){
+ cylinder(land,black,x+j,7.49,-d,.052,.24,8);for(let k=0;k<3;k++)cylinder(land,petrol,x+j,7.47+k*.06,-d,.089,.037,8)
+ for(let k=0;k<12;k++){let pt=t=>[mix(x,nx,t)+j,7.57-1.04*sin(t*PI),-d-t*28];rod(land,black,pt(k/12),pt((k+1)/12),.019,5)}
+ }
+ }
+}
 function landscape(){
  rockShelter()
  // Use the illustration only in the low sky. Fade to a common zenith before longitude converges.
@@ -79,7 +101,7 @@ function landscape(){
  let geo=new T.SphereGeometry(510,80,48),uv=geo.attributes.uv
  for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)-.064,clamp((uv.getY(i)-.5)*1.94+.03))
  let sky=mesh(scene,geo,new T.MeshBasicMaterial({map:skyTex,side:T.BackSide,fog:false}),0,0,0);sky.castShadow=sky.receiveShadow=false;scene.userData.sky=sky;scene.userData.clouds=skyTex
- let grass=box(land,surface(2,0xdfd492,73,88),0,-.154,-255,500,.27,900);grass.castShadow=false
+ ground()
  const asphalt=pavement(false),rock=pavement(true)
  for(let d=-177;d<300;d+=3){
  let x=route(d),x2=route(d+3),mx=(x+x2)/2,ang=-Math.atan2(x2-x,3),len=Math.hypot(3,x2-x)
@@ -92,23 +114,7 @@ function landscape(){
  strip(asphalt,.008,8.94,len+.18,0)
  }
  box(land,rock,14,-.044,-194,23,.11,43)
- for(let d=-24;d<300;d+=28){
- let x=route(d)-6,nx=route(d+28)-6
- obstacles.push([x-.35,x+.35,-d-.35,-d+.35])
- cylinder(land,wood,x,3.9,-d,.115,7.8,12)
- for(let y of [1,1.23,5.62,6.24,7.04])cylinder(land,black,x,y,-d,.124,.055)
- for(let i of [-1,1])rod(land,trim,[x,6.52,-d],[x+.86*i,7.33,-d],.033)
- box(land,black,x,1.6,-d,.24,.34,.244)
- box(land,cream,x,1.66,-d,.247,.155,.25)
- if(d%56===4){box(land,petrol,x-.36,6.19,-d,.4,.75,.37)
- for(let i=0;i<8;i++)box(land,trim,x-.52+i*.046,6.19,-d+.217,.019,.63,.066)}
- box(land,leather,x,7.35,-d,2.6,.13,.15)
- for(let j of [-1,0,1]){
- cylinder(land,black,x+j,7.49,-d,.052,.24,8);for(let k=0;k<3;k++)cylinder(land,petrol,x+j,7.47+k*.06,-d,.089,.037,8)
- for(let k=0;k<12;k++){let pt=t=>[mix(x,nx,t)+j,7.57-1.04*sin(t*PI),-d-t*28];rod(land,black,pt(k/12),pt((k+1)/12),.019,5)}
- }
- }
- ranges();summer();batch(land)
+ poles();ranges();summer();batch(land)
 }
 
 function rockShelter(){
@@ -136,4 +142,3 @@ function rockShelter(){
  oval(b,0xd9e6ec,x,.013,z,r,r*.76,r)}
  batch(b)
 }
-
