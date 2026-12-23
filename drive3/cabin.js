@@ -6,10 +6,11 @@ let cabinHero,cabinActorRoot,cabinTool,cabinValve,cabinHeatSwitch,cabinLampSwitc
 let cabinLabelsAt=-1,cabinBoundsKey='',cabinBounds=[]
 function cabinVisible(o){for(let p=o;p;p=p.parent)if(p.visible===false)return false;return true}
 const cabinRay=new T.Raycaster(),cabinTargets=[],cabinUp=V(0,1,0)
-const cabinAnchors={bed:[.31,.88,1.2],locker:[-.55,.82,1.142],lamp:[-.63,1.40,.93],battery:[0,.25,.08],heater:[.15,.24,.08],water:[.13,.103,.20]}
+const cabinAnchors={bed:[.31,.88,1.2],locker:[-.55,.82,1.142],lamp:[-.63,1.40,.93],battery:[0,.25,.08],heater:[.15,.24,.08],water:[.13,.213,.20]}
 function cabinAisle(){return homeLayout.side==='left'?.27:-.27}
 function cabinWorld(id){
  if(id==='cup')return lifeCup.localToWorld(V(0,.06,0))
+ if(FA.ok&&['bed','heater','water','collect'].includes(id)){const key={bed:'LieCentre',heater:'KnobGrip',water:'LeverGrip',collect:'LeverGrip'}[id];return wagon.localToWorld(FA.anchor(id==='collect'?'water':id,key))}
  const base=id==='food'?'locker':id==='collect'?'water':id
  let p=V(...(id==='food'?[-.55,1.10,1.55]:cabinAnchors[base]))
  return homeParts[base+'Installed'].localToWorld(p)
@@ -21,8 +22,11 @@ function cabinAllowed(){return cabinActive&&mode==='rear'&&!workshopOpen&&!busy&
 function cabinInit(){
  cabinActorRoot=group(wagon);cabinActorRoot.name='CabinHero';cabinHero=createHero(cabinActorRoot);cabinHero.rig.visible=false;cabinHero.head.visible=false;cabinHero.armRig.visible=false
  cabinTool=group(wagon);cabinTool.name='CabinScrewdriver';cylinder(cabinTool,chrome,0,.075,0,.007,.15);rounded(cabinTool,paint(1,0x9c633b),0,.20,0,.034,.115,.035,.012);box(cabinTool,0x413a32,0,.26,0,.027,.012,.029);cabinTool.visible=false
- cabinValve=group(homeParts.waterInstalled,.13,.09,.20);cabinValve.name='固定水阀手柄';cabinValve.userData.assembly={name:cabinValve.name,motion:'turn'};box(cabinValve,chrome,0,.013,0,.082,.014,.022)
+ if(FA.ok){cabinValve=FA.nodes.water.water_Lever;cabinHeatSwitch=FA.nodes.heater.heater_Knob}
+ else{
+ cabinValve=group(homeParts.waterInstalled,.13,.20,.20);cabinValve.name='固定水阀手柄';cabinValve.userData.assembly={name:cabinValve.name,motion:'turn'};box(cabinValve,chrome,0,.013,0,.082,.014,.022)
  cabinHeatSwitch=group(homeParts.heaterInstalled,.155,.25,-.044);cabinHeatSwitch.name='安装暖风开关';cabinHeatSwitch.userData.assembly={name:cabinHeatSwitch.name,motion:'turn'};box(cabinHeatSwitch,0xe0c48d,0,.015,0,.012,.026,.045)
+ }
  cabinLampSwitch=group(homeParts.lampInstalled,-.68,1.44,.82);cabinLampSwitch.name='固定灯具开关';cabinLampSwitch.userData.assembly={name:cabinLampSwitch.name,motion:'tighten'};box(cabinLampSwitch,chrome,0,0,0,.024,.027,.018)
  cabinFoodTin=group(wagon);cylinder(cabinFoodTin,paint(1,0xb99e65),0,.06,0,.065,.12);cylinder(cabinFoodTin,chrome,0,.123,0,.065,.008);cabinFoodTin.visible=false
  cabinDrawerParts=homeParts.lockerInstalled.children.filter(g=>g.name.startsWith('推入第')).map(g=>({g,p:g.position.clone()}))
@@ -47,7 +51,7 @@ function cabinMoveTo(eye,yaw,pitch,seconds=.8){
 }
 function cabinLie(){
  if(!cabinAllowed()||lifeJob||!built.bed)return false
- const p=homeParts.bedInstalled.localToWorld(V(.31,1.045,1.74));wagon.worldToLocal(p)
+ const p=FA.ok?FA.anchor('bed','Pillow').add(V(0,.10,-.035)):V(.31,1.045,1.74).add(homeParts.bedInstalled.position)
  const fromYaw=head-PI,fromPitch=tilt-.12;cabinResting=true;cabinMoveTo(p,0,.12,1.2);cabinTween.fromYaw=fromYaw;cabinTween.fromPitch=fromPitch
  head=tilt=0;startLifeAction('rest');return true
 }
@@ -90,7 +94,7 @@ function cabinCanMove(x,z){
  const key=homeLayout.side+':'+plans.map(p=>Number(!!built[p.id])).join('')+':'+cabinDrawerTarget
  if(key!==cabinBoundsKey){
   cabinBoundsKey=key;wagon.updateWorldMatrix(true,true);const inverse=wagon.matrixWorld.clone().invert()
-  cabinBounds=['bed','locker','battery','heater','water'].filter(id=>built[id]).map(id=>({id,box:new T.Box3().setFromObject(homeParts[id+'Installed']).applyMatrix4(inverse)}))
+  cabinBounds=['bed','locker','battery','heater','water'].filter(id=>built[id]).map(id=>({id,box:cabinCollisionBox(id).applyMatrix4(inverse)}))
  }
  for(const {id,box:b} of cabinBounds)if(x>b.min.x-.025&&x<b.max.x+.025&&z>b.min.z-.025&&z<b.max.z+.025)return id
  return true
@@ -136,24 +140,25 @@ function cabinHandsAt(left,right,eye,q,{tool=false,twist=0,curl=.7}={}){
 }
 function cabinAnimate(dt){
  if(!cabinHero)return
+ if(FA.tool)FA.tool.visible=false
  const live=cabinAllowed();cabinHero.armRig.visible=false;cabinHero.rig.visible=false;cabinTool.visible=false
  document.body.classList.toggle('incabin',live);$('cabinStand').hidden=!(live&&cabinResting)
  if(!live){if(mode!=='rear'&&!workshopOpen){cabinActive=false;cabinResting=false;cabinTween=null;cabinAction=null;cabinPress=null}cabinTargets.forEach(t=>t.b.hidden=true);return}
- if(cabinValve)cabinValve.rotation.y=lifeJob?.id==='pour'?-.9*Math.sin(clamp(lifeJob.age/lifeJob.seconds)*PI):0
- cabinHeatSwitch.rotation.x=utilities.heat?-.45:.25;cabinLampSwitch.rotation.x=lampOn?-.3:.3
+ if(cabinValve&&!FA.ok)cabinValve.rotation.y=lifeJob?.id==='pour'?-.9*Math.sin(clamp(lifeJob.age/lifeJob.seconds)*PI):0
+ if(!FA.ok)cabinHeatSwitch.rotation.x=utilities.heat?-.45:.25;cabinLampSwitch.rotation.x=lampOn?-.3:.3
  cabinDrawer=mix(cabinDrawer,cabinDrawerTarget,min(1,dt*6));for(const a of cabinDrawerParts)a.g.position.z=a.p.z-cabinDrawer*.18
  cabinFoodTin.visible=!!built.locker&&cabinDrawer>.5;cabinFoodTin.position.copy(wagon.worldToLocal(homeParts.lockerInstalled.localToWorld(V(-.55,.75,1.08-cabinDrawer*.3))))
  const eye=cabinEye.clone(),q=wagon.getWorldQuaternion(new T.Quaternion()).invert().multiply(cam.getWorldQuaternion(new T.Quaternion()))
  if(cabinResting){cabinHero.reset();cabinHero.rig.visible=!cabinTween;cabinHero.rig.position.copy(homeParts.bedInstalled.position).add(V(.31,.84,.35));cabinHero.rig.rotation.set(PI/2,0,0)}
  if(cabinAction&&lifeJob){
-  const id=lifeJob.id,u=clamp(lifeJob.age/lifeJob.seconds),reach=ease(u/.22)*ease((1-u)/.18),tap=cabinLocal('water'),cupBase=V(homeParts.waterInstalled.position.x+.13,.39,1.42)
+  const id=lifeJob.id,u=clamp(lifeJob.age/lifeJob.seconds),reach=ease(u/.22)*ease((1-u)/.18),tap=cabinLocal('water'),cupBase=cabinCupBase()
   if(id==='pour'){
-   lifeCup.position.copy(cupBase);lifeCup.visible=true;lifeWater.visible=u>.28&&u<.83
-   const hold=cupBase.clone().add(V(.05,.025,0)),idle=eye.clone().add(V(-.15,-.27,-.12).applyQuaternion(q)),idleR=eye.clone().add(V(.15,-.27,-.12).applyQuaternion(q))
+   if(!FA.ok)lifeCup.position.copy(cupBase);lifeCup.visible=true;lifeWater.visible=u>.28&&u<.83
+   const hold=lifeCup.position.clone().add(V(FA.ok?.072:.05,FA.ok?.05:.025,0)),idle=eye.clone().add(V(-.15,-.27,-.12).applyQuaternion(q)),idleR=eye.clone().add(V(.15,-.27,-.12).applyQuaternion(q))
    cabinHandsAt(idle.lerp(hold,reach),idleR.lerp(tap,reach),eye,q,{curl:.72})
   }else if(id==='drink'){
    const sip=eye.clone().add(V(.025,-.14,-.22).applyQuaternion(q)),k=ease(u/.3)*ease((1-u)/.25)
-   lifeCup.position.copy(cupBase).lerp(sip,k);lifeCup.quaternion.copy(q);lifeCup.rotateX(-.65*Math.sin(u*PI));lifeCup.visible=true
+   lifeCup.position.copy(cupBase).lerp(sip,k);lifeCup.quaternion.copy(q);lifeCup.rotateX(-.65*Math.sin(u*PI));lifeCup.visible=true;if(FA.ok)faWaterDisc(lifeCup,1-ease((u-.32)/.42),0)
    cabinHandsAt(lifeCup.position.clone().add(V(-.045,.03,0).applyQuaternion(q)),lifeCup.position.clone().add(V(.055,.04,0).applyQuaternion(q)),eye,q)
   }else if(id==='eat'){
    const bite=Math.sin(u*PI*3)**2*ease(u/.15)*ease((1-u)/.15);lifeFood.position.copy(eye).add(V(0,-.26+.13*bite,-.36+.14*bite).applyQuaternion(q));lifeFood.quaternion.copy(q);lifeFood.rotateZ(.10*Math.sin(u*PI*3));lifeFood.scale.x=1-.22*Math.floor(u*3)/3;lifeFood.visible=true
@@ -195,6 +200,9 @@ function installationShot(job,part){
  if(job.id==='bed')at.y=b.max.y+.008
  else if(job.id==='locker')at.z=b.min.z-.008
  else at.z=b.max.z+.008
+ // Aim at this part's actual fastener or support when the artist supplied one.
+ const f=part.m.userData.fa,tool=f?.s.tools?.find(t=>t.type!=='hand')||f?.s.tools?.[0]
+ if(tool){at.set(0,0,0);for(const p of tool.at)at.add(f.s.car?V(...p):V(...p).add(homeParts[job.id+'Installed'].position));at.multiplyScalar(1/tool.at.length);wagon.localToWorld(at)}
  const distance=clamp(Math.max(extent.x,extent.y,extent.z)*.68,.44,.92)
  const candidates=job.id==='bed'?[V(.2,.8,1),V(-.4,.9,1)]:job.id==='lamp'?[V(sign*.9,-.1,.6),V(sign,.15,0)]:job.id==='locker'?[V(sign*.7,.35,-1),V(sign*.9,.5,-.6)]:[V(sign*.9,.55,.75),V(sign*1.1,.6,.3),V(sign*.9,1,.5)]
  const blockers=[inside,...plans.filter(p=>built[p.id]&&p.id!==job.id).map(p=>homeParts[p.id+'Installed'])]
@@ -211,7 +219,15 @@ function cabinInstallPose(job){
  const contact=clamp(Math.min(size.x,size.z)*.35,.025,.15),gripL=point.clone().add(V(-contact,0,0)),gripR=point.clone().add(V(contact,0,0))
  const tool=/锁|紧|接|固定|端子|检查|旋|扣/.test(w.part.m.name),k=Math.sin(w.u*PI)
  const idleL=eye.clone().add(V(-.16,-.25,-.1).applyQuaternion(q)),idleR=eye.clone().add(V(.16,-.25,-.1).applyQuaternion(q))
- cabinHandsAt(idleL.lerp(gripL,ease(k*1.6)),idleR.lerp(gripR,ease(k*1.6)),eye,q,{tool:tool&&w.u>.70&&w.u<.97,twist:Math.sin(w.u*PI*6)*.7,curl:tool?.9:.5})
+ if(FA.tool)FA.tool.visible=false
+ const f=w.part.m.userData.fa,localTime=f?f.s.at[0]+clamp((w.u-.65)/.32)*(f.s.at[1]-f.s.at[0]):0
+ const toolContact=f&&w.u>=.65?(f.s.tools||[]).find(t=>localTime>=t.t[0]&&localTime<=t.t[1]):null
+ if(toolContact){
+  const at=v=>{if(f.s.car)return faAt(v);const x=faAt(v).sub(faAt(f.s.final.position));return wagon.worldToLocal(w.part.m.localToWorld(x))}
+  if(toolContact.type==='hand'){gripL.copy(at(toolContact.at[0]));gripR.copy(at(toolContact.at[1]||toolContact.at[0]))}
+  else{faTool(job.id,toolContact,localTime,f.s.car);gripR.copy(FA.tool.position).addScaledVector(faAt(toolContact.axis),.12);gripL.copy(at(toolContact.at[0])).add(V(-.07,.025,0))}
+  cabinHandsAt(gripL,gripR,eye,q,{curl:.8})
+ }else cabinHandsAt(idleL.lerp(gripL,ease(k*1.6)),idleR.lerp(gripR,ease(k*1.6)),eye,q,{tool:!f&&tool&&w.u>.70&&w.u<.97,twist:Math.sin(w.u*PI*6)*.7,curl:tool?.9:.5})
 }
 function cabinPreparePress(id){
  if(!cabinPress)return
@@ -237,4 +253,11 @@ function prepareInstallTray(job){
   label(cabinTray,'W–07 / 零件台',0,.53,.282,.50,.09,'#354b48','#ead9b8',42);batch(cabinTray)
  }
  cabinTray.visible=true;cabinTray.position.set(homeLayout.side==='left'?1.6:-1.6,0,shopSpec(job.id).at[2]);job.source=cabinTray.position.clone().add(V(0,.84,0))
+}
+
+function cabinCupBase(){return FA.ok?FA.anchor('water','CupRest'):V(homeParts.waterInstalled.position.x+.13,.50,1.42)}
+
+function cabinCollisionBox(id){
+ if(FA.ok&&id==='water')return new T.Box3().setFromObject(FA.merged.water[0].mesh).union(new T.Box3().setFromObject(FA.nodes.water.water_Tank))
+ return new T.Box3().setFromObject(homeParts[id+'Installed'])
 }

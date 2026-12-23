@@ -14,7 +14,9 @@ const THREE={...T,WebGLRenderer:class{constructor(){this.shadowMap={};this.domEl
  for(let i=0;i<imgs.length;i++){let im=await loadImage(imgs[i]);im.decode=async()=>{};Object.defineProperty(im,'naturalWidth',{value:im.width});Object.defineProperty(im,'naturalHeight',{value:im.height});elements[['atlas','sky','tex'][i]]=im}
  let src=scripts[2].replace(/init\(\)\.catch\(e=>\{\$\('start'\)\.textContent='无法载入场景';console\.error\(e\)\}\)/,'')
  await eval('(async()=>{'+src+`
- if(process.env.W07_FAIL)w7Tick=()=>{throw Error('forced replacement failure')};if(process.env.WG_FAIL)wgMeshes=async()=>{throw Error('forced decode failure')};if(process.env.LANDSCAPE_FAIL)rlLoad=async()=>{throw Error('forced landscape decode failure')};await init();if($('start').disabled)throw Error('init');
+ if(process.env.FURNITURE_FAIL==='decode')faLoad=async()=>{throw Error('forced furniture decode failure')};if(process.env.FURNITURE_FAIL==='install')faInstall=()=>{throw Error('forced furniture install failure')};if(process.env.W07_FAIL)w7Tick=()=>{throw Error('forced replacement failure')};if(process.env.WG_FAIL)wgMeshes=async()=>{throw Error('forced decode failure')};if(process.env.LANDSCAPE_FAIL)rlLoad=async()=>{throw Error('forced landscape decode failure')};await init();if($('start').disabled)throw Error('init');
+ if(process.env.LANDSCAPE_ART&&!process.env.WG_FAIL&&!process.env.FURNITURE_FAIL)okFA();function okFA(){if(!FA.ok)throw Error('furniture art '+FA.error)}
+ if(process.env.FURNITURE_FAIL) {if(FA.ok||!FA.error||!homeParts.waterInstalled.children.length)throw Error('furniture fallback')}
  console.log('initialized',scene.children.length);if(!process.env.WG_FAIL){if(WG.error)throw WG.error;if(Object.keys(WG.objects).length<20)throw Error('WG mesh count');console.log('art loaded',Object.keys(WG.objects).length,'meshes')}else{if(!WG.error||WG.root.parent)throw Error('fallback failed');console.log('fallback active')}
  function ok(x,m){if(!x)throw Error(m)}
  if(process.env.LANDSCAPE_FAIL)ok(!RL.ok&&RL.error&&land.children.length>0,'independent landscape fallback')
@@ -107,7 +109,7 @@ const THREE={...T,WebGLRenderer:class{constructor(){this.shadowMap={};this.domEl
  for(const id of ['bed','locker','lamp','battery','heater','water']){
   const g=homeParts[id+'Installed'],parts=g.children.filter(m=>m.userData.assembly)
   ok(parts.length>=4&&new Set(parts.map(m=>m.name)).size===parts.length,'named assemblies '+id)
-  for(const m of parts){const a={m,p:m.position.clone(),q:m.quaternion.clone(),s:m.scale.clone()};assemblyPose(a,.5);ok(m.position.distanceTo(a.p)<=.056,'bounded assembly motion '+id);assemblyPose(a,1);ok(m.position.equals(a.p)&&m.quaternion.equals(a.q)&&m.scale.equals(a.s),'assembly exact restoration '+id)}
+  for(const m of parts){const a={m,p:m.position.clone(),q:m.quaternion.clone(),s:m.scale.clone()};assemblyPose(a,.5);ok(m.position.distanceTo(a.p)<=(m.userData.fa?.s.tracks?.length ? .6 : .056),'bounded assembly motion '+id);assemblyPose(a,1);ok(m.position.equals(a.p)&&m.quaternion.equals(a.q)&&m.scale.equals(a.s),'assembly exact restoration '+id)}
  }
  life=cleanLife({hunger:35,hydration:30,stamina:40,health:70});utilities.water=1;utilities.heat=false;updateLifeUI(true)
  ok(!startLifeAction('drink'),'empty cup cannot hydrate');ok(startLifeAction('pour')&&utilities.water===.75&&life.hydration===30,'reserve exactly one cup, no automatic drinking')
@@ -136,7 +138,7 @@ const THREE={...T,WebGLRenderer:class{constructor(){this.shadowMap={};this.domEl
  ok(cabinActive&&!workshopOpen&&wagon.parent===scene&&!renderer.localClippingEnabled&&cam.fov===64,'first-person cabin, full exterior, ordinary lens')
  life.cup=0;life.hydration=30;life.hunger=35;utilities.water=1;utilities.charge=55;utilities.heat=false
  ok(cabinUse('water')&&!workshopOpen&&lifeJob.id==='pour'&&utilities.water===.75,'tap physical water tank without menu')
- cabinTick(25);ok(cabinHero.armRig.visible&&lifeWater.visible&&abs(cabinValve.rotation.y)>.2,'hands, valve and water stream during pour')
+ cabinTick(25);ok(lifeCup.position.y>.474,'cup remains above cabin floor');ok(cabinHero.armRig.visible&&(FA.ok?FA.nodes.water.water_Stream.visible:lifeWater.visible)&&abs(cabinValve.rotation.y)>.2,'hands, valve and water stream during pour')
  for(let a=0;a<2;a++){const arm=cabinHero.arms[a],palm=V(-arm.dir*.035,-.075,.004).applyQuaternion(arm.hand.quaternion).add(arm.hand.position);ok(palm.distanceTo(cabinLastGrips[a])<.04,'hand reaches physical grip '+a)}
  cabinTick(60);ok(!lifeJob&&!cabinTween&&life.cup===.25&&life.hydration<31,'filled physical cup does not automatically hydrate')
  ok(cabinUse('cup'),'tap physical cup to drink');cabinTick(22);ok(lifeCup.visible&&cabinHero.armRig.visible&&lifeCup.position.y>.7,'cup raised toward first-person mouth');cabinTick(60);ok(!lifeJob&&!cabinTween&&life.hydration>58&&!lifeCup.visible,'physical drink finishes once')

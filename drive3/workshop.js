@@ -3,7 +3,7 @@
 let workshopOpen=false,shopScene,shopCam,shopPerspective,shopOrtho,shopSaved,shopCut=false,shopView='cut',shopId='bed',shopT=0,shopMove,shopLook=V(0,.8,.1),shopDrag=null,shopMats=[],shopGhost,shopMarker,shopJob=null,shopExplode=0,shopExplodeTarget=0,shopTab='parts'
 const shopSpecs={
  ...utilitySpecs,
- bed:{at:[.31,.76,1.18],eye:[3.50,3.15,4.05],size:'1.02 × 1.55 m',note:'后排座椅 → 可折叠睡铺'},
+ bed:{at:[.31,.76,1.18],eye:[3.50,3.15,4.05],size:'0.95 × 1.54 m',note:'后排座椅 → 可折叠睡铺'},
  locker:{at:[-.55,.83,1.84],eye:[-3.30,2.85,4.10],size:'0.52 × 0.42 m',note:'后备厢左侧 · 储物固定点'},
  lamp:{at:[-.63,1.43,.93],eye:[-2.9,2.8,3.3],size:'12 V / 独立电池',note:'左侧车厢 · 低压照明'}
 }
@@ -148,7 +148,7 @@ function shopResetExplode(){if(W07.ok&&shopExplode>0){W07.pose({explode:0,doors:
 function shopPreview(){
  if(shopGhost){shopScene.remove(shopGhost);shopGhost.traverse(o=>{if(o.isMesh)o.material.dispose()});shopGhost=null}
  if(shopTab==='living'||!shopCut||built[shopId]||shopJob)return
- shopGhost=homeParts[shopId+'Installed'].clone(true);shopGhost.visible=true;shopGhost.position.copy(homeParts[shopId+'Installed'].position)
+ shopGhost=shopPreviewCopy(homeParts[shopId+'Installed']);shopGhost.visible=true;shopGhost.position.copy(homeParts[shopId+'Installed'].position)
  shopGhost.traverse(o=>{if(o.isMesh){let original=o.material;o.material=new T.MeshBasicMaterial({color:original.color?original.color.clone().lerp(new T.Color(0xffd294),.27):0xffd294,map:original.map||null,transparent:true,opacity:.47,depthWrite:false,wireframe:false});o.castShadow=false;o.receiveShadow=false}else if(o.isLight)o.visible=false})
  shopScene.add(shopGhost)
 }
@@ -259,7 +259,7 @@ function paintWorkshop(dt){
  if(shopTab==='living')fitCabin(w,h);else{shopCam.aspect=w/h;shopCam.setViewOffset(w,h,portrait?0:-w*.13,portrait?h*.21:0,w,h);shopCam.fov=shopJob?58:39;shopCam.updateProjectionMatrix()}
  shopCam.lookAt(shopLook)
  shopMarker.visible=shopTab!=='living'&&shopCut&&(!shopJob||shopJob.phase==='locate');shopMarker.position.set(...shopSpec(shopId).at);shopMarker.quaternion.copy(shopCam.quaternion);shopMarker.scale.setScalar(1+.13*sin(shopT*3))
- if(shopJob)cabinInstallPose(shopJob);else if(cabinHero){cabinHero.armRig.visible=false;cabinTool.visible=false}
+ if(shopJob)cabinInstallPose(shopJob);else if(cabinHero){cabinHero.armRig.visible=false;cabinTool.visible=false;if(FA.tool)FA.tool.visible=false}
  shopPrint()
 }
 function bindWorkshop(){
@@ -298,4 +298,11 @@ function fitCabin(w,h){
  const halfH=max(2.4*h/availableH,2.7*w/availableW/aspect)
  shopCam.left=-halfH*aspect;shopCam.right=halfH*aspect;shopCam.top=halfH;shopCam.bottom=-halfH
  shopCam.setViewOffset(w,h,-panel*.5,(bottom-top)*.5,w,h);shopCam.updateProjectionMatrix()
+}
+
+// Preview copies share geometry but never serialize live mesh/anchor references in userData.
+function shopPreviewCopy(node){
+ const q=node.isMesh?new T.Mesh(node.geometry,node.material):new T.Group();q.name=node.name;q.position.copy(node.position);q.quaternion.copy(node.quaternion);q.scale.copy(node.scale);q.visible=node.visible
+ for(const c of node.children)q.add(shopPreviewCopy(c))
+ return q
 }

@@ -48,7 +48,7 @@ function utilityModel(g,id){
   for(let x of [-.155,.155])box(g,trim,x,.15,.167,.025,.3,.012)
   box(g,0x2d4845,-.06,.15,.167,.055,.20,.012);for(let i=0;i<5;i++)box(g,0xcfe0c5,-.06,.065+i*.04,.178,.043,.004,.004)
   label(g,'8 L',.08,.164,.174,.15,.06,'#3b5f59','#e7dabb',54)
-  g=assemblyPart(root,'接好水龙头','turn');rod(g,chrome,[.13,.09,.16],[.13,.09,.20],.017);rod(g,chrome,[.13,.09,.20],[.13,.055,.20],.015)
+  g=assemblyPart(root,'接好水龙头','turn');rod(g,chrome,[.13,.20,.16],[.13,.20,.20],.017);rod(g,chrome,[.13,.20,.20],[.13,.165,.20],.015)
  }
  finishAssembly(root)
 }

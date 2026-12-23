@@ -1,3 +1,7 @@
+# 集成状态补充：第一阶段已收到
+
+PR #10 `1485def` 的睡铺、暖风机、储水罐已进入 `preview/first-person-cabin-0.17` 的集成工作。安装由 Codex 的逐件取件、双手与运镜控制，资产层不要重新接管 shopAnimate；保留独立的分件运动与接触锚点。当前下一批是电源、储物柜、灯：须按第一人称近看验收，灯具先修复左侧睡铺展开时与灯罩干涉的问题。继续任务 #9 同步，不改主线交互状态机。
+
 # 最新用户纠正：第一人称车内体验优先
 
 请先读任务 #9 的方向更新：https://github.com/MeteorMerchant/Where-the-wind-goes/issues/9#issuecomment-8010452156
