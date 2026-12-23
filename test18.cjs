@@ -6,16 +6,27 @@ const scripts=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1]);c
 for(let id of html.matchAll(/id="([^"]+)"/g))elements[id[1]]=new E()
 let attrs=html.match(/<img hidden id="atlas" src="([^"]+)"><img hidden id="sky" src="([^"]+)"><img hidden id="tex" src="([^"]+)">/)
 let imgs=attrs.slice(1).map(v=>Buffer.from(v.split(',')[1],'base64'))
-const document={getElementById(id){return elements[id]||(elements[id]=new E())},body:new E(),documentElement:new E(),createElement(name){return name==='canvas'?createCanvas(1,1):name==='img'?new Image():new E()},querySelectorAll(){return []},hidden:false}
+function imageElement(){const im=new Image();if(process.env.LANDSCAPE_ART){const ready=new Promise((resolve,reject)=>{im.onload=resolve;im.onerror=reject});im.decode=()=>ready}return im}
+const document={getElementById(id){return elements[id]||(elements[id]=new E())},body:new E(),documentElement:new E(),createElement(name){return name==='canvas'?createCanvas(1,1):name==='img'?imageElement():new E()},querySelectorAll(){return []},hidden:false}
 const window={addEventListener(){}},navigator={maxTouchPoints:process.env.WG_TOUCH?1:0},matchMedia=()=>({matches:false}),innerWidth=1100,innerHeight=640,devicePixelRatio=1,requestAnimationFrame=()=>{},localStorage={store:{},getItem(k){return this.store[k]},setItem(k,v){this.store[k]=v}}
 const THREE={...T,WebGLRenderer:class{constructor(){this.shadowMap={};this.domElement={width:1100,height:640}}setPixelRatio(){}setSize(w,h){this.domElement.width=w;this.domElement.height=h}setRenderTarget(){}render(){} }}
 ;(async()=>{
  for(let i=0;i<imgs.length;i++){let im=await loadImage(imgs[i]);im.decode=async()=>{};Object.defineProperty(im,'naturalWidth',{value:im.width});Object.defineProperty(im,'naturalHeight',{value:im.height});elements[['atlas','sky','tex'][i]]=im}
  let src=scripts[2].replace(/init\(\)\.catch\(e=>\{\$\('start'\)\.textContent='无法载入场景';console\.error\(e\)\}\)/,'')
  await eval('(async()=>{'+src+`
- if(process.env.W07_FAIL)w7Tick=()=>{throw Error('forced replacement failure')};if(process.env.WG_FAIL)wgMeshes=async()=>{throw Error('forced decode failure')};await init();if($('start').disabled)throw Error('init');
+ if(process.env.W07_FAIL)w7Tick=()=>{throw Error('forced replacement failure')};if(process.env.WG_FAIL)wgMeshes=async()=>{throw Error('forced decode failure')};if(process.env.LANDSCAPE_FAIL)rlLoad=async()=>{throw Error('forced landscape decode failure')};await init();if($('start').disabled)throw Error('init');
  console.log('initialized',scene.children.length);if(!process.env.WG_FAIL){if(WG.error)throw WG.error;if(Object.keys(WG.objects).length<20)throw Error('WG mesh count');console.log('art loaded',Object.keys(WG.objects).length,'meshes')}else{if(!WG.error||WG.root.parent)throw Error('fallback failed');console.log('fallback active')}
  function ok(x,m){if(!x)throw Error(m)}
+ if(process.env.LANDSCAPE_FAIL)ok(!RL.ok&&RL.error&&land.children.length>0,'independent landscape fallback')
+ if(process.env.LANDSCAPE_ART&&!process.env.WG_FAIL&&!process.env.LANDSCAPE_FAIL){
+  ok(RL.ok&&RL.root.parent===scene,'landscape assets loaded: '+RL.error)
+  const keep=[...obstacles],now=seed,artOK=RL.ok,br=scene.userData.breeze,nl=land.children.length,ns=scene.children.length
+  const run=f=>{seed=RL.seed;obstacles.length=0;f();return JSON.stringify([seed,obstacles])}
+  RL.ok=false;const a=run(()=>rlPlan()),b=run(()=>rlOld.summer());RL.ok=artOK
+  land.children.splice(nl);scene.children.splice(ns);scene.userData.breeze=br;obstacles.length=0;obstacles.push(...keep);seed=now
+  ok(a===b,'landscape collision and random-stream parity')
+  console.log('landscape textures, meshes, collisions and random stream OK')
+ }
  if(!process.env.WG_FAIL&&!process.env.W07_FAIL){ok(W07.ok,'W07 load '+W07.error);console.log('W07 loaded',Object.keys(W07.parts).length)}else ok(!W07.ok,'W07 fallback');
  sampleWhitegrass();ok(campSample&&mode==='walk'&&canStand(walkPos.x,walkPos.z)&&!filmFound&&!tapeFound,'direct art exploration');campSample=false;d=0;wagon.position.set(route(0),.012,0);seen=false;weatherAge=-1;stopped=false;mode='cover';resetWeather(52);begin();clock=7;seat();transfer=null;
  camera();inspectInstruments();ok(glassHUD.visible&&glassHUD.parent===wagon,'default world-space HUD');ok($('vitals').hidden,'no first-person floating diagnostics');
@@ -61,7 +72,11 @@ const THREE={...T,WebGLRenderer:class{constructor(){this.shadowMap={};this.domEl
  ok(shopMats.length>0,'cutaway material');ok(supplyCapacity()===5,'locker capacity');ok(linenMat.color.getHex()===homeColors.linen[2][1],'linen persisted on install');closeWorkshop();ok(wagon.position.distanceTo(before)<.001&&wagon.parent===scene,'stage restore');console.log('workshop install and restoration OK')
  ok(!rearBench.visible,'rear seat not removed')
  ok(built.battery&&built.heater&&built.water&&utilities.charge===45&&homeParts.waterInstalled.position.x>.5,'utility mounting and battery')
- openHome();setShopTab('systems');shopSelect('heater');ok(utilityToggle('heater'),'heater on');shopSelect('water');ok(utilityToggle('water'),'collector on');closeWorkshop();
+ openHome();setShopTab('systems');shopSelect('heater');
+ fixed=false;shopUI();ok($('shopInstall').disabled&&$('shopMaterial').textContent.includes('车窗')&&!utilityToggle('heater'),'explain unsealed heater');fixed=true
+ const batteryCharge=utilities.charge;utilities.charge=0;shopUI();ok($('shopInstall').disabled&&$('shopMaterial').textContent.includes('电量')&&!utilityToggle('heater'),'explain empty heater');utilities.charge=batteryCharge
+ ok(utilityToggle('heater'),'heater on');shopSelect('water');ok(utilityToggle('water'),'collector on');shopUI();ok($('shopUtilityHint').textContent.includes('暖风')&&$('shopUtilityHint').textContent.includes('接水槽'),'show both active systems')
+ const parked=shopSaved.p.clone();shopSaved.p.set(10,.012,-190);shopUI();ok($('shopUtilityHint').textContent.includes('露天'),'collector reports actual sheltered parking');shopSaved.p.set(7.05,.012,-181);weatherAge=34;shopUI();ok(!$('shopUtilityHint').textContent.includes('停到露天'),'staged car does not hide outdoor parking');shopSaved.p.copy(parked);closeWorkshop();
  let savedPos=wagon.position.clone(),oldD=d;wagon.position.set(7.05,.012,-181);d=181;speed=0;
  let charge0=utilities.charge;warmth=30;updateUtilities(10,{rain:.8},shelterState());
  ok(utilities.charge<charge0&&warmth>30&&utilities.water>=1&&rainCollector.visible,'heat and collection');
