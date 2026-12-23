@@ -269,6 +269,12 @@ const HEAD=[0,1.441,-.006],SHOULDER=[.141,1.241,.012],UPPER=.258,FORE=.232
 function bodyShape(){
  let o=clay()
  const torso=y=>{let a=ease((y-.89)/.12),b=ease((y-1.02)/.13);return [0,1-a,1,a*(1-b),2,a*b]}
+ // Hem, shorts and tee share one deformation around the hips, so the layers cannot cross when a thigh moves.
+ const lap=(y,x,own)=>{
+  if(y>=.86)return torso(y)
+  let t=ease((.86-y)/.14),l=clamp(.5-x/.10);if(own)l=mix(l,own<0?1:0,ease((.82-y)/.06))
+  return [0,1-t,4,t*l,7,t*(1-l)]
+ }
  // jacket sheet: columns run from one front edge around the back to the other
  const J=[[.792,.150,.110,0,.006],[.800,.156,.116,0,.006],[.832,.153,.114,0,.006],[.846,.166,.126,0,.005],[.900,.162,.122,0,.005],[.970,.152,.113,0,.006],[1.045,.151,.113,0,.004],[1.120,.157,.117,0,.004],[1.185,.160,.108,0,.008],[1.232,.148,.092,0,.012],[1.262,.116,.076,0,.017]]
  const gap=y=>.035+.05*ease((y-.88)/.1)+.74*Math.pow(clamp((y-.985)/.30),1.25)
@@ -279,18 +285,18 @@ function bodyShape(){
   let [y,rx,rz,,cz]=spline(J,j/rowsN),g=gap(y),k=clamp((i-1)/(cols-2)),a=mix(g,2*PI-g,k),edge=i===0||i===cols
   let f=(1+fold(y,a)+chestOut(y,a))*(edge?.90:1),pw=v=>Math.sign(v)*Math.pow(abs(v),.86),rib=y<.842
   let c=rib?tint(RED_DEEP,RED,.32*(i%2)):tint(RED,RED_DEEP,edge?.7:.30*ease(-fold(y,a)*40));if(!rib&&y>1.2)c.lerp(new T.Color(RED_LIGHT),.25)
-  return {p:[rx*f*pw(sin(a)),y,cz-rz*f*pw(cos(a))],c,b:torso(y)}
+  return {p:[rx*f*pw(sin(a)),y,cz-rz*f*pw(cos(a))],c,b:lap(y,rx*sin(a))}
  },.0018)
  // tee
- sleeveOf(o,[[.805,.136,.100,0,.006],[.97,.128,.096,0,.006],[1.10,.138,.106,0,.004],[1.19,.130,.092,0,.010],[1.245,.092,.070,0,.016],[1.272,.060,.053,0,.018],[1.276,.052,.046,0,.018]],seg(14),seg(26),(y,a)=>tint(CREAM,0xcdb7a8,y>1.262?.75:.35*ease((y-1.18)/.06)),torso,{fold:chestOut,sq:.9})
+ sleeveOf(o,[[.805,.136,.100,0,.006],[.97,.128,.096,0,.006],[1.10,.138,.106,0,.004],[1.19,.130,.092,0,.010],[1.245,.092,.070,0,.016],[1.272,.060,.053,0,.018],[1.276,.052,.046,0,.018]],seg(14),seg(26),(y,a)=>tint(CREAM,0xcdb7a8,y>1.262?.75:.35*ease((y-1.18)/.06)),(y,a)=>lap(y,.13*sin(a)),{fold:chestOut,sq:.9})
  // zip tapes and pull
  for(let s of [-1,1]){
   const P=[];for(let k=0;k<=8;k++){let y=mix(.846,1.250,k/8),r=spline(J,0),g=gap(y);let best=0;for(let q=0;q<=60;q++){let t=spline(J,q/60);if(abs(t[0]-y)<abs(r[0]-y)){r=t;best=q}}
    let f=1.0+chestOut(y,g),pw=v=>Math.sign(v)*Math.pow(abs(v),.86);P.push([s*r[1]*f*pw(sin(g)),y,r[4]-r[2]*f*pw(cos(g))-.0015,.0033])}
-  cord(o,P,seg(22),6,(t)=>tint(BRASS,0x9d7442,(Math.round(t*44)%2)*.5),t=>torso(mix(.846,1.268,t)),{line:.0008})
+  cord(o,P,seg(22),6,(t)=>tint(BRASS,0x9d7442,(Math.round(t*44)%2)*.5),t=>lap(mix(.846,1.250,t),s*.01),{line:.0008})
   // slanted pocket welts, with a stitched flap on the chest
   const on=(a,y,off)=>{let r=J.map(v=>v).reduce((b,q,k)=>k&&J[k-1][0]<=y&&q[0]>=y?[J[k-1],q]:b,null),t=(y-r[0][0])/(r[1][0]-r[0][0]),v=r[0].map((x,k)=>mix(x,r[1][k],t)),pw=v=>Math.sign(v)*Math.pow(abs(v),.86),f=1+chestOut(y,a);return [s*(v[1]*f+off)*pw(sin(a)),y,v[4]-(v[2]*f+off)*pw(cos(a))]}
-  cord(o,[[...on(.62,.972,.004),.0062],[...on(.80,.942,.004),.0068],[...on(.93,.906,.004),.0062]],8,6,RED_DEEP,()=>[0,.75,1,.25],{line:.0011})
+  cord(o,[[...on(.62,.972,.004),.0062],[...on(.80,.942,.004),.0068],[...on(.93,.906,.004),.0062]],8,6,RED_DEEP,t=>torso(mix(.972,.906,t)),{line:.0011})
   if(s<0)cord(o,[[...on(.42,1.142,.003),.0085],[...on(.62,1.140,.004),.0092],[...on(.80,1.138,.003),.0085]],7,6,RED_DEEP,()=>[2,1],{line:.0011})
  }
  // hood resting on the shoulders
@@ -300,11 +306,11 @@ function bodyShape(){
   ,b:[2,1]}},.0018)
  // neck
  sleeveOf(o,[[1.235,.048,.045,0,.020],[1.29,.0375,.0375,0,.020],[1.335,.0350,.0360,0,.016],[1.39,.037,.039,0,.012]],8,seg(18),y=>tint(SKIN,0xd58f7e,.25+.6*ease((y-1.29)/.05)),y=>{let t=ease((y-1.27)/.06);return [2,1-t,3,t]},{line:.0011})
- // shorts
- sleeveOf(o,[[.930,.118,.088,0,.006],[.880,.132,.100,0,.006],[.830,.150,.110,0,.008],[.785,.152,.108,0,.010],[.752,.125,.088,0,.010],[.735,.050,.045,0,.008]],8,seg(26),DENIM,()=>[0,1],{sq:.92,line:.0016})
+ // shorts; the seat panel stays with the hips so that it closes the gap between the legs
+ sleeveOf(o,[[.930,.118,.088,0,.006],[.880,.132,.100,0,.006],[.830,.142,.101,0,.006],[.785,.143,.099,0,.007],[.752,.125,.086,0,.008],[.735,.050,.045,0,.008]],8,seg(26),DENIM,(y,a)=>lap(max(y,1.58-y),.14*sin(a)),{sq:.92,line:.0016})
  for(let s of [-1,1]){
-  const T0=s<0?4:7,S0=T0+1,F0=T0+2,hip=y=>{let t=ease((.885-y)/.10);return [0,1-t,T0,t]},knee=y=>{let t=ease((.49-y)/.08);return [T0,1-t,S0,t]}
-  sleeveOf(o,[[.850,.058,.080,.082,.006],[.800,.076,.093,.082,.006],[.735,.080,.092,.084,.004],[.670,.080,.088,.087,.002],[.612,.083,.089,.088,.001],[.606,.076,.082,.088,.001]],seg(12),seg(18),(y,a)=>y<.634?DENIM_LIGHT:tint(DENIM,0x33435f,.5*(abs(abs(sin(a))-1)<.03)),hip,{sx:s,line:.0016,fold:(y,a)=>.022*sin(a*3+y*50)*ease((.80-y)/.05)})
+  const T0=s<0?4:7,S0=T0+1,F0=T0+2,hip=(y,a)=>lap(y,s*(.08+.07*sin(a)),s),knee=y=>{let t=ease((.49-y)/.08);return [T0,1-t,S0,t]}
+  sleeveOf(o,[[.850,.050,.066,.078,.006],[.800,.066,.084,.078,.006],[.750,.078,.092,.082,.005],[.670,.080,.088,.087,.002],[.612,.083,.089,.088,.001],[.606,.076,.082,.088,.001]],seg(12),seg(18),(y,a)=>y<.634?DENIM_LIGHT:tint(DENIM,0x33435f,.5*(abs(abs(sin(a))-1)<.03)),hip,{sx:s,line:.0016,fold:(y,a)=>.022*sin(a*3+y*50)*ease((.80-y)/.05)})
   sleeveOf(o,[[.70,.068,.074,.085,.002],[.60,.063,.068,.086,0],[.52,.053,.056,.086,-.003],[.455,.046,.050,.086,-.007],[.40,.045,.049,.086,.002],[.33,.046,.052,.086,.009],[.24,.039,.043,.086,.010],[.15,.031,.034,.086,.011],[.10,.032,.036,.086,.012]],seg(22),seg(16),y=>tint(SKIN,SKIN_WARM,.55*Math.exp(-(((y-.462)/.026)**2))+.18*ease((y-.56)/.08)),knee,{sx:s,line:.0012})
   // sock, laced boot, sole
   sleeveOf(o,[[.205,.0355,.040,.086,.011],[.201,.040,.045,.086,.011],[.188,.0405,.0455,.086,.011],[.165,.038,.043,.086,.012],[.13,.039,.044,.086,.012]],6,seg(16),y=>tint(CREAM,0xc9b59f,(Math.round(y*160)%2)*.4),()=>[S0,1],{sx:s,line:.0011})
@@ -415,14 +421,14 @@ function createHero(parent,{armParent=parent,head=group(parent),eyeList=[],scale
  // Arms hanging or swinging: angles from the shoulder, forward positive.
  hero.hang=(arm,swing,elbow,out=.13)=>{
   let s=arm.dir,S=hero.shoulder(s),q=new T.Quaternion().setFromEuler(new T.Euler(swing,0,s*out,'ZXY'))
-  let E=V(0,-UPPER,0).applyQuaternion(q).add(S),r=q.clone().multiply(new T.Quaternion().setFromEuler(new T.Euler(elbow,s*.35,0)))
+  let E=V(0,-UPPER,0).applyQuaternion(q).add(S),r=q.clone().multiply(new T.Quaternion().setFromEuler(new T.Euler(elbow,s*.12,0)))
   arm.sleeve.position.copy(S);arm.sleeve.quaternion.copy(q);arm.cuff.position.copy(E);arm.cuff.quaternion.copy(r)
   arm.hand.position.copy(V(0,-FORE,0).applyQuaternion(r).add(E));arm.hand.quaternion.copy(r).multiply(new T.Quaternion().setFromEuler(new T.Euler(-.06,0,-s*.10)))
  }
  hero.stand=(t=0)=>{
   hero.reset();let br=sin(t*1.7);bone.hips.rotation.z=.030;bone.spine.rotation.z=-.024;bone.chest.rotation.x=.012*br-.01;bone.chest.rotation.z=-.018
   bone.thighL.rotation.set(.015,.10,-.075);bone.thighR.rotation.set(.13,-.16,.025);bone.shinL.rotation.x=-.03;bone.shinR.rotation.x=-.24;bone.footL.rotation.z=.045;bone.footR.rotation.x=.11
-  hero.ground();for(let a of limbs){hero.hang(a,.04+.01*br,.20,.125);hero.fingers(a,[.16,.22,.27,.31],.25)}
+  hero.ground();for(let a of limbs){hero.hang(a,.04+.01*br,.20,.20);hero.fingers(a,[.16,.22,.27,.31],.25)}
   hero.setHead()
  }
  // Lowest boot corner sits on y=0, whatever the legs are doing.
@@ -441,7 +447,7 @@ function createHero(parent,{armParent=parent,head=group(parent),eyeList=[],scale
   bone.hips.rotation.set(-.03*k-.07*run,.10*k*cos(f),.030*k*sin(f));bone.spine.rotation.set(-.02-.05*run,-.09*k*cos(f),-.025*k*sin(f));bone.chest.rotation.set(-.01,-.12*k*cos(f),-.012*k*sin(f))
   hero.ground();if(run)bone.hips.position.y+=.035*run*max(0,-cos(2*f+.5))
   bone.hips.position.x+=.014*k*sin(f)
-  for(let a of limbs){let c=a.dir<0?-cos(f-.12):cos(f-.12);hero.hang(a,k*(mix(.36,.62,run)*c+.02),.20+k*(.16+.20*max(0,c))+1.0*run,.12);hero.fingers(a,mix(.24,.6,run),.3)}
+  for(let a of limbs){let c=a.dir<0?-cos(f-.12):cos(f-.12);hero.hang(a,k*(mix(.36,.62,run)*c+.02),.20+k*(.16+.20*max(0,c))+1.0*run,.205+.04*run);hero.fingers(a,mix(.24,.6,run),.3)}
   hero.setHead();head.rotation.set(.02*k*sin(2*f),-.02*k*cos(f),0);pony.rotation.set(.10*k*sin(2*f+.8)+.25*run,0,.10*k*sin(f+.4))
  }
  // Seated at a wheel. turn is the wheel angle, lean 0..1 drops the right shoulder towards the shifter.
