@@ -1,0 +1,920 @@
+{
+ "parts": {
+  "BodyShell": {
+   "group": "shell",
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "explode": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "axis": null,
+   "free": null
+  },
+  "Roof": {
+   "group": "shell",
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "explode": [
+    0.0,
+    0.95,
+    0.0
+   ],
+   "axis": null,
+   "free": null
+  },
+  "Hood": {
+   "group": "shell",
+   "pivot": [
+    0.0,
+    0.925,
+    -1.285
+   ],
+   "explode": [
+    0.0,
+    0.75,
+    -0.25
+   ],
+   "axis": [
+    1,
+    0,
+    0
+   ],
+   "free": null,
+   "open": -0.95
+  },
+  "DoorFL": {
+   "group": "shell",
+   "pivot": [
+    -0.9,
+    0.7,
+    -0.9925
+   ],
+   "explode": [
+    -0.85,
+    0.02,
+    -0.18
+   ],
+   "axis": [
+    0,
+    1,
+    0
+   ],
+   "free": null,
+   "open": -1.05
+  },
+  "DoorRL": {
+   "group": "shell",
+   "pivot": [
+    -0.9,
+    0.7,
+    0.3725
+   ],
+   "explode": [
+    -0.85,
+    0.02,
+    0.12
+   ],
+   "axis": [
+    0,
+    1,
+    0
+   ],
+   "free": null,
+   "open": -1.05
+  },
+  "DoorFR": {
+   "group": "shell",
+   "pivot": [
+    0.9,
+    0.7,
+    -0.9925
+   ],
+   "explode": [
+    0.85,
+    0.02,
+    -0.18
+   ],
+   "axis": [
+    0,
+    1,
+    0
+   ],
+   "free": null,
+   "open": 1.05
+  },
+  "DoorRR": {
+   "group": "shell",
+   "pivot": [
+    0.9,
+    0.7,
+    0.3725
+   ],
+   "explode": [
+    0.85,
+    0.02,
+    0.12
+   ],
+   "axis": [
+    0,
+    1,
+    0
+   ],
+   "free": null,
+   "open": 1.05
+  },
+  "RearWindowR_Seal": {
+   "group": "shell",
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "explode": [
+    1.3,
+    0.02,
+    0.12
+   ],
+   "axis": null,
+   "free": null
+  },
+  "RearWindowR_Intact": {
+   "group": "intact",
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "explode": [
+    1.7,
+    0.02,
+    0.12
+   ],
+   "axis": null,
+   "free": null
+  },
+  "RearWindowR_Broken": {
+   "group": "broken",
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "explode": [
+    1.7,
+    0.02,
+    0.12
+   ],
+   "axis": null,
+   "free": null
+  },
+  "RearWindowR_Cloth": {
+   "group": "cloth",
+   "pivot": [
+    0.85,
+    1.347,
+    0.63
+   ],
+   "explode": [
+    1.7,
+    0.02,
+    0.12
+   ],
+   "axis": null,
+   "free": null
+  },
+  "RearWindowR_Film": {
+   "group": "film",
+   "pivot": [
+    0.891,
+    1.185,
+    1.05
+   ],
+   "explode": [
+    1.7,
+    0.02,
+    0.12
+   ],
+   "axis": null,
+   "free": null
+  },
+  "RearWindowR_Tape0": {
+   "group": "tape0",
+   "pivot": [
+    0.891,
+    1.444,
+    1.05
+   ],
+   "explode": [
+    1.9,
+    0.02,
+    0.12
+   ],
+   "axis": null,
+   "free": null
+  },
+  "RearWindowR_Tape1": {
+   "group": "tape1",
+   "pivot": [
+    0.891,
+    1.185,
+    1.643
+   ],
+   "explode": [
+    1.9,
+    0.02,
+    0.12
+   ],
+   "axis": null,
+   "free": null
+  },
+  "RearWindowR_Tape2": {
+   "group": "tape2",
+   "pivot": [
+    0.891,
+    0.926,
+    1.05
+   ],
+   "explode": [
+    1.9,
+    0.02,
+    0.12
+   ],
+   "axis": null,
+   "free": null
+  },
+  "RearWindowR_Tape3": {
+   "group": "tape3",
+   "pivot": [
+    0.891,
+    1.185,
+    0.4570000000000001
+   ],
+   "explode": [
+    1.9,
+    0.02,
+    0.12
+   ],
+   "axis": null,
+   "free": null
+  },
+  "RearWindowR_Patches": {
+   "group": "patchA",
+   "pivot": [
+    0.891,
+    1.185,
+    1.05
+   ],
+   "explode": [
+    2.0,
+    0.02,
+    0.12
+   ],
+   "axis": null,
+   "free": null
+  },
+  "RearWindowR_Tabs": {
+   "group": "patchB",
+   "pivot": [
+    0.891,
+    1.185,
+    1.05
+   ],
+   "explode": [
+    2.0,
+    0.02,
+    0.12
+   ],
+   "axis": null,
+   "free": null
+  },
+  "Tailgate": {
+   "group": "shell",
+   "pivot": [
+    0.0,
+    1.528,
+    1.9
+   ],
+   "explode": [
+    0.0,
+    0.05,
+    0.95
+   ],
+   "axis": [
+    1,
+    0,
+    0
+   ],
+   "free": null,
+   "open": -1.25
+  },
+  "Glass_Front": {
+   "group": "glass",
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "explode": [
+    0.0,
+    0.3,
+    -0.75
+   ],
+   "axis": null,
+   "free": null
+  },
+  "Glass_Rear": {
+   "group": "glass",
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "explode": [
+    0.0,
+    0.05,
+    1.25
+   ],
+   "axis": null,
+   "free": null
+  },
+  "Glass_DoorFL": {
+   "group": "glass",
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "explode": [
+    -1.2,
+    0.02,
+    -0.18
+   ],
+   "axis": null,
+   "free": null
+  },
+  "Glass_DoorFR": {
+   "group": "glass",
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "explode": [
+    1.2,
+    0.02,
+    -0.18
+   ],
+   "axis": null,
+   "free": null
+  },
+  "Glass_DoorRL": {
+   "group": "glass",
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "explode": [
+    -1.2,
+    0.02,
+    0.12
+   ],
+   "axis": null,
+   "free": null
+  },
+  "Quarter_L": {
+   "group": "glass",
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "explode": [
+    -0.45,
+    0.05,
+    -0.2
+   ],
+   "axis": null,
+   "free": null
+  },
+  "Quarter_R": {
+   "group": "glass",
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "explode": [
+    0.45,
+    0.05,
+    -0.2
+   ],
+   "axis": null,
+   "free": null
+  },
+  "ExteriorTrim": {
+   "group": "outside",
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "explode": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "axis": null,
+   "free": null
+  },
+  "RoofRack": {
+   "group": "outside",
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "explode": [
+    0.0,
+    1.55,
+    0.0
+   ],
+   "axis": null,
+   "free": null
+  },
+  "RoofLuggage": {
+   "group": "outside",
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "explode": [
+    0.0,
+    1.95,
+    0.0
+   ],
+   "axis": null,
+   "free": null
+  },
+  "Engine": {
+   "group": "outside",
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "explode": [
+    0.0,
+    0.45,
+    -0.75
+   ],
+   "axis": null,
+   "free": null
+  },
+  "Underbody": {
+   "group": "outside",
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "explode": [
+    0.0,
+    -0.02,
+    0.0
+   ],
+   "axis": null,
+   "free": null
+  },
+  "Wheel": {
+   "group": "wheel",
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "explode": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "axis": null,
+   "free": "outside"
+  },
+  "Interior": {
+   "group": "inside",
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "explode": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "axis": null,
+   "free": null
+  },
+  "Dashboard": {
+   "group": "inside",
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "explode": [
+    0.0,
+    0.55,
+    -0.35
+   ],
+   "axis": null,
+   "free": null
+  },
+  "HUD_Combiner": {
+   "group": "combiner",
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "explode": [
+    0.0,
+    0.55,
+    -0.35
+   ],
+   "axis": null,
+   "free": null
+  },
+  "SteeringWheel": {
+   "group": "wheel_steer",
+   "pivot": [
+    -0.41,
+    0.89,
+    -0.465
+   ],
+   "explode": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "free": "cabin",
+   "tilt": -0.29
+  },
+  "GearLever": {
+   "group": "gear",
+   "pivot": [
+    0.015,
+    0.48,
+    -0.24
+   ],
+   "explode": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "axis": [
+    1,
+    0,
+    0
+   ],
+   "free": "cabin"
+  },
+  "SpeedNeedle": {
+   "group": "needle",
+   "pivot": [
+    -0.478,
+    0.892,
+    -0.576
+   ],
+   "explode": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "free": "cabin"
+  },
+  "Wiper": {
+   "group": "wiper",
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "explode": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "axis": null,
+   "free": "outside"
+  },
+  "SeatFL": {
+   "group": "inside",
+   "pivot": [
+    -0.416,
+    0.474,
+    0.012
+   ],
+   "explode": [
+    0.0,
+    0.9,
+    0.1
+   ],
+   "axis": null,
+   "free": null
+  },
+  "SeatFR": {
+   "group": "inside",
+   "pivot": [
+    0.416,
+    0.474,
+    0.012
+   ],
+   "explode": [
+    0.0,
+    1.05,
+    0.1
+   ],
+   "axis": null,
+   "free": null
+  },
+  "RearBench": {
+   "group": "rearBench",
+   "pivot": [
+    0.0,
+    0.48,
+    1.5
+   ],
+   "explode": [
+    0.0,
+    1.15,
+    0.25
+   ],
+   "axis": [
+    1,
+    0,
+    0
+   ],
+   "free": null
+  },
+  "CabinThings": {
+   "group": "rearBench",
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "explode": [
+    0.0,
+    1.45,
+    0.25
+   ],
+   "axis": null,
+   "free": null
+  },
+  "CargoDeck": {
+   "group": "inside",
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "explode": [
+    0.0,
+    0.6,
+    0.7
+   ],
+   "axis": null,
+   "free": null
+  },
+  "StorageModule": {
+   "group": "rearBench",
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "explode": [
+    0.0,
+    1.0,
+    0.95
+   ],
+   "axis": null,
+   "free": null
+  },
+  "RoofFittings": {
+   "group": "roofFittings",
+   "pivot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "explode": [
+    0.0,
+    0.8,
+    -0.15
+   ],
+   "axis": null,
+   "free": null
+  }
+ },
+ "wheels": {
+  "WheelFL": [
+   -0.856,
+   0.349,
+   -1.395
+  ],
+  "WheelFR": [
+   0.856,
+   0.349,
+   -1.395
+  ],
+  "WheelRL": [
+   -0.856,
+   0.349,
+   1.425
+  ],
+  "WheelRR": [
+   0.856,
+   0.349,
+   1.425
+  ]
+ },
+ "anchors": {
+  "Camera_Driver": [
+   -0.41,
+   1.212,
+   0.135
+  ],
+  "Camera_Rear": [
+   -0.055,
+   1.295,
+   0.538
+  ],
+  "Camera_RepairInside": [
+   0.138,
+   1.235,
+   1.036
+  ],
+  "Camera_RepairOutside": [
+   2.131,
+   1.235,
+   1.036
+  ],
+  "Camera_ThirdPerson_Target": [
+   0,
+   1.1,
+   0
+  ],
+  "Camera_Inspect_Engine": [
+   0,
+   1.75,
+   -2.6
+  ],
+  "Camera_Inspect_Cabin": [
+   0.04,
+   1.35,
+   0.2
+  ],
+  "Seat_Driver": [
+   -0.416,
+   0.705,
+   0.012
+  ],
+  "Seat_Passenger": [
+   0.416,
+   0.705,
+   0.012
+  ],
+  "Seat_RearL": [
+   -0.395,
+   0.765,
+   1.18
+  ],
+  "Seat_RearR": [
+   0.395,
+   0.765,
+   1.18
+  ],
+  "Hand_WheelL": [
+   -0.56,
+   0.94,
+   -0.45
+  ],
+  "Hand_WheelR": [
+   -0.26,
+   0.94,
+   -0.45
+  ],
+  "Hand_Gear": [
+   0.015,
+   0.742,
+   -0.24
+  ],
+  "Foot_Clutch": [
+   -0.62,
+   0.572,
+   -0.803
+  ],
+  "Foot_Brake": [
+   -0.43,
+   0.572,
+   -0.818
+  ],
+  "Foot_Throttle": [
+   -0.25,
+   0.572,
+   -0.798
+  ],
+  "HUD_Center": [
+   -0.55,
+   1.067,
+   -1.12
+  ],
+  "Mount_Bed": [
+   0.31,
+   0.76,
+   1.18
+  ],
+  "Mount_Locker": [
+   -0.55,
+   0.83,
+   1.54
+  ],
+  "Mount_Lamp": [
+   -0.63,
+   1.43,
+   0.93
+  ],
+  "Lamp_HeadL": [
+   -0.655,
+   0.7,
+   -2.14
+  ],
+  "Lamp_HeadR": [
+   0.655,
+   0.7,
+   -2.14
+  ],
+  "Lamp_TailL": [
+   -0.706,
+   0.69,
+   2.14
+  ],
+  "Lamp_TailR": [
+   0.706,
+   0.69,
+   2.14
+  ],
+  "Exhaust": [
+   -0.58,
+   0.272,
+   2.25
+  ],
+  "WiperPivotL": [
+   -0.544,
+   0.952,
+   -1.247
+  ],
+  "WiperPivotR": [
+   0.284,
+   0.952,
+   -1.247
+  ],
+  "Mirror_L": [
+   -1.055,
+   1.02,
+   -0.831
+  ],
+  "Mirror_R": [
+   1.055,
+   1.02,
+   -0.831
+  ],
+  "Mirror_In": [
+   0,
+   1.393,
+   -0.812
+  ]
+ }
+}

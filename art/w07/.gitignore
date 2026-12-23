@@ -1,0 +1,4 @@
+__pycache__/
+node_modules/
+w07_runtime.glb
+*.blend1

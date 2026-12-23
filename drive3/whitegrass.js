@@ -12,9 +12,9 @@ function wgTexture(key,srgb=true){
  })
 }
 // Minimal reader for our own GLB: quantised attributes, meshopt buffer views, one node per chunk.
-async function wgMeshes(){
+async function wgMeshes(file=WG_ART.glb){
  await WG_DECODER.ready
- let s=atob(WG_ART.glb),u8=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u8[i]=s.charCodeAt(i)
+ let s=atob(file),u8=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u8[i]=s.charCodeAt(i)
  let dv=new DataView(u8.buffer),n=dv.getUint32(12,true),js=JSON.parse(new TextDecoder().decode(u8.subarray(20,20+n))),bin=u8.subarray(28+n),views=[]
  const view=i=>{
   if(views[i])return views[i]
