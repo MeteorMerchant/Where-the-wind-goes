@@ -1983,20 +1983,20 @@ function camera(){
 let elapsed=.016,previous=0,prevMode='',lastInfo=''
 function frame(ms){
  requestAnimationFrame(frame)
- let dt=min(.055,(ms-previous)/1000);previous=ms
+ let wallDt=min(5,max(0,(ms-previous)/1000)),dt=min(.5,wallDt);previous=ms
  if(studioOpen){paintStudio(ms);return}
  if(document.hidden||mode==='cover'||$('dialog').open||$('homeDialog').open)return
- elapsed=dt;clock+=dt
+ elapsed=min(.1,dt);clock+=wallDt
  if(clock>messageEnd)$('msg').hidden=true
  if(busy){if(homeJobs)animateHome();else{let was=fixed;animateSeal();if(!was&&fixed)saveCamp()}}
  else if(mode==='intro'){
  if(clock>2.94&&clock<3.8&&messageEnd<=3.1)say('雹子砸穿了右后窗。还好赶在封路前躲进了落石棚。',5.8)
  if(clock>6.45)action('E　坐到驾驶位',seat)
- }else if(mode==='drive'&&!transfer)drive(dt)
+ }else if(mode==='drive'&&!transfer){let n=max(1,Math.ceil(dt/.05));for(let i=0;i<n;i++)drive(dt/n)}
  else if(transfer)action(null,null)
- else if(mode==='walk')walk(dt)
+ else if(mode==='walk'){let n=max(1,Math.ceil(dt/.05));for(let i=0;i<n;i++)walk(dt/n)}
  else action('E　坐回驾驶位',seat)
- monitor(dt);if($('home'))$('home').disabled=speed>.18||!!transfer||busy;if($('door'))$('door').disabled=speed>.18||!!transfer||busy;updateWeather(dt);camera();if(busy){if(homeJobs)focusHome();else if(repair)focusRepair()}else if(mode==='rear'&&clock<homeLookUntil)focusHome();paintRain();inspectInstruments();updateAudio()
+ monitor(dt);if($('home'))$('home').disabled=speed>.18||!!transfer||busy;if($('door'))$('door').disabled=speed>.18||!!transfer||busy;updateWeather(wallDt);camera();if(busy){if(homeJobs)focusHome();else if(repair)focusRepair()}else if(mode==='rear'&&clock<homeLookUntil)focusHome();paintRain();inspectInstruments();updateAudio()
  let info=mode==='drive'?'白草坡　'+Math.ceil(181-d)+' m <span>'+Math.round(speed*3.6)+' km/h　D'+gearNo+'</span>':mode==='walk'?(fixed?'后窗已临时封好':filmFound&&tapeFound?'回车内或右后窗':seen?'寻找维修间的配件':'沿公路向前')+' <span>物资 '+(Number(filmFound)+Number(tapeFound))+'/2</span>':(d>160?'白草坡':'西原')+'　<span>'+ (campSample?'营地练习':'06:10')+'</span>'
  if(info!==lastInfo){$('nav').innerHTML=info;lastInfo=info}
  if(!chase&&!busy)reflectRoad()
