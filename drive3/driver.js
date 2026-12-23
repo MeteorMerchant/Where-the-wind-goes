@@ -5,8 +5,9 @@
    Rest pose ("hero space"): standing, metres, feet on y=0, forward = -Z, 1.6 m tall.
    Every arm is modelled hanging from its own shoulder: limb = -Y, palm faces the thigh, thumb = -Z.
 
-   Interface kept for game.js:  gaze, eyes[], object named 'ponytail', arms[], driver(), studio*().
-   pose(angle,shift) below intentionally replaces the older declaration in car.js (this file loads later).
+   Interface kept for game.js:  gaze, eyes[], object named 'ponytail', driver(), studio*().
+   installDriver() wraps car.js's pose(angle,shift): the car still moves its wheel, lever and gauges,
+   then the heroine follows. arms[] stays empty so that car.js no longer drives its old hands.
    See docs/driver-v2/README.md for createHero(), the walking figure and integration notes. */
 const gaze=group(pilot,-.41,1.34,0),eyes=[]
 const SEATED=.95,LOD=touch?.7:1,seg=n=>max(6,Math.round(n*LOD/2)*2)
@@ -289,7 +290,7 @@ function bodyShape(){
   cord(o,P,seg(22),6,(t)=>tint(BRASS,0x9d7442,(Math.round(t*44)%2)*.5),t=>torso(mix(.846,1.268,t)),{line:.0008})
   // slanted pocket welts, with a stitched flap on the chest
   const on=(a,y,off)=>{let r=J.map(v=>v).reduce((b,q,k)=>k&&J[k-1][0]<=y&&q[0]>=y?[J[k-1],q]:b,null),t=(y-r[0][0])/(r[1][0]-r[0][0]),v=r[0].map((x,k)=>mix(x,r[1][k],t)),pw=v=>Math.sign(v)*Math.pow(abs(v),.86),f=1+chestOut(y,a);return [s*(v[1]*f+off)*pw(sin(a)),y,v[4]-(v[2]*f+off)*pw(cos(a))]}
-  cord(o,[[...on(.62,.945,.004),.0062],[...on(.80,.912,.004),.0068],[...on(.93,.868,.004),.0062]],8,6,RED_DEEP,()=>[0,.75,1,.25],{line:.0011})
+  cord(o,[[...on(.62,.972,.004),.0062],[...on(.80,.942,.004),.0068],[...on(.93,.906,.004),.0062]],8,6,RED_DEEP,()=>[0,.75,1,.25],{line:.0011})
   if(s<0)cord(o,[[...on(.42,1.142,.003),.0085],[...on(.62,1.140,.004),.0092],[...on(.80,1.138,.003),.0085]],7,6,RED_DEEP,()=>[2,1],{line:.0011})
  }
  // hood resting on the shoulders
@@ -395,7 +396,9 @@ function createHero(parent,{armParent=parent,head=group(parent),eyeList=[],scale
  hero.shoulder=s=>hero.at('chest',[s*SHOULDER[0],SHOULDER[1],SHOULDER[2]])
  // Two-bone reach in armRig space. hand is the wrist frame, pole the side the elbow drops to.
  hero.reach=(arm,S,W,hand,pole)=>{
-  let d=W.clone().sub(S),l=min(d.length(),(UPPER+FORE)*.998),u=d.clone().normalize(),h=(l*l+UPPER*UPPER-FORE*FORE)/(2*l)
+  // Past full stretch the shoulder rolls forward instead of the hand losing its grip.
+  let most=(UPPER+FORE)*.99,far=W.distanceTo(S)-most;if(far>0)S=S.clone().addScaledVector(W.clone().sub(S).normalize(),min(.07,far))
+  let d=W.clone().sub(S),l=min(d.length(),most),u=d.clone().normalize(),h=(l*l+UPPER*UPPER-FORE*FORE)/(2*l)
   let side=pole.clone().addScaledVector(u,-pole.dot(u)).normalize(),E=S.clone().addScaledVector(u,h).addScaledVector(side,Math.sqrt(max(0,UPPER*UPPER-h*h)))
   let end=S.clone().addScaledVector(u,l),handX=V(1,0,0).applyQuaternion(hand),axis=V(0,0,1).cross(u);if(axis.lengthSq()<.01)axis.set(1,0,0)
   arm.sleeve.position.copy(S);arm.sleeve.quaternion.copy(frameOf(E.clone().sub(S),V(1,0,0)))
@@ -403,7 +406,7 @@ function createHero(parent,{armParent=parent,head=group(parent),eyeList=[],scale
   arm.cuff.position.copy(E);arm.cuff.quaternion.copy(frameOf(end.clone().sub(E),foreX))
   arm.hand.position.copy(end);arm.hand.quaternion.copy(hand)
  }
- // curl: 0 open .. 1 fist, one value or [index,middle,ring,little]; thumb: 0 beside the palm .. 1 across it
+ // curl: 0 open .. 1 fist, one value or [index,middle,ring,little]; thumb: -.2 along the rim, 0 beside the palm .. 1 across it
  hero.fingers=(arm,curl,thumb=.3,bend=[1.15,1.45,.85])=>{
   for(let f=0;f<4;f++){let c=curl.length?curl[f]:curl;for(let k=0;k<3;k++)arm.digits[f*3+k].rotation.set(0,0,-arm.dir*bend[k]*c)}
   let [a,b,c]=arm.digits.slice(12);a.rotation.set(-.35*thumb,arm.dir*.75*thumb,-arm.dir*.30*thumb);b.rotation.set(.25*thumb,arm.dir*.35*thumb,-arm.dir*.35*thumb);c.rotation.set(0,arm.dir*.30*thumb,-arm.dir*.65*thumb)
@@ -444,7 +447,7 @@ function createHero(parent,{armParent=parent,head=group(parent),eyeList=[],scale
  // Seated at a wheel. turn is the wheel angle, lean 0..1 drops the right shoulder towards the shifter.
  hero.sit=(turn=0,t=0,lean=0)=>{
   hero.reset();bone.hips.rotation.set(.02,0,0);bone.spine.rotation.set(-.22-lean*.06,0,turn*.020-lean*.17);bone.chest.rotation.set(-.10+.010*sin(t*1.6),turn*.05+lean*.20,turn*.030-lean*.16);bone.neck.rotation.set(.18,-lean*.2,lean*.26)
-  for(let [n,s] of [['L',-1],['R',1]]){bone['thigh'+n].rotation.set(1.46,s*-.16,0,'YXZ');bone['shin'+n].rotation.x=-.66-(s>0?.05:0);bone['foot'+n].rotation.x=-.42}
+  for(let [n,s] of [['L',-1],['R',1]]){bone['thigh'+n].rotation.set(1.75,s*-.17,0,'YXZ');bone['shin'+n].rotation.x=-1.09;bone['foot'+n].rotation.x=-.62}
   hero.setHead()
  }
  hero.dispose=()=>{for(let g of [rig,armRig,head])g.removeFromParent();body.skeleton.dispose();sleeves.skeleton.dispose()}
@@ -452,7 +455,7 @@ function createHero(parent,{armParent=parent,head=group(parent),eyeList=[],scale
 }
 /* Put a hand on the rim. a is the angle from twelve o'clock in the wheel's own plane, and all
    positions are in the space shared by the wheel and armRig's parent. */
-const GRIP=[.0285,-.0790,.002]
+const GRIP=[.0300,-.0760,.002]
 function rimGrip(s,a,centre,tiltX,radius=.179){
  const X=V(1,0,0),out=V(sin(a),cos(a),0).applyAxisAngle(X,tiltX),near=V(0,0,1).applyAxisAngle(X,tiltX)
  let p=out.clone().multiplyScalar(radius).add(centre),n=near.clone().multiplyScalar(-.70).addScaledVector(out,-.714),f=out.clone().multiplyScalar(.70).addScaledVector(near,-.714)
@@ -464,30 +467,28 @@ function wheelHands(hero,angle,shift,origin,centre,tiltX,knob,shoulders){
  const k=hero.scale,go=shiftReach(shift),air=sin(PI*go)
  for(let arm of hero.arms){
   let s=arm.dir,g=rimGrip(s,s*1.02-angle,centre,tiltX),q=g.q,local=V(-s*GRIP[0],GRIP[1],GRIP[2]),p=g.p
-  let curl=[.72,.80,.84,.86],thumb=.55
+  let curl=[.85,.95,.85,.62],thumb=-.2
   if(s>0&&shift>0){
    let h=knobGrip(s,knob);q=q.clone().slerp(h.q,go);p=p.clone().lerp(h.p,go).add(V(.012*air,.055*air,.050*air));local.lerp(V(-s*h.drop[0],h.drop[1],h.drop[2]),go)
-   curl=curl.map((v,i)=>mix(v,[.44,.50,.54,.58][i],go)-.34*air);thumb=mix(.55,.62,go)-.3*air
+   curl=curl.map((v,i)=>mix(v,[.44,.50,.54,.58][i],go)-.34*air);thumb=mix(-.2,.62,go)-.3*air
   }
   let W=p.clone().sub(origin).divideScalar(k).sub(local.applyQuaternion(q))
   hero.reach(arm,shoulders?shoulders(s,go):hero.shoulder(s),W,q,V(s*(shoulders?.34:.55),-1,.30));hero.fingers(arm,curl,thumb)
  }
 }
-const SEAT_POS=V(-.41,-.017,.085),COCKPIT=(s,lean)=>V(s*.158+(s>0?.07*lean:0),1.10-(s>0?.03*lean:0),-.040+(s>0?.05*lean:0))
+const SEAT_POS=V(-.41,-.017,.050),COCKPIT=(s,lean)=>V(s*.158+(s>0?.07*lean:0),1.10-(s>0?.03*lean:0),-.040+(s>0?.05*lean:0))
 let player
 function driver(){heroArt()} // called by car() before the dashboard exists; geometry only
 function installDriver(){
  // Retire the hands that car.js builds; everything below lives in view, so it follows the same visibility.
  view.traverse(m=>{if(m.isMesh)m.geometry.dispose()});view.clear();arms.length=0
  player=createHero(pilot,{armParent:view,head:gaze,eyeList:eyes,scale:SEATED})
- player.rig.position.copy(SEAT_POS);player.armRig.position.copy(SEAT_POS);arms.push(...player.arms)
+ player.rig.position.copy(SEAT_POS);player.armRig.position.copy(SEAT_POS)
+ const carPose=pose
+ pose=(angle,shift)=>{carPose(angle,shift);posePlayer(angle,shift)}
 }
 const knobAt=()=>V(0,.262,0).applyAxisAngle(V(1,0,0),gear.rotation.x).add(gear.position)
-function pose(angle,shift){
- wheel.rotation.order='XZY';wheel.rotation.z=angle
- gear.rotation.x=.25*sin(shift*PI*2)
- needle.rotation.z=2.127-speed*.1094
- if(!player)return
+function posePlayer(angle,shift){
  player.sit(angle,clock,shiftReach(shift))
  wheelHands(player,angle,shift,SEAT_POS,wheel.position,wheel.rotation.x,knobAt(),pilot.visible?null:COCKPIT)
 }
@@ -515,7 +516,7 @@ function poseStudio(t){
  h.rig.position.set(0,0,0);h.head.rotation.set(0,0,0);h.pony.rotation.set(0,0,.03*sin(t*1.7))
  if(sitting){
   let {w,g}=studioSet.userData,turn=studioPose==='seat'?.55*sin(t*.9):.06*sin(t),s=studioPose==='shift'?(t*.55)%1.5:0;if(s>=1)s=0
-  const P=V(-.41,-.055,.075);h.rig.position.copy(P);h.armRig.position.copy(P);h.sit(turn,t,shiftReach(s))
+  const P=V(-.41,-.030,.050);h.rig.position.copy(P);h.armRig.position.copy(P);h.sit(turn,t,shiftReach(s))
   w.rotation.order='XZY';w.rotation.z=turn;g.rotation.x=.25*sin(s*PI*2)
   wheelHands(h,turn,s,P,w.position,w.rotation.x,V(0,.262,0).applyAxisAngle(V(1,0,0),g.rotation.x).add(g.position))
   h.head.rotation.set(.04+.16*sin(PI*s),turn*.18-.22*sin(PI*s),0)

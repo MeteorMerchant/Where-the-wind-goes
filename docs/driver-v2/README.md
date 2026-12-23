@@ -1,6 +1,8 @@
 # 主角模型 v2（art/driver-v2）
 
-改动只有 `drive3/driver.js` 和本目录。`game.js`、`home.js`、`car.js`、天气、HUD、`page.html` 都没有动。
+基线是 main 的 v0.9.1（`910985e`）。改动只有 `drive3/driver.js` 和本目录，没有动 `game.js`、`home.js`、`car.js`、`weather.js`、`instruments.js`、`page.html`、`play.html`。
+
+单位是米，脚底在 y=0，面向 -Z，站立时身高约 1.6 米。车内按 0.95 缩放。
 
 | 预览 | 内容 |
 | --- | --- |
@@ -25,16 +27,16 @@
 | `gaze` | 头部组，`game.js` 照旧写 `rotation`。原点仍是头部中心，位置由骨骼更新，请不要写 `position` |
 | `eyes[]` | 眨眼照旧写 `scale.y` |
 | `'ponytail'` | `gaze.getObjectByName('ponytail')` 照旧可用 |
-| `arms[]` | `{dir,sleeve,cuff,hand,digits}`。现在是骨骼；`digits` 改为 15 根指骨的数组 |
+| `arms[]` | 载入后清空，`car.js` 不再驱动旧手。新的手臂在 `player.arms`，每项为 `{dir,sleeve,cuff,hand,digits}`，都是骨骼，`digits` 是 15 根指骨的数组 |
 | `pilot` / `view` | 身体在 `pilot`，双臂在 `view`，显隐逻辑不变 |
 | `driver()`、`studioInput()`、`openStudio()`、`paintStudio()` 等 | 名称和调用时机不变 |
 
 两处需要知道的替换：
 
-1. **`pose(angle,shift)`**：`driver.js` 在 `car.js` 之后拼接，这里的同名函数会覆盖 `car.js` 里的旧版。方向盘、挡杆、指针的运动公式不变。若以后调整打包顺序，请保持 `driver` 在 `car` 之后。
-2. **旧手部**：`car()` 仍会先生成旧的手和袖子，`studioInput()` 里的 `installDriver()` 随即释放并换成新的。合并后可以删掉 `car.js` 中 `const arms=[]` 以外的手臂生成段和旧 `pose()`，只省一点载入时间，不删也能正常运行。
+1. **`pose(angle,shift)`**：`installDriver()` 会包装 `car.js` 的 `pose()`，先执行原函数（方向盘、挡杆、车速和燃油指针），再摆放人物。以后在 `car.js` 里加仪表不受影响。打包时请保持 `driver` 在 `car` 之后。
+2. **旧手部**：`car()` 仍会先生成旧的手和袖子，`studioInput()` 里的 `installDriver()` 随即释放并换成新的。合并后可以删掉 `car.js` 里生成手臂的那一段，并去掉 `pose()` 中的手臂循环，只省一点载入时间，不删也能正常运行。
 
-已移除的旧辅助函数：`sculpt`、`dense`、`strand`、`interp`、`ringAt`、`facialRelief` 等，v0.9.0 的其他文件没有用到。
+已移除的旧辅助函数：`sculpt`、`dense`、`strand`、`interp`、`ringAt`、`facialRelief` 等，v0.9.1 的其他文件没有用到。
 
 角色预览面板多了一个「姿态」按钮（驾驶、换挡、站立、步行），由 `driver.js` 动态加入，没有改 `page.html`。
 
@@ -68,4 +70,16 @@ moved>0?walker.walk(walked,1,running?1:0):walker.stand(clock)
 | 绘制调用 | 84 | 6 | 6 |
 | 三角形 | 82,976 | 57,512 | 31,880 |
 
+身体 10 根骨骼，双臂 36 根。透明材质只有两片眼睛。
+
 描边和模型在同一个缓冲里，不增加绘制调用。触屏自动降低分段并使用 512 像素脸部贴图。数据来自无显卡的软件渲染环境，真机帧率还没有测。
+
+## 检查结果
+
+穿模：逐顶点检查直行、左右打满、换挡过程共 7 个姿态。人物与仪表台、地板、车门、中控、车顶和副驾座椅均无重叠，头顶距车顶约 2 厘米，手与方向盘没有明显嵌入（1 毫米以内）。臀部压入驾驶座垫约 2.4 厘米，是有意的坐陷。步行只看了预览，没有做同样的逐顶点检查。
+
+仓库测试：
+
+- `character-review.cjs`、`home-review.cjs`：桌面与手机模式都通过。
+- `review.cjs`：在 main `910985e` 上本身就会失败。它仍打开旧文件名，改成新文件名后报 `drive or exit`，未包含本分支改动时结果相同。合并 v0.9.1 之前，本分支的较早版本在 v0.9.0 上完整通过。
+- `mobile.cjs` 也仍读取旧文件名，需要主开发更新。`play.html` 没有重新打包，合并后请重新生成，否则轻量版里还是旧角色。

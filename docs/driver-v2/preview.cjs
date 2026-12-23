@@ -6,7 +6,7 @@ const PI=Math.PI
  try{
   const page=await browser.newPage({viewport:{width:1000,height:640}});page.on('pageerror',e=>{throw e})
   await page.addInitScript(()=>{window.requestAnimationFrame=()=>1}) // stills only
-  await page.goto(pathToFileURL(path.resolve(__dirname,'../../outputs/风过旷野-雨下的家.html')).href)
+  await page.goto(pathToFileURL(path.resolve(__dirname,'../../outputs/风过旷野-云墙与仪表.html')).href)
   await page.waitForSelector('#start:enabled',{timeout:90000})
   await page.evaluate(()=>{
    openStudio();renderer.setPixelRatio(1)
@@ -42,7 +42,7 @@ const PI=Math.PI
   await sheet('head.jpg',[PI,PI-.65,PI/2,.35].map(a=>['stand',1,a,.03,'head',.74]),4,480,520)
   const S=[-.41,.98,-.16]
   await sheet('seated.jpg',[[PI,.1],[PI-.75,.12],[PI/2,.04]].map(([a,t])=>['seat',0,a,t,S,2.6]).concat([['shift',.9,PI-.75,.12,S,2.6]]),4,480,560)
-  await sheet('hands.jpg',[['stand',1,PI-.5,.03,[.205,.70,-.02],.5],['seat',0,PI-.2,.55,[-.41,1.0,-.42],.8],['seat',0,-.25,.95,[-.29,1.02,-.44],.55],['shift',.9,PI*.6,.45,[.0,.77,-.2],.55]],4,480,460)
+  await sheet('hands.jpg',[['stand',1,PI-.5,.03,[.205,.70,-.02],.5],['seat',0,PI-.2,.55,[-.41,1.0,-.42],.8],['seat',0,1.35,.75,[-.28,1.02,-.46],.5],['shift',.9,PI*.6,.45,[.0,.77,-.2],.55]],4,480,460)
   await sheet('walk.jpg',[0,1,2,3,4,5,6,7].map(k=>['walk',k*1.28/1.25/8,PI/2+.3,.05,body,3.9]),8,300,520)
   await sheet('in-game.jpg',[{},{shift:.5},{chase:1,head:PI+.35,tilt:-.12},{walk:1}],2,960,540,'inGame')
  }finally{await browser.close()}
