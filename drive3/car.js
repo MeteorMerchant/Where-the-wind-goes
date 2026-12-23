@@ -1,6 +1,6 @@
 const broken=group(wagon,.891,1.185,1.05),repaired=group(wagon,.891,1.185,1.05),wheel=group(wagon,-.41,.89,-.465),gear=group(wagon,.015,.48,-.24)
 const arms=[],skin=0xe9a77a,red=0xb93023,trim=0x303d43
-let needle,cloth,shifter
+let needle,cloth,shifter,rearBench,frontWipers=[]
 const tires=[],pilot=group(wagon)
 const mirrorBuffer=new T.WebGLRenderTarget(576,168),mirrorCam=new T.PerspectiveCamera(23,384/112,.05,790)
 const silver=new T.MeshBasicMaterial({map:mirrorBuffer.texture,color:0xcbd9e4})
@@ -80,8 +80,11 @@ function car(){
  reflection(inside,0,1.393,-.812,.257,.068,0,1)
  box(inside,0xbaa88b,-.447,1.482,-.927,.622,.032,.26)
  for(let s of [-1,1]){
- rod(shell,trim,[s*.414-.13,.952,-1.247],[s*.414+.205,.978,-1.229],.009)
- box(shell,black,s*.414+.108,.982,-1.228,.592,.015,.019).rotation.z=.044
+ let pivot=group(wagon,s*.414-.13,.952,-1.247);pivot.rotation.x=.43
+ let arm=group(pivot);frontWipers.push(arm)
+ rod(arm,trim,[0,0,0],[.28,.032,.007],.009)
+ rounded(arm,black,.24,.039,.008,.53,.015,.02,.006).rotation.z=.044
+ 
  for(let k=0;k<7;k++)box(inside,black,.402+k*.044,.93,-.703,.024,.013,.081)
  }
  box(inside,black,.535,.737,-.611,.48,.009,.02)
@@ -170,25 +173,26 @@ function car(){
  for(let i of [-1,1])cylinder(inside,chrome,x+i*.091,1.202,.377,.009,.095)
  rounded(inside,paint(3),x,1.253,.388,.295,.152,.116,.048)
  }
- box(inside,leather,0,.615,1.187,1.59,.267,.65)
- box(inside,leather,0,.938,1.493,1.57,.567,.15)
+ rearBench=group(inside)
+ box(rearBench,leather,0,.615,1.187,1.59,.267,.65)
+ box(rearBench,leather,0,.938,1.493,1.57,.567,.15)
  for(let i=-6;i<=6;i++){
- rounded(inside,paint(3,0xffebd6,.125,1),i*.113,.97,1.406,.114,.468,.063)
- rounded(inside,paint(3,0xffebd6,.125,1),i*.113,.751,1.16,.114,.044,.535)
- for(let y of [.746,1.19])box(inside,0xb88a62,i*.113,y,1.37,.113,.005,.005)}
- for(let x of [-.52,.52])oval(inside,leather,x,1.27,1.483,.213,.102,.076)
- box(inside,0x455e57,-.549,.879,1.191,.329,.225,.235)
- box(inside,0xae874d,-.549,.893,1.067,.288,.117,.037)
+ rounded(rearBench,paint(3,0xffebd6,.125,1),i*.113,.97,1.406,.114,.468,.063)
+ rounded(rearBench,paint(3,0xffebd6,.125,1),i*.113,.751,1.16,.114,.044,.535)
+ for(let y of [.746,1.19])box(rearBench,0xb88a62,i*.113,y,1.37,.113,.005,.005)}
+ for(let x of [-.52,.52])oval(rearBench,leather,x,1.27,1.483,.213,.102,.076)
+ box(rearBench,0x455e57,-.549,.879,1.191,.329,.225,.235)
+ box(rearBench,0xae874d,-.549,.893,1.067,.288,.117,.037)
  for(let x of [-.647,-.451]){
- box(inside,leather,x,.904,1.181,.036,.209,.288)
- box(inside,chrome,x,.885,1.032,.039,.031,.014)}
+ box(rearBench,leather,x,.904,1.181,.036,.209,.288)
+ box(rearBench,chrome,x,.885,1.032,.039,.031,.014)}
  for(let x of [-.33,.33]){
- box(inside,trim,x,.806,1.355,.063,.12,.056)
- box(inside,red,x,.868,1.355,.05,.024,.042)}
- for(let x of [-.763,.763])rod(inside,trim,[x,1.41,1.66],[x*.47,.81,1.335],.021,6)
- box(inside,0xc9b191,.248,.783,1.144,.298,.022,.188).rotation.y=.28
- box(inside,petrol,.248,.797,1.144,.295,.011,.187).rotation.y=.28
- box(inside,chrome,.292,.807,1.138,.021,.009,.171)
+ box(rearBench,trim,x,.806,1.355,.063,.12,.056)
+ box(rearBench,red,x,.868,1.355,.05,.024,.042)}
+ for(let x of [-.763,.763])rod(rearBench,trim,[x,1.41,1.66],[x*.47,.81,1.335],.021,6)
+ box(rearBench,0xc9b191,.248,.783,1.144,.298,.022,.188).rotation.y=.28
+ box(rearBench,petrol,.248,.797,1.144,.295,.011,.187).rotation.y=.28
+ box(rearBench,chrome,.292,.807,1.138,.021,.009,.171)
  box(inside,wood,0,.54,1.823,1.73,.1,.45)
  // Torn right rear window: uneven shards, radiating fractures and tape.
  let glass=new T.MeshBasicMaterial({color:0xa6d4db,transparent:true,opacity:.53,side:T.DoubleSide,depthWrite:false})
@@ -283,7 +287,7 @@ function car(){
  batch(digits)
  arms.push({dir,sleeve,cuff,hand,digits})
  }
- batch(inside);batch(shell)
+ rearBench.removeFromParent();batch(rearBench);batch(inside);inside.add(rearBench);batch(shell)
  for(let hub of tires)hub.parent.removeFromParent()
  batch(outside)
  for(let hub of tires)outside.add(hub.parent)
@@ -306,3 +310,4 @@ function pose(angle,shift){
  link(sleeve,A,B);link(cuff,B.clone().lerp(A,.159),B)
  }
 }
+
