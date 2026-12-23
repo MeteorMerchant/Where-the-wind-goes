@@ -171,6 +171,7 @@ const THREE={...T,WebGLRenderer:class{constructor(){this.shadowMap={};this.domEl
   let c=JSON.parse(localStorage.getItem(HOME_KEY));ok(c.notes[b]&&c.branch===b&&c.d===438,'branch save '+b)
   console.log('branch walk and note OK',b)
  }
+ sampleCabin();camera();cabinAnimate(.2);ok(mode==='rear'&&cabinActive&&fixed&&plans.every(p=>built[p.id])&&utilities.water>0,'ready-to-use cabin practice');ok(cabinTargets.some(t=>!t.b.hidden),'visible physical controls are not blocked by hidden old seats');
  let real=JSON.stringify(checkpoint);mode='cover';sampleRoute();ok(routeSample&&leg===1&&d===300&&$('dialog').open,'route sample');saveCamp();ok(JSON.stringify(checkpoint)===real,'sample no overwrite')
  console.log('chapter regression OK')
 

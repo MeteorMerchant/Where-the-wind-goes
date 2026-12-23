@@ -4,6 +4,7 @@ let cabinActive=false,cabinResting=false,cabinEye=V(-.27,1.27,.64),cabinTween=nu
 let cabinTray=null
 let cabinHero,cabinActorRoot,cabinTool,cabinValve,cabinHeatSwitch,cabinLampSwitch,cabinFoodTin,cabinDrawerParts=[],cabinPointer=null,cabinRelease=null,cabinLastGrips=null
 let cabinLabelsAt=-1,cabinBoundsKey='',cabinBounds=[]
+function cabinVisible(o){for(let p=o;p;p=p.parent)if(p.visible===false)return false;return true}
 const cabinRay=new T.Raycaster(),cabinTargets=[],cabinUp=V(0,1,0)
 const cabinAnchors={bed:[.31,.88,1.2],locker:[-.55,.82,1.142],lamp:[-.63,1.40,.93],battery:[0,.25,.08],heater:[.15,.24,.08],water:[.13,.103,.20]}
 function cabinAisle(){return homeLayout.side==='left'?.27:-.27}
@@ -38,7 +39,7 @@ function cabinInit(){
 }
 function cabinEnter(){
  if(mode!=='rear'||workshopOpen)return false
- if(!cabinActive){cabinActive=true;cabinResting=false;cabinEye.set(cabinAisle(),1.27,.64);cabinTween=null;head=tilt=0}
+ if(!cabinActive){cabinActive=true;cabinLabelsAt=-1;cabinTargets.forEach(t=>t.occluded=false);cabinResting=false;cabinEye.set(cabinAisle(),1.27,.64);cabinTween=null;head=tilt=0}
  return true
 }
 function cabinMoveTo(eye,yaw,pitch,seconds=.8){
@@ -76,10 +77,10 @@ function cabinPick(x,y,activate=false){
  for(const t of cabinTargets){
   if(!cabinAvailable(t.id)||t.id==='collect'||t.id==='food')continue
   const root=t.id==='cup'?lifeCup:homeParts[t.id+'Installed']
-  for(const hit of cabinRay.intersectObject(root,true))if(hit.distance<1.85)hits.push({...hit,id:t.id})
+  for(const hit of cabinRay.intersectObject(root,true))if(hit.distance<1.85&&cabinVisible(hit.object))hits.push({...hit,id:t.id})
  }
  hits.sort((a,b)=>a.distance-b.distance);if(!hits.length)return null
- const best=hits[0],block=cabinRay.intersectObject(shell,true).find(h=>h.distance<best.distance-.025&&h.object.visible&&!h.object.material?.transparent)
+ const best=hits[0],block=cabinRay.intersectObjects([shell,inside,...(!built.bed?[rearBench]:[])],true).find(h=>h.distance<best.distance-.025&&cabinVisible(h.object)&&!h.object.material?.transparent)
  if(block)return null
  if(activate)cabinUse(best.id)
  return best.id
@@ -169,13 +170,13 @@ function cabinAnimate(dt){
 function cabinLabels(){
  if(!cabinAllowed())return
  cam.updateMatrixWorld(true);wagon.updateWorldMatrix(true,true)
- const checkOcclusion=clock-cabinLabelsAt>.12;if(checkOcclusion)cabinLabelsAt=clock
+ const checkOcclusion=clock<cabinLabelsAt||clock-cabinLabelsAt>.12;if(checkOcclusion)cabinLabelsAt=clock
  for(const t of cabinTargets){
   const p=cabinAvailable(t.id)?cabinWorld(t.id):null
   if(!p||lifeJob||cabinPress||cabinTween||cabinResting&&t.id!=='bed'||t.id==='water'&&life.cup>0){t.b.hidden=true;continue}
   const d=p.distanceTo(cam.position),ndc=p.clone().project(cam)
   const direction=p.clone().sub(cam.position).normalize();cabinRay.set(cam.position,direction)
-  const base=t.id==='collect'?'water':t.id==='food'?'locker':t.id,occluders=[shell,inside,...(!built.bed?[rearBench]:[]),...plans.filter(p=>built[p.id]&&p.id!==base).map(p=>homeParts[p.id+'Installed'])];if(checkOcclusion)t.occluded=cabinRay.intersectObjects(occluders,true).some(h=>h.distance<d-.05&&h.object.visible&&!h.object.material?.transparent);const blocked=t.occluded
+  const base=t.id==='collect'?'water':t.id==='food'?'locker':t.id,occluders=[shell,inside,...(!built.bed?[rearBench]:[]),...plans.filter(p=>built[p.id]&&p.id!==base).map(p=>homeParts[p.id+'Installed'])];if(checkOcclusion)t.occluded=cabinRay.intersectObjects(occluders,true).some(h=>h.distance<d-.05&&cabinVisible(h.object)&&!h.object.material?.transparent);const blocked=t.occluded
   t.b.hidden=blocked||d>1.85||ndc.z>1||abs(ndc.x)>.96||abs(ndc.y)>.88
   if(t.b.hidden)continue
   t.b.style.left=((ndc.x*.5+.5)*100)+'%';t.b.style.top=((.5-ndc.y*.5)*100)+'%';t.b.style.marginTop=(t.id==='collect'?-34:t.id==='food'?28:0)+'px';t.b.textContent=cabinText(t.id);t.b.setAttribute?.('aria-label',cabinText(t.id))
@@ -199,7 +200,7 @@ function installationShot(job,part){
  const blockers=[inside,...plans.filter(p=>built[p.id]&&p.id!==job.id).map(p=>homeParts[p.id+'Installed'])]
  if(job.id!=='bed'&&!built.bed)blockers.push(rearBench)
  let eye=null
- for(const n of candidates){const p=at.clone().addScaledVector(n.normalize(),distance),ray=new T.Raycaster(p,at.clone().sub(p).normalize(),.035,distance-.04);if(!ray.intersectObjects(blockers,true).some(h=>h.object.visible)){eye=p;break}}
+ for(const n of candidates){const p=at.clone().addScaledVector(n.normalize(),distance),ray=new T.Raycaster(p,at.clone().sub(p).normalize(),.035,distance-.04);if(!ray.intersectObjects(blockers,true).some(h=>cabinVisible(h.object))){eye=p;break}}
  if(!eye)eye=at.clone().add(V(sign*.36,.42,.32))
  return {eye:eye.toArray(),at:at.toArray()}
 }
