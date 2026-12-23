@@ -235,7 +235,7 @@ function paintRain(){
   hailMesh.geometry.attributes.position.needsUpdate=true
  }
 }
-function openHome(){openCabin()}
+function openHome(){openWorkshop()}
 function renderHome(){
  $('homeSummary').textContent=(fixed?'右后窗已临时封好':'右后窗仍漏风')+'　·　'+plans.filter(p=>built[p.id]).length+'/'+plans.length+' 件设施'
  $('homeList').replaceChildren()
@@ -295,7 +295,7 @@ function sampleCamp(){
  filmFound=tapeFound=true;spare.visible=tape.visible=false
  for(let p of plans){stash[p.id]=true;homeParts[p.id].visible=false}
  supplies={fuel:true,wrap:true};pickedSupplies={fuel:true,wrap:true};for(let p of supplyPlans)supplyMeshes[p.id].visible=!pickedSupplies[p.id];
- buttons();homeLookUntil=clock+10;monitor(0);updateWeather(0);camera();focusHome()
- say('营地练习：材料已备齐，先点车内封窗，再打开家园。练习不覆盖正式存档。',8)
+ buttons();homeLookUntil=clock+10;monitor(0);updateWeather(0);camera();cabinAnimate(0)
+ say('营地练习：材料已备齐。先封窗，再点改装安装家具；返回车内直接点床、龙头和开关。练习不覆盖正式存档。',8)
 }
 $('sampleHome').onclick=sampleCamp

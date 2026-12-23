@@ -86,7 +86,7 @@ function syncUtilities(){
  if(rainCollector)rainCollector.visible=!!(utilities.collect&&speed<.18&&(!workshopOpen||shopTab==='living')&&!underRoof((workshopOpen?shopSaved.p:wagon.position).x,(workshopOpen?shopSaved.p:wagon.position).z))
 }
 function utilityToggle(id){
- if(!workshopOpen||shopJob||lifeJob||!built[id])return false
+ if((!workshopOpen&&mode!=='rear')||speed>.18||busy||transfer||shopJob||lifeJob||!built[id])return false
  if(id==='heater'){if(utilityUseRequirement(id))return false;utilities.heat=!utilities.heat}
  else if(id==='water'){utilities.collect=!utilities.collect}
  else return false
