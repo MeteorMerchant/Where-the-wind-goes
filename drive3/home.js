@@ -159,12 +159,7 @@ function paintRain(){
   hailMesh.geometry.attributes.position.needsUpdate=true
  }
 }
-function openHome(){
- if(busy||transfer||mode==='cover'||mode==='walk'||speed>.18){say('停稳车辆，回到车内后再整理家园。',4);return}
- if($('dialog').open)$('dialog').close()
- mode='rear';chase=false;cruise=false;stopped=true;head=tilt=0;keys={};drag=null;releasePad();buttons();camera();focusHome();renderHome();paintFrame()
- $('homeDialog').showModal();updateAudio()
-}
+function openHome(){openWorkshop()}
 function renderHome(){
  $('homeSummary').textContent=(fixed?'右后窗已临时封好':'右后窗仍漏风')+'　·　'+plans.filter(p=>built[p.id]).length+'/3 件设施'
  $('homeList').replaceChildren()
@@ -203,7 +198,7 @@ function focusHome(){
 }
 function saveCamp(){
  if(campSample||routeSample||d<180.85||!seen)return
- let c={v:2,d,leg,branch,discovered:{...discovered},notes:{...notes},x:wagon.position.x,yaw:wagon.rotation.y,weatherAge,weatherSeed,warmth,fuel,integrity,fixed,filmFound,tapeFound,stash:{...stash},built:{...built},rested,lampOn}
+ let c={v:2,d,leg,branch,discovered:{...discovered},notes:{...notes},x:workshopOpen?shopSaved.p.x:wagon.position.x,yaw:workshopOpen?new T.Euler().setFromQuaternion(shopSaved.q).y:wagon.rotation.y,weatherAge,weatherSeed,warmth,fuel,integrity,fixed,filmFound,tapeFound,stash:{...stash},built:{...built},rested,lampOn}
  try{localStorage.setItem(HOME_KEY,JSON.stringify(c));checkpoint=c}catch{}
 }
 function resumeCamp(){

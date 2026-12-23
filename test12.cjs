@@ -1,0 +1,65 @@
+const fs=require('fs'),{createCanvas,loadImage}=require('@napi-rs/canvas')
+class E{constructor(){this.hidden=false;this.disabled=false;this.style={};this.dataset={};this.classList={toggle(){},add(){},remove(){}};this.children=[];this.firstElementChild={style:{}}}addEventListener(){}replaceChildren(){this.children=[]}after(){}append(...a){this.children.push(...a)}showModal(){this.open=true}close(){this.open=false}setPointerCapture(){}}
+let elements={}
+const html=fs.readFileSync('play.html','utf8')
+const scripts=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1]);const M={exports:{}};new Function('module','exports',scripts[1])(M,M.exports);const T=M.exports
+for(let id of html.matchAll(/id="([^"]+)"/g))elements[id[1]]=new E()
+let attrs=html.match(/<img hidden id="atlas" src="([^"]+)"><img hidden id="sky" src="([^"]+)"><img hidden id="tex" src="([^"]+)">/)
+let imgs=attrs.slice(1).map(v=>Buffer.from(v.split(',')[1],'base64'))
+const document={getElementById(id){return elements[id]||(elements[id]=new E())},body:new E(),documentElement:new E(),createElement(name){return name==='canvas'?createCanvas(1,1):new E()},querySelectorAll(){return []},hidden:false}
+const window={addEventListener(){}},navigator={maxTouchPoints:0},matchMedia=()=>({matches:false}),innerWidth=1100,innerHeight=640,devicePixelRatio=1,requestAnimationFrame=()=>{},localStorage={store:{},getItem(k){return this.store[k]},setItem(k,v){this.store[k]=v}}
+const THREE={...T,WebGLRenderer:class{constructor(){this.shadowMap={};this.domElement={width:1100,height:640}}setPixelRatio(){}setSize(w,h){this.domElement.width=w;this.domElement.height=h}setRenderTarget(){}render(){} }}
+;(async()=>{
+ for(let i=0;i<imgs.length;i++){let im=await loadImage(imgs[i]);im.decode=async()=>{};Object.defineProperty(im,'naturalWidth',{value:im.width});Object.defineProperty(im,'naturalHeight',{value:im.height});elements[['atlas','sky','tex'][i]]=im}
+ let src=scripts[2].replace(/init\(\)\.catch\(e=>\{\$\('start'\)\.textContent='无法载入场景';console\.error\(e\)\}\)/,'')
+ await eval('(async()=>{'+src+`
+ await init();if($('start').disabled)throw Error('init');
+ console.log('initialized',scene.children.length)
+ function ok(x,m){if(!x)throw Error(m)}
+ resetWeather(52);begin();clock=7;seat();transfer=null;keys={w:true};let ticks=0
+ while((d<181||speed>.18)&&ticks++<2500){clock+=.033;drive(.033);monitor(.033);updateWeather(.033)}
+ ok(d>=180.86,'drive arrival '+d)
+ console.log('arrival',d,weatherAge,forecast(weatherAge).label)
+ speed=0;seen=true;enterWalk();
+ // Follow physically reachable points from v0.8 regression and test new salvage triggers.
+ for(let [x,z] of [[11.88,-204.3],[13.85,-204.3],[8.4,-207.4],[18,-207.4],[21.4,-207.4]]){
+ let start=[Math.round(walkPos.x*4),Math.round(walkPos.z*4)],goal=[Math.round(x*4),Math.round(z*4)],todo=[start],seenCells=new Set([start.join(',')]),found=false
+ for(let i=0;i<todo.length;i++){let [a,b]=todo[i];if(a===goal[0]&&b===goal[1]){found=true;break}
+ for(let [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]]){let A=a+dx,B=b+dz,k=A+','+B;if(!seenCells.has(k)&&canStand(A/4,B/4)){seenCells.add(k);todo.push([A,B])}}
+ }
+ ok(found,'unreachable pickup '+x+','+z)
+ walkPos.set(goal[0]/4,1.59,goal[1]/4);keys={};walk(.033);ok(!!task,'missing action '+x+','+z);interact()
+ }
+ ok(filmFound&&tapeFound&&plans.every(p=>stash[p.id]),'salvage inventory')
+ walkPos.set(wagon.position.x+1.45,1.59,-d);seat();transfer=null;startRepair();clock+=6;animateSeal();ok(fixed,'seal')
+ openHome();ok(workshopOpen,'workshop opened');let before=shopSaved.p.clone();ok(wagon.parent===shopScene,'actual vehicle staged')
+ for(let p of plans){
+ shopSelect(p.id,'cut');shopInstall();ok(!!shopJob,'build started '+p.id);for(let i=0;i<100;i++)paintWorkshop(.08);ok(built[p.id]&&homeParts[p.id+'Installed'].visible,'build complete '+p.id)
+ }
+ ok(shopMats.length>0,'cutaway material');closeWorkshop();ok(wagon.position.distanceTo(before)<.001&&wagon.parent===scene,'stage restore');console.log('workshop install and restoration OK')
+ ok(!rearBench.visible,'rear seat not removed')
+ warmth=31;weatherAge=34;startHomeJob('rest');for(let i=0;i<300;i++){clock+=.035;updateWeather(.035);if(homeJobs)animateHome()}
+ ok(rested&&warmth>80&&!busy,'rest warmth '+warmth)
+ saveCamp();let prior=JSON.parse(localStorage.getItem(HOME_KEY));ok(prior.built.bed&&prior.built.lamp&&prior.fixed,'save')
+ mode='walk';walkPos.set(13,1.59,-205);ok(shelterState().covered,'garage roof')
+ walkPos.set(2,1.59,-80);ok(!shelterState().covered,'road exposure');while(!['shower','downpour','hail'].includes(forecast(weatherAge).key)||forecast(weatherAge).rain<.65)weatherAge++;warmth=70;updateWeather(1);ok(warmth<70,'cold in rain')
+ camera();paintRain();ok(rainMesh.visible,'rain geometry')
+ checkpoint=prior;built={};stash={};rearBench.visible=true;for(let p of plans)homeParts[p.id+'Installed'].visible=false;fixed=false;filmFound=tapeFound=false;mode='cover';resumeCamp();ok(mode==='rear'&&fixed&&built.bed&&built.locker&&built.lamp&&!rearBench.visible&&Math.abs(fuel-prior.fuel)<.001,'resume');console.log('full weather, shelter, salvage, seal, furnishings, rest and checkpoint restore OK',prior)
+
+ // Both branch drives and collision path to the actual notebook.
+ function driveTo(stop){let n=0,maxError=0;while((d<stop||speed>.18)&&n++<5000){clock+=.033;drive(.033);monitor(.033);updateWeather(.033);let aim=leg===2?branchX(d):pathAim(d);maxError=Math.max(maxError,Math.abs(wagon.position.x-aim));if(d>184)ok(!obstacles.some(([l,h,a,b])=>wagon.position.x>l-.9&&wagon.position.x<h+.9&&-d>a-1.95&&-d<b+1.95),'car collision '+d+' '+wagon.position.x)}ok(d===stop&&speed<.18,'arrive '+stop+' got '+d);console.log('driven',stop,'branch',branch,'max lateral error',maxError)}
+ ok(departNext(),'leave station');transfer=null;driveTo(junction);ok(discovered.fork,'fork revealed');let forkSave=checkpoint;ok(forkSave.leg===1&&forkSave.d===300,'fork checkpoint')
+ for(let b of ['north','water']){
+  if(branch){mode='cover';checkpoint=forkSave;resumeCamp();seat();transfer=null;mode='drive'}
+  ok(departNext(b),'select '+b);transfer=null;driveTo(endRoad);ok(discovered[b]&&branch===b,'branch arrival')
+  enterWalk();let x=b==='north'?-43:43,z=-446;let start=[Math.round(walkPos.x*4),Math.round(walkPos.z*4)],goal=[Math.round((x+(b==='north'?1:-1))*4),Math.round((z+.9)*4)],todo=[start],visited=new Set([start.join(',')]),found=false
+  for(let i=0;i<todo.length;i++){let [a,c]=todo[i];if(a===goal[0]&&c===goal[1]){found=true;break}for(let [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]]){let A=a+dx,B=c+dz,k=A+','+B;if(!visited.has(k)&&canStand(A/4,B/4)){visited.add(k);todo.push([A,B])}}}
+  ok(found,'walk path '+b);walkPos.set(goal[0]/4,1.59,goal[1]/4);keys={};walk(.03);ok(task,'note interaction '+b);interact();ok(notes[b],'note recorded '+b);ok(shelterState().covered,'station roof '+b)
+  let c=JSON.parse(localStorage.getItem(HOME_KEY));ok(c.notes[b]&&c.branch===b&&c.d===438,'branch save '+b)
+  console.log('branch walk and note OK',b)
+ }
+ let real=JSON.stringify(checkpoint);mode='cover';sampleRoute();ok(routeSample&&leg===1&&d===300&&$('dialog').open,'route sample');saveCamp();ok(JSON.stringify(checkpoint)===real,'sample no overwrite')
+ console.log('chapter regression OK')
+
+ })()`)
+})().catch(e=>{console.error(e);process.exitCode=1})

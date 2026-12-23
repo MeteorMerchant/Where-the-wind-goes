@@ -47,7 +47,7 @@ function audio(){
 }
 function updateAudio(){
  if(!ac)return
- let t=ac.currentTime,on=!muted&&!document.hidden&&!$('dialog').open&&!$('homeDialog').open&&!studioOpen
+ let t=ac.currentTime,on=!muted&&!document.hidden&&!$('dialog').open&&!$('homeDialog').open&&!studioOpen&&!workshopOpen
  music.gain.setTargetAtTime(on?.085:0,t,.18)
  if(on&&t>=nextBeat){
  let chord=[[50,57,61,64,66],[47,54,57,62,66],[43,50,54,57,59],[45,52,55,59,62]][Math.floor(beat/8)%4]
@@ -244,6 +244,7 @@ function frame(ms){
  requestAnimationFrame(frame)
  let wallDt=min(5,max(0,(ms-previous)/1000)),dt=min(.5,wallDt);previous=ms
  if(studioOpen){paintStudio(ms);return}
+ if(workshopOpen){if(!document.hidden)paintWorkshop(wallDt);return}
  if(document.hidden||mode==='cover'||$('dialog').open||$('homeDialog').open)return
  elapsed=min(.1,dt);clock+=wallDt
  if(clock>messageEnd)$('msg').hidden=true
@@ -263,7 +264,7 @@ function frame(ms){
 }
 async function init(){
  await Promise.all([$('sky').decode(),$('tex').decode(),$('atlas').decode()])
- landscape();initWeatherSky();station();chapterLandscape();car();studioInput();repairProps();homeScene();preparePrint();pose(0,0);wagon.position.x=route(0);camera();renderer.render(scene,cam)
+ landscape();initWeatherSky();station();chapterLandscape();car();studioInput();repairProps();homeScene();bindWorkshop();preparePrint();pose(0,0);wagon.position.x=route(0);camera();renderer.render(scene,cam)
  $('start').disabled=false;$('sampleHome').disabled=false;$('sampleRoute').disabled=false;$('start').textContent='▶　开始旅程';requestAnimationFrame(frame)
 }
 init().catch(e=>{$('start').textContent='无法载入场景';console.error(e)})
