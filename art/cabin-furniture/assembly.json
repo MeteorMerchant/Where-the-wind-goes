@@ -1,0 +1,4001 @@
+{
+ "units": "metres, Y up, -Z forward, radians, seconds",
+ "note": "Coordinates are those of the mount node homeParts[id+\"Installed\"]. final = translation(pivot), no rotation, scale 1; every track is relative to final and ends in it.",
+ "modules": {
+  "bed": {
+   "mount": "homeParts.bedInstalled",
+   "mountOnWagon": [
+    0,
+    0,
+    0
+   ],
+   "seconds": 15.35,
+   "steps": [
+    "固定床脚与后框",
+    "展开前框并锁扣",
+    "逐根铺放床板",
+    "铺床垫、毯子、枕头"
+   ],
+   "anchors": {
+    "Hinge": [
+     0.31,
+     0.798,
+     0.99
+    ],
+    "SeatEdge": [
+     -0.135,
+     0.906,
+     1.1
+    ],
+    "Pillow": [
+     0.31,
+     0.996,
+     1.775
+    ],
+    "LieCentre": [
+     0.31,
+     0.906,
+     1.2
+    ]
+   },
+   "parts": {
+    "bed_Cleats": {
+     "label": "床脚座锁到地板",
+     "step": 0,
+     "at": [
+      0,
+      2.1
+     ],
+     "tracks": [
+      {
+       "type": "move",
+       "t": [
+        0,
+        0.4
+       ],
+       "from": [
+        0,
+        0.06,
+        0
+       ]
+      }
+     ],
+     "tools": [
+      {
+       "type": "wrench",
+       "at": [
+        [
+         -0.1165,
+         0.482,
+         0.541
+        ]
+       ],
+       "axis": [
+        0,
+        1,
+        0
+       ],
+       "t": [
+        0.45,
+        0.85
+       ]
+      },
+      {
+       "type": "wrench",
+       "at": [
+        [
+         0.7365,
+         0.482,
+         0.541
+        ]
+       ],
+       "axis": [
+        0,
+        1,
+        0
+       ],
+       "t": [
+        0.85,
+        1.25
+       ]
+      },
+      {
+       "type": "wrench",
+       "at": [
+        [
+         -0.1165,
+         0.482,
+         0.974
+        ]
+       ],
+       "axis": [
+        0,
+        1,
+        0
+       ],
+       "t": [
+        1.25,
+        1.65
+       ]
+      },
+      {
+       "type": "wrench",
+       "at": [
+        [
+         0.7365,
+         0.482,
+         0.974
+        ]
+       ],
+       "axis": [
+        0,
+        1,
+        0
+       ],
+       "t": [
+        1.65,
+        2.05
+       ]
+      }
+     ],
+     "mesh": "bed_Cleats",
+     "final": {
+      "position": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "quaternion": [
+       0,
+       0,
+       0,
+       1
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ]
+     },
+     "material": "FA_Body"
+    },
+    "bed_CleatBolt1": {
+     "parent": "bed_Cleats",
+     "step": 0,
+     "at": [
+      0.45,
+      0.85
+     ],
+     "tracks": [
+      {
+       "type": "screw",
+       "t": [
+        0.45,
+        0.85
+       ],
+       "axis": [
+        0,
+        1,
+        0
+       ],
+       "turns": 2.0,
+       "lift": 0.01
+      }
+     ],
+     "mesh": "bed_CleatBolt1",
+     "final": {
+      "position": [
+       -0.1165,
+       0.48,
+       0.541
+      ],
+      "quaternion": [
+       0,
+       0,
+       0,
+       1
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ]
+     },
+     "material": "FA_Body"
+    },
+    "bed_CleatBolt2": {
+     "parent": "bed_Cleats",
+     "step": 0,
+     "at": [
+      0.85,
+      1.25
+     ],
+     "tracks": [
+      {
+       "type": "screw",
+       "t": [
+        0.85,
+        1.25
+       ],
+       "axis": [
+        0,
+        1,
+        0
+       ],
+       "turns": 2.0,
+       "lift": 0.01
+      }
+     ],
+     "mesh": "bed_CleatBolt2",
+     "final": {
+      "position": [
+       0.7365,
+       0.48,
+       0.541
+      ],
+      "quaternion": [
+       0,
+       0,
+       0,
+       1
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ]
+     },
+     "material": "FA_Body"
+    },
+    "bed_CleatBolt3": {
+     "parent": "bed_Cleats",
+     "step": 0,
+     "at": [
+      1.25,
+      1.65
+     ],
+     "tracks": [
+      {
+       "type": "screw",
+       "t": [
+        1.25,
+        1.65
+       ],
+       "axis": [
+        0,
+        1,
+        0
+       ],
+       "turns": 2.0,
+       "lift": 0.01
+      }
+     ],
+     "mesh": "bed_CleatBolt3",
+     "final": {
+      "position": [
+       -0.1165,
+       0.48,
+       0.974
+      ],
+      "quaternion": [
+       0,
+       0,
+       0,
+       1
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ]
+     },
+     "material": "FA_Body"
+    },
+    "bed_CleatBolt4": {
+     "parent": "bed_Cleats",
+     "step": 0,
+     "at": [
+      1.65,
+      2.05
+     ],
+     "tracks": [
+      {
+       "type": "screw",
+       "t": [
+        1.65,
+        2.05
+       ],
+       "axis": [
+        0,
+        1,
+        0
+       ],
+       "turns": 2.0,
+       "lift": 0.01
+      }
+     ],
+     "mesh": "bed_CleatBolt4",
+     "final": {
+      "position": [
+       0.7365,
+       0.48,
+       0.974
+      ],
+      "quaternion": [
+       0,
+       0,
+       0,
+       1
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ]
+     },
+     "material": "FA_Body"
+    },
+    "bed_FrameRear": {
+     "label": "放好后框，展开床腿",
+     "step": 0,
+     "at": [
+      2.1,
+      3.7
+     ],
+     "tracks": [
+      {
+       "type": "move",
+       "t": [
+        2.1,
+        2.8
+       ],
+       "from": [
+        0,
+        0.08,
+        0
+       ]
+      }
+     ],
+     "tools": [
+      {
+       "type": "hand",
+       "at": [
+        [
+         -0.135,
+         0.767,
+         1.4
+        ],
+        [
+         0.755,
+         0.767,
+         1.4
+        ]
+       ],
+       "axis": [
+        0,
+        1,
+        0
+       ],
+       "t": [
+        2.1,
+        2.8
+       ]
+      }
+     ],
+     "mesh": "bed_FrameRear",
+     "final": {
+      "position": [
+       0.31,
+       0.767,
+       0.99
+      ],
+      "quaternion": [
+       0,
+       0,
+       0,
+       1
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ]
+     },
+     "material": "FA_Body"
+    },
+    "bed_LegsMid": {
+     "parent": "bed_FrameRear",
+     "step": 0,
+     "at": [
+      2.7,
+      3.2
+     ],
+     "tracks": [
+      {
+       "type": "turn",
+       "t": [
+        2.75,
+        3.2
+       ],
+       "axis": [
+        1,
+        0,
+        0
+       ],
+       "from": 1.5408
+      }
+     ],
+     "mesh": "bed_LegsMid",
+     "final": {
+      "position": [
+       0.31,
+       0.767,
+       1.01
+      ],
+      "quaternion": [
+       0,
+       0,
+       0,
+       1
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ]
+     },
+     "material": "FA_Body"
+    },
+    "bed_LegsRear": {
+     "parent": "bed_FrameRear",
+     "step": 0,
+     "at": [
+      3.1,
+      3.6
+     ],
+     "tracks": [
+      {
+       "type": "turn",
+       "t": [
+        3.15,
+        3.6
+       ],
+       "axis": [
+        1,
+        0,
+        0
+       ],
+       "from": 1.5408
+      }
+     ],
+     "mesh": "bed_LegsRear",
+     "final": {
+      "position": [
+       0.31,
+       0.767,
+       1.9
+      ],
+      "quaternion": [
+       0,
+       0,
+       0,
+       1
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ]
+     },
+     "material": "FA_Body"
+    },
+    "bed_FrameFront": {
+     "label": "翻开前框",
+     "step": 1,
+     "at": [
+      3.7,
+      5.6
+     ],
+     "tracks": [
+      {
+       "type": "turn",
+       "t": [
+        3.9,
+        5.1
+       ],
+       "axis": [
+        1,
+        0,
+        0
+       ],
+       "from": 3.14159
+      }
+     ],
+     "tools": [
+      {
+       "type": "hand",
+       "at": [
+        [
+         0.31,
+         0.767,
+         0.452
+        ]
+       ],
+       "axis": [
+        1,
+        0,
+        0
+       ],
+       "t": [
+        3.8,
+        5.1
+       ]
+      }
+     ],
+     "shown": 2.1,
+     "rides": "bed_FrameRear",
+     "mesh": "bed_FrameFront",
+     "final": {
+      "position": [
+       0.31,
+       0.798,
+       0.99
+      ],
+      "quaternion": [
+       0,
+       0,
+       0,
+       1
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ]
+     },
+     "material": "FA_Body"
+    },
+    "bed_LegsFront": {
+     "parent": "bed_FrameFront",
+     "step": 0,
+     "at": [
+      4.3,
+      5.0
+     ],
+     "tracks": [
+      {
+       "type": "turn",
+       "t": [
+        4.35,
+        4.95
+       ],
+       "axis": [
+        1,
+        0,
+        0
+       ],
+       "from": -1.5408
+      }
+     ],
+     "mesh": "bed_LegsFront",
+     "final": {
+      "position": [
+       0.31,
+       0.767,
+       0.505
+      ],
+      "quaternion": [
+       0,
+       0,
+       0,
+       1
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ]
+     },
+     "material": "FA_Body"
+    },
+    "bed_Latches": {
+     "label": "扣上铰链锁扣",
+     "step": 1,
+     "at": [
+      5.6,
+      6.3
+     ],
+     "tracks": [
+      {
+       "type": "turn",
+       "t": [
+        5.65,
+        6.2
+       ],
+       "axis": [
+        1,
+        0,
+        0
+       ],
+       "from": -1.35
+      }
+     ],
+     "tools": [
+      {
+       "type": "hand",
+       "at": [
+        [
+         -0.135,
+         0.747,
+         0.97
+        ],
+        [
+         0.755,
+         0.747,
+         0.97
+        ]
+       ],
+       "axis": [
+        1,
+        0,
+        0
+       ],
+       "t": [
+        5.6,
+        6.2
+       ]
+      }
+     ],
+     "mesh": "bed_Latches",
+     "final": {
+      "position": [
+       0.31,
+       0.747,
+       1.042
+      ],
+      "quaternion": [
+       0,
+       0,
+       0,
+       1
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ]
+     },
+     "material": "FA_Body"
+    },
+    "bed_Slat1": {
+     "label": "铺放第 1 根床板",
+     "step": 2,
+     "at": [
+      6.3,
+      6.75
+     ],
+     "tracks": [
+      {
+       "type": "move",
+       "t": [
+        6.3,
+        6.7
+       ],
+       "from": [
+        0,
+        0.1,
+        0
+       ]
+      },
+      {
+       "type": "turn",
+       "t": [
+        6.35,
+        6.68
+       ],
+       "axis": [
+        0,
+        0,
+        1
+       ],
+       "from": -0.1
+      }
+     ],
+     "tools": [
+      {
+       "type": "hand",
+       "at": [
+        [
+         0.31,
+         0.802,
+         0.505
+        ]
+       ],
+       "axis": [
+        0,
+        1,
+        0
+       ],
+       "t": [
+        6.3,
+        6.7
+       ]
+      }
+     ],
+     "mesh": "bed_Slat1",
+     "final": {
+      "position": [
+       0.31,
+       0.794,
+       0.505
+      ],
+      "quaternion": [
+       0,
+       0,
+       0,
+       1
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ]
+     },
+     "material": "FA_Body"
+    },
+    "bed_Slat2": {
+     "label": "铺放第 2 根床板",
+     "step": 2,
+     "at": [
+      6.75,
+      7.2
+     ],
+     "tracks": [
+      {
+       "type": "move",
+       "t": [
+        6.75,
+        7.15
+       ],
+       "from": [
+        0,
+        0.1,
+        0
+       ]
+      },
+      {
+       "type": "turn",
+       "t": [
+        6.8,
+        7.13
+       ],
+       "axis": [
+        0,
+        0,
+        1
+       ],
+       "from": 0.1
+      }
+     ],
+     "tools": [
+      {
+       "type": "hand",
+       "at": [
+        [
+         0.31,
+         0.802,
+         0.69
+        ]
+       ],
+       "axis": [
+        0,
+        1,
+        0
+       ],
+       "t": [
+        6.75,
+        7.15
+       ]
+      }
+     ],
+     "mesh": "bed_Slat2",
+     "final": {
+      "position": [
+       0.31,
+       0.794,
+       0.69
+      ],
+      "quaternion": [
+       0,
+       0,
+       0,
+       1
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ]
+     },
+     "material": "FA_Body"
+    },
+    "bed_Slat3": {
+     "label": "铺放第 3 根床板",
+     "step": 2,
+     "at": [
+      7.2,
+      7.65
+     ],
+     "tracks": [
+      {
+       "type": "move",
+       "t": [
+        7.2,
+        7.6
+       ],
+       "from": [
+        0,
+        0.1,
+        0
+       ]
+      },
+      {
+       "type": "turn",
+       "t": [
+        7.25,
+        7.58
+       ],
+       "axis": [
+        0,
+        0,
+        1
+       ],
+       "from": -0.1
+      }
+     ],
+     "tools": [
+      {
+       "type": "hand",
+       "at": [
+        [
+         0.31,
+         0.802,
+         0.875
+        ]
+       ],
+       "axis": [
+        0,
+        1,
+        0
+       ],
+       "t": [
+        7.2,
+        7.6
+       ]
+      }
+     ],
+     "mesh": "bed_Slat3",
+     "final": {
+      "position": [
+       0.31,
+       0.794,
+       0.875
+      ],
+      "quaternion": [
+       0,
+       0,
+       0,
+       1
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ]
+     },
+     "material": "FA_Body"
+    },
+    "bed_Slat4": {
+     "label": "铺放第 4 根床板",
+     "step": 2,
+     "at": [
+      7.65,
+      8.1
+     ],
+     "tracks": [
+      {
+       "type": "move",
+       "t": [
+        7.65,
+        8.05
+       ],
+       "from": [
+        0,
+        0.1,
+        0
+       ]
+      },
+      {
+       "type": "turn",
+       "t": [
+        7.7,
+        8.03
+       ],
+       "axis": [
+        0,
+        0,
+        1
+       ],
+       "from": 0.1
+      }
+     ],
+     "tools": [
+      {
+       "type": "hand",
+       "at": [
+        [
+         0.31,
+         0.802,
+         1.095
+        ]
+       ],
+       "axis": [
+        0,
+        1,
+        0
+       ],
+       "t": [
+        7.65,
+        8.05
+       ]
+      }
+     ],
+     "mesh": "bed_Slat4",
+     "final": {
+      "position": [
+       0.31,
+       0.794,
+       1.095
+      ],
+      "quaternion": [
+       0,
+       0,
+       0,
+       1
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ]
+     },
+     "material": "FA_Body"
+    },
+    "bed_Slat5": {
+     "label": "铺放第 5 根床板",
+     "step": 2,
+     "at": [
+      8.1,
+      8.55
+     ],
+     "tracks": [
+      {
+       "type": "move",
+       "t": [
+        8.1,
+        8.5
+       ],
+       "from": [
+        0,
+        0.1,
+        0
+       ]
+      },
+      {
+       "type": "turn",
+       "t": [
+        8.15,
+        8.48
+       ],
+       "axis": [
+        0,
+        0,
+        1
+       ],
+       "from": -0.1
+      }
+     ],
+     "tools": [
+      {
+       "type": "hand",
+       "at": [
+        [
+         0.31,
+         0.802,
+         1.26
+        ]
+       ],
+       "axis": [
+        0,
+        1,
+        0
+       ],
+       "t": [
+        8.1,
+        8.5
+       ]
+      }
+     ],
+     "mesh": "bed_Slat5",
+     "final": {
+      "position": [
+       0.31,
+       0.794,
+       1.26
+      ],
+      "quaternion": [
+       0,
+       0,
+       0,
+       1
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ]
+     },
+     "material": "FA_Body"
+    },
+    "bed_Slat6": {
+     "label": "铺放第 6 根床板",
+     "step": 2,
+     "at": [
+      8.55,
+      9.0
+     ],
+     "tracks": [
+      {
+       "type": "move",
+       "t": [
+        8.55,
+        8.95
+       ],
+       "from": [
+        0,
+        0.1,
+        0
+       ]
+      },
+      {
+       "type": "turn",
+       "t": [
+        8.6,
+        8.93
+       ],
+       "axis": [
+        0,
+        0,
+        1
+       ],
+       "from": 0.1
+      }
+     ],
+     "tools": [
+      {
+       "type": "hand",
+       "at": [
+        [
+         0.31,
+         0.802,
+         1.425
+        ]
+       ],
+       "axis": [
+        0,
+        1,
+        0
+       ],
+       "t": [
+        8.55,
+        8.95
+       ]
+      }
+     ],
+     "mesh": "bed_Slat6",
+     "final": {
+      "position": [
+       0.31,
+       0.794,
+       1.425
+      ],
+      "quaternion": [
+       0,
+       0,
+       0,
+       1
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ]
+     },
+     "material": "FA_Body"
+    },
+    "bed_Slat7": {
+     "label": "铺放第 7 根床板",
+     "step": 2,
+     "at": [
+      9.0,
+      9.45
+     ],
+     "tracks": [
+      {
+       "type": "move",
+       "t": [
+        9.0,
+        9.4
+       ],
+       "from": [
+        0,
+        0.1,
+        0
+       ]
+      },
+      {
+       "type": "turn",
+       "t": [
+        9.05,
+        9.38
+       ],
+       "axis": [
+        0,
+        0,
+        1
+       ],
+       "from": -0.1
+      }
+     ],
+     "tools": [
+      {
+       "type": "hand",
+       "at": [
+        [
+         0.31,
+         0.802,
+         1.59
+        ]
+       ],
+       "axis": [
+        0,
+        1,
+        0
+       ],
+       "t": [
+        9.0,
+        9.4
+       ]
+      }
+     ],
+     "mesh": "bed_Slat7",
+     "final": {
+      "position": [
+       0.31,
+       0.794,
+       1.59
+      ],
+      "quaternion": [
+       0,
+       0,
+       0,
+       1
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ]
+     },
+     "material": "FA_Body"
+    },
+    "bed_Slat8": {
+     "label": "铺放第 8 根床板",
+     "step": 2,
+     "at": [
+      9.45,
+      9.9
+     ],
+     "tracks": [
+      {
+       "type": "move",
+       "t": [
+        9.45,
+        9.85
+       ],
+       "from": [
+        0,
+        0.1,
+        0
+       ]
+      },
+      {
+       "type": "turn",
+       "t": [
+        9.5,
+        9.83
+       ],
+       "axis": [
+        0,
+        0,
+        1
+       ],
+       "from": 0.1
+      }
+     ],
+     "tools": [
+      {
+       "type": "hand",
+       "at": [
+        [
+         0.31,
+         0.802,
+         1.755
+        ]
+       ],
+       "axis": [
+        0,
+        1,
+        0
+       ],
+       "t": [
+        9.45,
+        9.85
+       ]
+      }
+     ],
+     "mesh": "bed_Slat8",
+     "final": {
+      "position": [
+       0.31,
+       0.794,
+       1.755
+      ],
+      "quaternion": [
+       0,
+       0,
+       0,
+       1
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ]
+     },
+     "material": "FA_Body"
+    },
+    "bed_Slat9": {
+     "label": "铺放第 9 根床板",
+     "step": 2,
+     "at": [
+      9.9,
+      10.35
+     ],
+     "tracks": [
+      {
+       "type": "move",
+       "t": [
+        9.9,
+        10.3
+       ],
+       "from": [
+        0,
+        0.1,
+        0
+       ]
+      },
+      {
+       "type": "turn",
+       "t": [
+        9.95,
+        10.28
+       ],
+       "axis": [
+        0,
+        0,
+        1
+       ],
+       "from": -0.1
+      }
+     ],
+     "tools": [
+      {
+       "type": "hand",
+       "at": [
+        [
+         0.31,
+         0.802,
+         1.9
+        ]
+       ],
+       "axis": [
+        0,
+        1,
+        0
+       ],
+       "t": [
+        9.9,
+        10.3
+       ]
+      }
+     ],
+     "mesh": "bed_Slat9",
+     "final": {
+      "position": [
+       0.31,
+       0.794,
+       1.9
+      ],
+      "quaternion": [
+       0,
+       0,
+       0,
+       1
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ]
+     },
+     "material": "FA_Body"
+    },
+    "bed_MattressB": {
+     "label": "放上三折床垫",
+     "step": 3,
+     "at": [
+      10.35,
+      11.15
+     ],
+     "tracks": [
+      {
+       "type": "move",
+       "t": [
+        10.35,
+        11.05
+       ],
+       "from": [
+        0,
+        0.08,
+        0
+       ]
+      }
+     ],
+     "tools": [
+      {
+       "type": "hand",
+       "at": [
+        [
+         -0.135,
+         0.8555,
+         1.2
+        ],
+        [
+         0.755,
+         0.8555,
+         1.2
+        ]
+       ],
+       "axis": [
+        0,
+        1,
+        0
+       ],
+       "t": [
+        10.35,
+        11.05
+       ]
+      }
+     ],
+     "mesh": "bed_MattressB",
+     "final": {
+      "position": [
+       0.31,
+       0.8055,
+       1.2115
+      ],
+      "quaternion": [
+       0,
+       0,
+       0,
+       1
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ]
+     },
+     "material": "FA_Body"
+    },
+    "bed_MattressC": {
+     "label": "向后展开床垫",
+     "step": 3,
+     "at": [
+      11.15,
+      12.05
+     ],
+     "tracks": [
+      {
+       "type": "turn",
+       "t": [
+        11.2,
+        12.0
+       ],
+       "axis": [
+        1,
+        0,
+        0
+       ],
+       "from": -3.14159
+      },
+      {
+       "type": "move",
+       "t": [
+        11.2,
+        12.0
+       ],
+       "from": [
+        0,
+        0.092,
+        0
+       ]
+      }
+     ],
+     "tools": [
+      {
+       "type": "hand",
+       "at": [
+        [
+         0.31,
+         0.8555,
+         1.981
+        ]
+       ],
+       "axis": [
+        1,
+        0,
+        0
+       ],
+       "t": [
+        11.2,
+        12.0
+       ]
+      }
+     ],
+     "shown": 10.35,
+     "rides": "bed_MattressB",
+     "mesh": "bed_MattressC",
+     "final": {
+      "position": [
+       0.31,
+       0.8975,
+       1.468
+      ],
+      "quaternion": [
+       0,
+       0,
+       0,
+       1
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ]
+     },
+     "material": "FA_Body"
+    },
+    "bed_MattressA": {
+     "label": "向前展开床垫",
+     "step": 3,
+     "at": [
+      12.05,
+      12.95
+     ],
+     "tracks": [
+      {
+       "type": "turn",
+       "t": [
+        12.1,
+        12.9
+       ],
+       "axis": [
+        1,
+        0,
+        0
+       ],
+       "from": 3.14159
+      }
+     ],
+     "tools": [
+      {
+       "type": "hand",
+       "at": [
+        [
+         0.31,
+         0.8555,
+         0.44
+        ]
+       ],
+       "axis": [
+        1,
+        0,
+        0
+       ],
+       "t": [
+        12.1,
+        12.9
+       ]
+      }
+     ],
+     "shown": 10.35,
+     "rides": "bed_MattressB",
+     "mesh": "bed_MattressA",
+     "final": {
+      "position": [
+       0.31,
+       0.8975,
+       0.955
+      ],
+      "quaternion": [
+       0,
+       0,
+       0,
+       1
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ]
+     },
+     "material": "FA_Body"
+    },
+    "bed_Blanket": {
+     "label": "铺开毯子",
+     "step": 3,
+     "at": [
+      12.95,
+      14.45
+     ],
+     "tracks": [
+      {
+       "type": "unroll",
+       "t": [
+        13.05,
+        14.4
+       ],
+       "radius": 0.03
+      }
+     ],
+     "tools": [
+      {
+       "type": "hand",
+       "at": [
+        [
+         0.065,
+         0.936,
+         0.452
+        ],
+        [
+         0.555,
+         0.936,
+         0.452
+        ]
+       ],
+       "axis": [
+        1,
+        0,
+        0
+       ],
+       "t": [
+        13.05,
+        14.4
+       ]
+      }
+     ],
+     "roll": {
+      "z0": 1.56,
+      "z1": 0.452,
+      "y": 0.906
+     },
+     "mesh": "bed_Blanket",
+     "final": {
+      "position": [
+       0.31,
+       0.906,
+       1.56
+      ],
+      "quaternion": [
+       0,
+       0,
+       0,
+       1
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ]
+     },
+     "material": "FA_Linen"
+    },
+    "bed_Pillow": {
+     "label": "放好枕头",
+     "step": 3,
+     "at": [
+      14.45,
+      15.35
+     ],
+     "tracks": [
+      {
+       "type": "move",
+       "t": [
+        14.45,
+        15.15
+       ],
+       "from": [
+        0,
+        0.1,
+        0
+       ]
+      },
+      {
+       "type": "turn",
+       "t": [
+        14.55,
+        15.2
+       ],
+       "axis": [
+        0,
+        1,
+        0
+       ],
+       "from": 0.1
+      },
+      {
+       "type": "turn",
+       "t": [
+        14.55,
+        15.2
+       ],
+       "axis": [
+        1,
+        0,
+        0
+       ],
+       "from": -0.1
+      }
+     ],
+     "tools": [
+      {
+       "type": "hand",
+       "at": [
+        [
+         0.01,
+         0.956,
+         1.775
+        ],
+        [
+         0.61,
+         0.956,
+         1.775
+        ]
+       ],
+       "axis": [
+        0,
+        1,
+        0
+       ],
+       "t": [
+        14.45,
+        15.15
+       ]
+      }
+     ],
+     "mesh": "bed_Pillow",
+     "final": {
+      "position": [
+       0.31,
+       0.951,
+       1.775
+      ],
+      "quaternion": [
+       0,
+       0,
+       0,
+       1
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ]
+     },
+     "material": "FA_Body"
+    }
+   }
+  },
+  "heater": {
+   "mount": "homeParts.heaterInstalled",
+   "mountOnWagon": [
+    -0.55,
+    0.47,
+    0.49
+   ],
+   "seconds": 8.0,
+   "steps": [
+    "锁紧底座",
+    "放入暖风机芯",
+    "卡入出风栅",
+    "装旋钮并接线"
+   ],
+   "anchors": {
+    "AirOut": [
+     0.0,
+     0.17493,
+     0.07317
+    ],
+    "KnobGrip": [
+     0.112,
+     0.262,
+     -0.03
+    ],
+    "Lamp": [
+     0.05,
+     0.244,
+     -0.03
+    ],
+    "BatteryPlus": [
+     -0.135,
+     0.3045,
+     0.27
+    ],
+    "BatteryMinus": [
+     0.135,
+     0.3045,
+     0.27
+    ]
+   },
+   "parts": {
+    "heater_Base": {
+     "label": "锁紧暖风机底座",
+     "step": 0,
+     "at": [
+      0,
+      1.9
+     ],
+     "tracks": [
+      {
+       "type": "move",
+       "t": [
+        0,
+        0.5
+       ],
+       "from": [
+        0,
+        0.09,
+        0
+       ]
+      }
+     ],
+     "tools": [
+      {
+       "type": "wrench",
+       "at": [
+        [
+         -0.19,
+         0.016,
+         0.09
+        ]
+       ],
+       "axis": [
+        0,
+        1,
+        0
+       ],
+       "t": [
+        0.52,
+        0.85
+       ]
+      },
+      {
+       "type": "wrench",
+       "at": [
+        [
+         0.19,
+         0.016,
+         0.09
+        ]
+       ],
+       "axis": [
+        0,
+        1,
+        0
+       ],
+       "t": [
+        0.85,
+        1.18
+       ]
+      },
+      {
+       "type": "wrench",
+       "at": [
+        [
+         0.19,
+         0.016,
+         -0.044
+        ]
+       ],
+       "axis": [
+        0,
+        1,
+        0
+       ],
+       "t": [
+        1.18,
+        1.51
+       ]
+      },
+      {
+       "type": "wrench",
+       "at": [
+        [
+         -0.19,
+         0.016,
+         -0.044
+        ]
+       ],
+       "axis": [
+        0,
+        1,
+        0
+       ],
+       "t": [
+        1.51,
+        1.84
+       ]
+      }
+     ],
+     "mesh": "heater_Base",
+     "final": {
+      "position": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "quaternion": [
+       0,
+       0,
+       0,
+       1
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ]
+     },
+     "material": "FA_Body"
+    },
+    "heater_BaseBolt1": {
+     "parent": "heater_Base",
+     "step": 0,
+     "at": [
+      0.52,
+      0.85
+     ],
+     "tracks": [
+      {
+       "type": "screw",
+       "t": [
+        0.52,
+        0.85
+       ],
+       "axis": [
+        0,
+        1,
+        0
+       ],
+       "turns": 2.0,
+       "lift": 0.01
+      }
+     ],
+     "mesh": "heater_BaseBolt1",
+     "final": {
+      "position": [
+       -0.19,
+       0.012,
+       0.09
+      ],
+      "quaternion": [
+       0,
+       0,
+       0,
+       1
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ]
+     },
+     "material": "FA_Body"
+    },
+    "heater_BaseBolt2": {
+     "parent": "heater_Base",
+     "step": 0,
+     "at": [
+      0.85,
+      1.18
+     ],
+     "tracks": [
+      {
+       "type": "screw",
+       "t": [
+        0.85,
+        1.18
+       ],
+       "axis": [
+        0,
+        1,
+        0
+       ],
+       "turns": 2.0,
+       "lift": 0.01
+      }
+     ],
+     "mesh": "heater_BaseBolt2",
+     "final": {
+      "position": [
+       0.19,
+       0.012,
+       0.09
+      ],
+      "quaternion": [
+       0,
+       0,
+       0,
+       1
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ]
+     },
+     "material": "FA_Body"
+    },
+    "heater_BaseBolt3": {
+     "parent": "heater_Base",
+     "step": 0,
+     "at": [
+      1.18,
+      1.51
+     ],
+     "tracks": [
+      {
+       "type": "screw",
+       "t": [
+        1.18,
+        1.51
+       ],
+       "axis": [
+        0,
+        1,
+        0
+       ],
+       "turns": 2.0,
+       "lift": 0.01
+      }
+     ],
+     "mesh": "heater_BaseBolt3",
+     "final": {
+      "position": [
+       0.19,
+       0.012,
+       -0.044
+      ],
+      "quaternion": [
+       0,
+       0,
+       0,
+       1
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ]
+     },
+     "material": "FA_Body"
+    },
+    "heater_BaseBolt4": {
+     "parent": "heater_Base",
+     "step": 0,
+     "at": [
+      1.51,
+      1.84
+     ],
+     "tracks": [
+      {
+       "type": "screw",
+       "t": [
+        1.51,
+        1.84
+       ],
+       "axis": [
+        0,
+        1,
+        0
+       ],
+       "turns": 2.0,
+       "lift": 0.01
+      }
+     ],
+     "mesh": "heater_BaseBolt4",
+     "final": {
+      "position": [
+       -0.19,
+       0.012,
+       -0.044
+      ],
+      "quaternion": [
+       0,
+       0,
+       0,
+       1
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ]
+     },
+     "material": "FA_Body"
+    },
+    "heater_Core": {
+     "label": "放入暖风机芯",
+     "step": 1,
+     "at": [
+      1.9,
+      3.6
+     ],
+     "tracks": [
+      {
+       "type": "move",
+       "t": [
+        1.9,
+        3.2
+       ],
+       "from": [
+        0,
+        0.1,
+        0
+       ]
+      }
+     ],
+     "tools": [
+      {
+       "type": "hand",
+       "at": [
+        [
+         -0.163,
+         0.14,
+         0.0
+        ],
+        [
+         0.163,
+         0.14,
+         0.0
+        ]
+       ],
+       "axis": [
+        0,
+        1,
+        0
+       ],
+       "t": [
+        1.9,
+        3.2
+       ]
+      }
+     ],
+     "mesh": "heater_Core",
+     "final": {
+      "position": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "quaternion": [
+       0,
+       0,
+       0,
+       1
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ]
+     },
+     "material": "FA_Body"
+    },
+    "heater_Fan": {
+     "parent": "heater_Core",
+     "step": 0,
+     "live": true,
+     "spin": [
+      0.0,
+      0.62139,
+      0.7835
+     ],
+     "mesh": "heater_Fan",
+     "final": {
+      "position": [
+       0.0,
+       0.15007,
+       0.04183
+      ],
+      "quaternion": [
+       0,
+       0,
+       0,
+       1
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ]
+     },
+     "material": "FA_Body"
+    },
+    "heater_Coil": {
+     "parent": "heater_Core",
+     "step": 0,
+     "live": true,
+     "mesh": "heater_Coil",
+     "final": {
+      "position": [
+       0.0,
+       0.16001,
+       0.05437
+      ],
+      "quaternion": [
+       0,
+       0,
+       0,
+       1
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ]
+     },
+     "material": "FA_Glow"
+    },
+    "heater_Grille": {
+     "label": "卡入出风栅",
+     "step": 2,
+     "at": [
+      3.6,
+      5.0
+     ],
+     "tracks": [
+      {
+       "type": "move",
+       "t": [
+        3.6,
+        4.7
+       ],
+       "from": [
+        0.0,
+        0.05593,
+        0.07051
+       ]
+      }
+     ],
+     "tools": [
+      {
+       "type": "hand",
+       "at": [
+        [
+         -0.108,
+         0.16871,
+         0.06533
+        ],
+        [
+         0.108,
+         0.16871,
+         0.06533
+        ]
+       ],
+       "axis": [
+        0.0,
+        0.62139,
+        0.7835
+       ],
+       "t": [
+        3.6,
+        4.7
+       ]
+      }
+     ],
+     "mesh": "heater_Grille",
+     "final": {
+      "position": [
+       0.0,
+       0.16623,
+       0.0622
+      ],
+      "quaternion": [
+       0,
+       0,
+       0,
+       1
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ]
+     },
+     "material": "FA_Body"
+    },
+    "heater_Switch": {
+     "label": "装上开关旋钮",
+     "step": 3,
+     "at": [
+      5.0,
+      6.0
+     ],
+     "tracks": [
+      {
+       "type": "move",
+       "t": [
+        5.0,
+        5.4
+       ],
+       "from": [
+        0,
+        0.05,
+        0
+       ]
+      }
+     ],
+     "tools": [
+      {
+       "type": "hand",
+       "at": [
+        [
+         0.112,
+         0.254,
+         -0.03
+        ]
+       ],
+       "axis": [
+        0,
+        1,
+        0
+       ],
+       "t": [
+        5.0,
+        6.0
+       ]
+      }
+     ],
+     "mesh": "heater_Switch",
+     "final": {
+      "position": [
+       0.112,
+       0.24,
+       -0.03
+      ],
+      "quaternion": [
+       0,
+       0,
+       0,
+       1
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ]
+     },
+     "material": "FA_Body"
+    },
+    "heater_Knob": {
+     "parent": "heater_Switch",
+     "step": 0,
+     "at": [
+      5.4,
+      6.0
+     ],
+     "tracks": [
+      {
+       "type": "turn",
+       "t": [
+        5.4,
+        5.9
+       ],
+       "axis": [
+        0,
+        1,
+        0
+       ],
+       "from": 0.9
+      }
+     ],
+     "live": true,
+     "open": [
+      [
+       0,
+       1,
+       0
+      ],
+      -1.5708
+     ],
+     "mesh": "heater_Knob",
+     "final": {
+      "position": [
+       0.112,
+       0.2392,
+       -0.03
+      ],
+      "quaternion": [
+       0,
+       0,
+       0,
+       1
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ]
+     },
+     "material": "FA_Body"
+    },
+    "heater_Lamp": {
+     "parent": "heater_Core",
+     "step": 0,
+     "live": true,
+     "mesh": "heater_Lamp",
+     "final": {
+      "position": [
+       0.05,
+       0.24,
+       -0.03
+      ],
+      "quaternion": [
+       0,
+       0,
+       0,
+       1
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ]
+     },
+     "material": "FA_Lamp"
+    },
+    "heater_Terminals": {
+     "label": "接线",
+     "step": 3,
+     "at": [
+      6.0,
+      8.0
+     ],
+     "tracks": [
+      {
+       "type": "move",
+       "t": [
+        6.0,
+        6.9
+       ],
+       "from": [
+        0,
+        0.05,
+        0
+       ]
+      }
+     ],
+     "tools": [
+      {
+       "type": "hand",
+       "at": [
+        [
+         -0.135,
+         0.306,
+         0.27
+        ]
+       ],
+       "axis": [
+        0,
+        1,
+        0
+       ],
+       "t": [
+        6.9,
+        7.4
+       ]
+      },
+      {
+       "type": "hand",
+       "at": [
+        [
+         0.135,
+         0.306,
+         0.27
+        ]
+       ],
+       "axis": [
+        0,
+        1,
+        0
+       ],
+       "t": [
+        7.4,
+        7.9
+       ]
+      }
+     ],
+     "mesh": "heater_Terminals",
+     "final": {
+      "position": [
+       0.0,
+       0.045,
+       0.119
+      ],
+      "quaternion": [
+       0,
+       0,
+       0,
+       1
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ]
+     },
+     "material": "FA_Body"
+    },
+    "heater_TerminalNut1": {
+     "parent": "heater_Terminals",
+     "step": 0,
+     "at": [
+      6.9,
+      7.4
+     ],
+     "tracks": [
+      {
+       "type": "screw",
+       "t": [
+        6.9,
+        7.4
+       ],
+       "axis": [
+        0,
+        1,
+        0
+       ],
+       "turns": 1.5,
+       "lift": 0.012
+      }
+     ],
+     "mesh": "heater_TerminalNut1",
+     "final": {
+      "position": [
+       -0.135,
+       0.301,
+       0.27
+      ],
+      "quaternion": [
+       0,
+       0,
+       0,
+       1
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ]
+     },
+     "material": "FA_Body"
+    },
+    "heater_TerminalNut2": {
+     "parent": "heater_Terminals",
+     "step": 0,
+     "at": [
+      7.4,
+      7.9
+     ],
+     "tracks": [
+      {
+       "type": "screw",
+       "t": [
+        7.4,
+        7.9
+       ],
+       "axis": [
+        0,
+        1,
+        0
+       ],
+       "turns": 1.5,
+       "lift": 0.012
+      }
+     ],
+     "mesh": "heater_TerminalNut2",
+     "final": {
+      "position": [
+       0.135,
+       0.301,
+       0.27
+      ],
+      "quaternion": [
+       0,
+       0,
+       0,
+       1
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ]
+     },
+     "material": "FA_Body"
+    }
+   }
+  },
+  "water": {
+   "mount": "homeParts.waterInstalled",
+   "mountOnWagon": [
+    -0.55,
+    0.47,
+    1.22
+   ],
+   "seconds": 10.6,
+   "steps": [
+    "锁紧支架与接杯台",
+    "放入水罐并扣带",
+    "装滤芯、旋紧滤盖",
+    "接龙头、水管与接水槽"
+   ],
+   "anchors": {
+    "Spout": [
+     0.0,
+     0.296,
+     0.198
+    ],
+    "CupRest": [
+     0.0,
+     0.1735,
+     0.198
+    ],
+    "CupStored": [
+     0.099,
+     0.5205,
+     0.03
+    ],
+    "CupRim": [
+     0.0,
+     0.262,
+     0.198
+    ],
+    "CupHandle": [
+     0.072,
+     0.2235,
+     0.198
+    ],
+    "CupWaterEmpty": [
+     0.0,
+     0.181,
+     0.198
+    ],
+    "CupWaterFull": [
+     0.0,
+     0.2435,
+     0.198
+    ],
+    "TankSurfaceEmpty": [
+     0,
+     0.322,
+     0
+    ],
+    "TankSurfaceFull": [
+     0,
+     0.508,
+     0
+    ],
+    "LeverGrip": [
+     0.056,
+     0.386,
+     0.15
+    ],
+    "HoseInlet": [
+     0,
+     0.548,
+     -0.062
+    ],
+    "TrayOutlet": [
+     0.55,
+     0.56,
+     0.981
+    ]
+   },
+   "parts": {
+    "water_Stand": {
+     "label": "锁紧水罐支架",
+     "step": 0,
+     "at": [
+      0,
+      1.9
+     ],
+     "tracks": [
+      {
+       "type": "move",
+       "t": [
+        0,
+        0.55
+       ],
+       "from": [
+        0,
+        0.1,
+        0
+       ]
+      }
+     ],
+     "tools": [
+      {
+       "type": "wrench",
+       "at": [
+        [
+         -0.112,
+         0.016,
+         0.12
+        ]
+       ],
+       "axis": [
+        0,
+        1,
+        0
+       ],
+       "t": [
+        0.6,
+        0.92
+       ]
+      },
+      {
+       "type": "wrench",
+       "at": [
+        [
+         0.112,
+         0.016,
+         0.12
+        ]
+       ],
+       "axis": [
+        0,
+        1,
+        0
+       ],
+       "t": [
+        0.92,
+        1.24
+       ]
+      },
+      {
+       "type": "wrench",
+       "at": [
+        [
+         0.112,
+         0.016,
+         -0.12
+        ]
+       ],
+       "axis": [
+        0,
+        1,
+        0
+       ],
+       "t": [
+        1.24,
+        1.56
+       ]
+      },
+      {
+       "type": "wrench",
+       "at": [
+        [
+         -0.112,
+         0.016,
+         -0.12
+        ]
+       ],
+       "axis": [
+        0,
+        1,
+        0
+       ],
+       "t": [
+        1.56,
+        1.88
+       ]
+      }
+     ],
+     "mesh": "water_Stand",
+     "final": {
+      "position": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "quaternion": [
+       0,
+       0,
+       0,
+       1
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ]
+     },
+     "material": "FA_Body"
+    },
+    "water_StandBolt1": {
+     "parent": "water_Stand",
+     "step": 0,
+     "at": [
+      0.6,
+      0.92
+     ],
+     "tracks": [
+      {
+       "type": "screw",
+       "t": [
+        0.6,
+        0.92
+       ],
+       "axis": [
+        0,
+        1,
+        0
+       ],
+       "turns": 2.0,
+       "lift": 0.01
+      }
+     ],
+     "mesh": "water_StandBolt1",
+     "final": {
+      "position": [
+       -0.112,
+       0.012,
+       0.12
+      ],
+      "quaternion": [
+       0,
+       0,
+       0,
+       1
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ]
+     },
+     "material": "FA_Body"
+    },
+    "water_StandBolt2": {
+     "parent": "water_Stand",
+     "step": 0,
+     "at": [
+      0.92,
+      1.24
+     ],
+     "tracks": [
+      {
+       "type": "screw",
+       "t": [
+        0.92,
+        1.24
+       ],
+       "axis": [
+        0,
+        1,
+        0
+       ],
+       "turns": 2.0,
+       "lift": 0.01
+      }
+     ],
+     "mesh": "water_StandBolt2",
+     "final": {
+      "position": [
+       0.112,
+       0.012,
+       0.12
+      ],
+      "quaternion": [
+       0,
+       0,
+       0,
+       1
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ]
+     },
+     "material": "FA_Body"
+    },
+    "water_StandBolt3": {
+     "parent": "water_Stand",
+     "step": 0,
+     "at": [
+      1.24,
+      1.56
+     ],
+     "tracks": [
+      {
+       "type": "screw",
+       "t": [
+        1.24,
+        1.56
+       ],
+       "axis": [
+        0,
+        1,
+        0
+       ],
+       "turns": 2.0,
+       "lift": 0.01
+      }
+     ],
+     "mesh": "water_StandBolt3",
+     "final": {
+      "position": [
+       0.112,
+       0.012,
+       -0.12
+      ],
+      "quaternion": [
+       0,
+       0,
+       0,
+       1
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ]
+     },
+     "material": "FA_Body"
+    },
+    "water_StandBolt4": {
+     "parent": "water_Stand",
+     "step": 0,
+     "at": [
+      1.56,
+      1.88
+     ],
+     "tracks": [
+      {
+       "type": "screw",
+       "t": [
+        1.56,
+        1.88
+       ],
+       "axis": [
+        0,
+        1,
+        0
+       ],
+       "turns": 2.0,
+       "lift": 0.01
+      }
+     ],
+     "mesh": "water_StandBolt4",
+     "final": {
+      "position": [
+       -0.112,
+       0.012,
+       -0.12
+      ],
+      "quaternion": [
+       0,
+       0,
+       0,
+       1
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ]
+     },
+     "material": "FA_Body"
+    },
+    "water_CupShelf": {
+     "label": "挂上接杯台",
+     "step": 0,
+     "at": [
+      1.9,
+      2.5
+     ],
+     "tracks": [
+      {
+       "type": "move",
+       "t": [
+        1.9,
+        2.4
+       ],
+       "from": [
+        0,
+        0.05,
+        0.06
+       ]
+      }
+     ],
+     "mesh": "water_CupShelf",
+     "final": {
+      "position": [
+       0.0,
+       0.165,
+       0.1
+      ],
+      "quaternion": [
+       0,
+       0,
+       0,
+       1
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ]
+     },
+     "material": "FA_Body"
+    },
+    "water_Tank": {
+     "label": "放入储水罐",
+     "step": 1,
+     "at": [
+      2.5,
+      3.6
+     ],
+     "tracks": [
+      {
+       "type": "move",
+       "t": [
+        2.5,
+        3.4
+       ],
+       "from": [
+        0,
+        0.1,
+        0
+       ]
+      }
+     ],
+     "tools": [
+      {
+       "type": "hand",
+       "at": [
+        [
+         -0.15,
+         0.45,
+         0
+        ],
+        [
+         0.15,
+         0.45,
+         0
+        ]
+       ],
+       "axis": [
+        0,
+        1,
+        0
+       ],
+       "t": [
+        2.5,
+        3.4
+       ]
+      }
+     ],
+     "mesh": "water_Tank",
+     "final": {
+      "position": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "quaternion": [
+       0,
+       0,
+       0,
+       1
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ]
+     },
+     "material": "FA_Clear"
+    },
+    "water_TankFittings": {
+     "parent": "water_Tank",
+     "step": 0,
+     "mesh": "water_TankFittings",
+     "final": {
+      "position": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "quaternion": [
+       0,
+       0,
+       0,
+       1
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ]
+     },
+     "material": "FA_Body"
+    },
+    "water_Water": {
+     "parent": "water_Tank",
+     "step": 0,
+     "live": true,
+     "surface": [
+      0.322,
+      0.508
+     ],
+     "mesh": "water_Water",
+     "final": {
+      "position": [
+       0.0,
+       0.322,
+       0.0
+      ],
+      "quaternion": [
+       0,
+       0,
+       0,
+       1
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ]
+     },
+     "material": "FA_Water"
+    },
+    "water_Straps": {
+     "label": "扣紧罐身钢带",
+     "step": 1,
+     "at": [
+      3.6,
+      4.5
+     ],
+     "tracks": [
+      {
+       "type": "move",
+       "t": [
+        3.6,
+        4.05
+       ],
+       "from": [
+        0,
+        0.06,
+        0
+       ]
+      }
+     ],
+     "mesh": "water_Straps",
+     "final": {
+      "position": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "quaternion": [
+       0,
+       0,
+       0,
+       1
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ]
+     },
+     "material": "FA_Body"
+    },
+    "water_Latches": {
+     "parent": "water_Straps",
+     "step": 0,
+     "at": [
+      4.05,
+      4.45
+     ],
+     "tracks": [
+      {
+       "type": "turn",
+       "t": [
+        4.05,
+        4.4
+       ],
+       "axis": [
+        1,
+        0,
+        0
+       ],
+       "from": -1.9
+      }
+     ],
+     "tools": [
+      {
+       "type": "hand",
+       "at": [
+        [
+         -0.1,
+         0.345,
+         0.104
+        ]
+       ],
+       "axis": [
+        1,
+        0,
+        0
+       ],
+       "t": [
+        4.05,
+        4.4
+       ]
+      },
+      {
+       "type": "hand",
+       "at": [
+        [
+         0.1,
+         0.345,
+         0.104
+        ]
+       ],
+       "axis": [
+        1,
+        0,
+        0
+       ],
+       "t": [
+        4.05,
+        4.4
+       ]
+      }
+     ],
+     "mesh": "water_Latches",
+     "final": {
+      "position": [
+       0.0,
+       0.372,
+       0.0945
+      ],
+      "quaternion": [
+       0,
+       0,
+       0,
+       1
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ]
+     },
+     "material": "FA_Body"
+    },
+    "water_FilterCore": {
+     "label": "放入滤芯",
+     "step": 2,
+     "at": [
+      4.6,
+      5.3
+     ],
+     "tracks": [
+      {
+       "type": "move",
+       "t": [
+        4.6,
+        5.2
+       ],
+       "from": [
+        0,
+        0.1,
+        0
+       ]
+      }
+     ],
+     "tools": [
+      {
+       "type": "hand",
+       "at": [
+        [
+         0,
+         0.545,
+         0.03
+        ]
+       ],
+       "axis": [
+        0,
+        1,
+        0
+       ],
+       "t": [
+        4.6,
+        5.2
+       ]
+      }
+     ],
+     "mesh": "water_FilterCore",
+     "final": {
+      "position": [
+       0.0,
+       0.505,
+       0.03
+      ],
+      "quaternion": [
+       0,
+       0,
+       0,
+       1
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ]
+     },
+     "material": "FA_Body"
+    },
+    "water_FilterCap": {
+     "label": "旋紧滤盖",
+     "step": 2,
+     "at": [
+      5.3,
+      6.4
+     ],
+     "tracks": [
+      {
+       "type": "move",
+       "t": [
+        5.3,
+        5.6
+       ],
+       "from": [
+        0,
+        0.045,
+        0
+       ]
+      },
+      {
+       "type": "screw",
+       "t": [
+        5.6,
+        6.35
+       ],
+       "axis": [
+        0,
+        1,
+        0
+       ],
+       "turns": 1.75,
+       "lift": 0.018
+      }
+     ],
+     "tools": [
+      {
+       "type": "hand",
+       "at": [
+        [
+         0,
+         0.552,
+         0.03
+        ]
+       ],
+       "axis": [
+        0,
+        1,
+        0
+       ],
+       "t": [
+        5.3,
+        6.35
+       ]
+      }
+     ],
+     "mesh": "water_FilterCap",
+     "final": {
+      "position": [
+       0.0,
+       0.537,
+       0.03
+      ],
+      "quaternion": [
+       0,
+       0,
+       0,
+       1
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ]
+     },
+     "material": "FA_Body"
+    },
+    "water_Tap": {
+     "label": "旋入水龙头",
+     "step": 3,
+     "at": [
+      6.4,
+      7.5
+     ],
+     "tracks": [
+      {
+       "type": "screw",
+       "t": [
+        6.4,
+        7.45
+       ],
+       "axis": [
+        0,
+        0,
+        1
+       ],
+       "turns": 2.0,
+       "lift": 0.045
+      }
+     ],
+     "tools": [
+      {
+       "type": "spanner",
+       "at": [
+        [
+         0,
+         0.352,
+         0.1095
+        ]
+       ],
+       "axis": [
+        0,
+        0,
+        1
+       ],
+       "t": [
+        6.75,
+        7.45
+       ]
+      }
+     ],
+     "mesh": "water_Tap",
+     "final": {
+      "position": [
+       0.0,
+       0.352,
+       0.094
+      ],
+      "quaternion": [
+       0,
+       0,
+       0,
+       1
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ]
+     },
+     "material": "FA_Body"
+    },
+    "water_Lever": {
+     "parent": "water_Tap",
+     "step": 0,
+     "live": true,
+     "open": [
+      [
+       0,
+       1,
+       0
+      ],
+      1.5708
+     ],
+     "mesh": "water_Lever",
+     "final": {
+      "position": [
+       0.0,
+       0.379,
+       0.15
+      ],
+      "quaternion": [
+       0,
+       0,
+       0,
+       1
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ]
+     },
+     "material": "FA_Body"
+    },
+    "water_Hose": {
+     "label": "接好进水管",
+     "step": 3,
+     "at": [
+      7.5,
+      8.4
+     ],
+     "tracks": [
+      {
+       "type": "move",
+       "t": [
+        7.5,
+        8.2
+       ],
+       "from": [
+        0,
+        0.05,
+        0
+       ]
+      }
+     ],
+     "tools": [
+      {
+       "type": "hand",
+       "at": [
+        [
+         0,
+         0.548,
+         -0.062
+        ]
+       ],
+       "axis": [
+        0,
+        1,
+        0
+       ],
+       "t": [
+        7.7,
+        8.3
+       ]
+      }
+     ],
+     "mirror": true,
+     "mesh": "water_Hose",
+     "final": {
+      "position": [
+       0.0,
+       0.548,
+       -0.062
+      ],
+      "quaternion": [
+       0,
+       0,
+       0,
+       1
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ]
+     },
+     "material": "FA_Body"
+    },
+    "water_Rack": {
+     "label": "夹紧保险杠立架",
+     "step": 3,
+     "at": [
+      8.4,
+      9.6
+     ],
+     "tracks": [
+      {
+       "type": "move",
+       "t": [
+        8.4,
+        8.9
+       ],
+       "from": [
+        0,
+        0.08,
+        0
+       ]
+      }
+     ],
+     "tools": [
+      {
+       "type": "wrench",
+       "at": [
+        [
+         0.22,
+         0.002,
+         0.992
+        ]
+       ],
+       "axis": [
+        0,
+        0,
+        1
+       ],
+       "t": [
+        8.92,
+        9.25
+       ]
+      },
+      {
+       "type": "wrench",
+       "at": [
+        [
+         0.88,
+         0.002,
+         0.992
+        ]
+       ],
+       "axis": [
+        0,
+        0,
+        1
+       ],
+       "t": [
+        9.25,
+        9.58
+       ]
+      }
+     ],
+     "car": true,
+     "mesh": "water_Rack",
+     "final": {
+      "position": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "quaternion": [
+       0,
+       0,
+       0,
+       1
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ]
+     },
+     "material": "FA_Body"
+    },
+    "water_RackBolt1": {
+     "parent": "water_Rack",
+     "step": 0,
+     "at": [
+      8.92,
+      9.25
+     ],
+     "tracks": [
+      {
+       "type": "screw",
+       "t": [
+        8.92,
+        9.25
+       ],
+       "axis": [
+        0,
+        0,
+        1
+       ],
+       "turns": 2.0,
+       "lift": 0.01
+      }
+     ],
+     "mesh": "water_RackBolt1",
+     "final": {
+      "position": [
+       0.22,
+       0.002,
+       0.985
+      ],
+      "quaternion": [
+       0,
+       0,
+       0,
+       1
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ]
+     },
+     "material": "FA_Body"
+    },
+    "water_RackBolt2": {
+     "parent": "water_Rack",
+     "step": 0,
+     "at": [
+      9.25,
+      9.58
+     ],
+     "tracks": [
+      {
+       "type": "screw",
+       "t": [
+        9.25,
+        9.58
+       ],
+       "axis": [
+        0,
+        0,
+        1
+       ],
+       "turns": 2.0,
+       "lift": 0.01
+      }
+     ],
+     "mesh": "water_RackBolt2",
+     "final": {
+      "position": [
+       0.88,
+       0.002,
+       0.985
+      ],
+      "quaternion": [
+       0,
+       0,
+       0,
+       1
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ]
+     },
+     "material": "FA_Body"
+    },
+    "water_Tray": {
+     "parent": "water_Rack",
+     "label": "挂好接水槽",
+     "step": 3,
+     "at": [
+      9.6,
+      10.6
+     ],
+     "tracks": [
+      {
+       "type": "move",
+       "t": [
+        9.6,
+        10.2
+       ],
+       "from": [
+        0,
+        0.05,
+        0.03
+       ]
+      }
+     ],
+     "live": true,
+     "open": [
+      [
+       1,
+       0,
+       0
+      ],
+      0.0
+     ],
+     "stow": [
+      [
+       1,
+       0,
+       0
+      ],
+      1.53
+     ],
+     "mesh": "water_Tray",
+     "final": {
+      "position": [
+       0.55,
+       0.59,
+       0.965
+      ],
+      "quaternion": [
+       0,
+       0,
+       0,
+       1
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ]
+     },
+     "material": "FA_Body"
+    },
+    "water_TrayFilm": {
+     "parent": "water_Tray",
+     "step": 0,
+     "live": true,
+     "mesh": "water_TrayFilm",
+     "final": {
+      "position": [
+       0.55,
+       0.59,
+       0.965
+      ],
+      "quaternion": [
+       0,
+       0,
+       0,
+       1
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ]
+     },
+     "material": "FA_Water"
+    },
+    "water_Brace": {
+     "parent": "water_Rack",
+     "step": 0,
+     "at": [
+      9.6,
+      10.6
+     ],
+     "live": true,
+     "brace": {
+      "pin": [
+       0.00365,
+       0.12907
+      ],
+      "post": -0.02,
+      "length": 0.3,
+      "foot": -0.2567
+     },
+     "mesh": "water_Brace",
+     "final": {
+      "position": [
+       0.55,
+       0.59365,
+       1.09407
+      ],
+      "quaternion": [
+       0,
+       0,
+       0,
+       1
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ]
+     },
+     "material": "FA_Body"
+    },
+    "water_Collar": {
+     "parent": "water_Rack",
+     "step": 0,
+     "at": [
+      9.6,
+      10.6
+     ],
+     "live": true,
+     "mesh": "water_Collar",
+     "final": {
+      "position": [
+       0.55,
+       0.3333,
+       0.945
+      ],
+      "quaternion": [
+       0,
+       0,
+       0,
+       1
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ]
+     },
+     "material": "FA_Body"
+    },
+    "water_Cup": {
+     "step": 0,
+     "live": true,
+     "cup": true,
+     "mesh": "water_Cup",
+     "final": {
+      "position": [
+       0.0,
+       0.1735,
+       0.198
+      ],
+      "quaternion": [
+       0,
+       0,
+       0,
+       1
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ]
+     },
+     "material": "FA_Body"
+    },
+    "water_CupWater": {
+     "parent": "water_Cup",
+     "step": 0,
+     "live": true,
+     "cup": true,
+     "mesh": "water_CupWater",
+     "final": {
+      "position": [
+       0.0,
+       0.1735,
+       0.198
+      ],
+      "quaternion": [
+       0,
+       0,
+       0,
+       1
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ]
+     },
+     "material": "FA_Water"
+    },
+    "water_Stream": {
+     "step": 0,
+     "live": true,
+     "mesh": "water_Stream",
+     "final": {
+      "position": [
+       0.0,
+       0.296,
+       0.198
+      ],
+      "quaternion": [
+       0,
+       0,
+       0,
+       1
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ]
+     },
+     "material": "FA_Water"
+    }
+   }
+  },
+  "tool": {
+   "mountOnWagon": [
+    0,
+    0,
+    0
+   ],
+   "seconds": 0,
+   "anchors": {},
+   "parts": {
+    "tool_Socket": {
+     "step": 0,
+     "mesh": "tool_Socket",
+     "final": {
+      "position": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "quaternion": [
+       0,
+       0,
+       0,
+       1
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ]
+     },
+     "material": "FA_Body"
+    },
+    "tool_Spanner": {
+     "step": 0,
+     "mesh": "tool_Spanner",
+     "final": {
+      "position": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "quaternion": [
+       0,
+       0,
+       0,
+       1
+      ],
+      "scale": [
+       1,
+       1,
+       1
+      ]
+     },
+     "material": "FA_Body"
+    }
+   }
+  }
+ },
+ "materialSlots": {
+  "FA_Linen": "homeColors.linen, set through linenMat.color; texture alpha is the dye mask",
+  "FA_Body": "shared painted atlas",
+  "FA_Clear": "frosted tank",
+  "FA_Water": "water",
+  "FA_Glow": "heating wire, driven by utilities.heat",
+  "FA_Lamp": "heater indicator, driven by utilityGauges.heater"
+ }
+}

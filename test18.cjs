@@ -14,7 +14,7 @@ const THREE={...T,WebGLRenderer:class{constructor(){this.shadowMap={};this.domEl
  for(let i=0;i<imgs.length;i++){let im=await loadImage(imgs[i]);im.decode=async()=>{};Object.defineProperty(im,'naturalWidth',{value:im.width});Object.defineProperty(im,'naturalHeight',{value:im.height});elements[['atlas','sky','tex'][i]]=im}
  let src=scripts[2].replace(/init\(\)\.catch\(e=>\{\$\('start'\)\.textContent='无法载入场景';console\.error\(e\)\}\)/,'')
  await eval('(async()=>{'+src+`
- if(process.env.W07_FAIL)w7Tick=()=>{throw Error('forced replacement failure')};if(process.env.WG_FAIL)wgMeshes=async()=>{throw Error('forced decode failure')};if(process.env.LANDSCAPE_FAIL)rlLoad=async()=>{throw Error('forced landscape decode failure')};await init();if($('start').disabled)throw Error('init');
+ if(process.env.W07_FAIL)w7Tick=()=>{throw Error('forced replacement failure')};if(process.env.WG_FAIL)wgMeshes=async()=>{throw Error('forced decode failure')};if(process.env.LANDSCAPE_FAIL)rlLoad=async()=>{throw Error('forced landscape decode failure')};if(process.env.FURNITURE_FAIL==='decode')faLoad=async()=>{throw Error('forced furniture decode failure')};if(process.env.FURNITURE_FAIL==='install')faLayout=()=>{throw Error('forced furniture install failure')};await init();if($('start').disabled)throw Error('init');
  console.log('initialized',scene.children.length);if(!process.env.WG_FAIL){if(WG.error)throw WG.error;if(Object.keys(WG.objects).length<20)throw Error('WG mesh count');console.log('art loaded',Object.keys(WG.objects).length,'meshes')}else{if(!WG.error||WG.root.parent)throw Error('fallback failed');console.log('fallback active')}
  function ok(x,m){if(!x)throw Error(m)}
  if(process.env.LANDSCAPE_FAIL)ok(!RL.ok&&RL.error&&land.children.length>0,'independent landscape fallback')
@@ -28,6 +28,8 @@ const THREE={...T,WebGLRenderer:class{constructor(){this.shadowMap={};this.domEl
   console.log('landscape textures, meshes, collisions and random stream OK')
  }
  if(!process.env.WG_FAIL&&!process.env.W07_FAIL){ok(W07.ok,'W07 load '+W07.error);console.log('W07 loaded',Object.keys(W07.parts).length)}else ok(!W07.ok,'W07 fallback');
+ if(process.env.WG_FAIL||process.env.FURNITURE_FAIL){ok(!FA.ok&&FA.error&&homeParts.waterInstalled.children.every(g=>!g.userData.fa)&&homeParts.waterInstalled.children.length>=4&&lifeCup.children.length===3&&linenMat.name!=='FA_linen','independent furniture fallback');console.log('furniture fallback active')}
+ else{ok(FA.ok,'furniture art '+FA.error);console.log('furniture parts',FA_IDS.map(id=>id+' '+Object.keys(FA.nodes[id]).length).join(', '))}
  sampleWhitegrass();ok(campSample&&mode==='walk'&&canStand(walkPos.x,walkPos.z)&&!filmFound&&!tapeFound,'direct art exploration');campSample=false;d=0;wagon.position.set(route(0),.012,0);seen=false;weatherAge=-1;stopped=false;mode='cover';resetWeather(52);begin();clock=7;seat();transfer=null;
  camera();inspectInstruments();ok(glassHUD.visible&&glassHUD.parent===wagon,'default world-space HUD');ok($('vitals').hidden,'no first-person floating diagnostics');
  cam.updateMatrixWorld(true);wagon.updateMatrixWorld(true);let ndc=glassHUD.getWorldPosition(V()).project(cam);ok(abs(ndc.x)<.85&&abs(ndc.y)<.85&&ndc.z<1,'HUD in windshield view '+ndc.toArray());
