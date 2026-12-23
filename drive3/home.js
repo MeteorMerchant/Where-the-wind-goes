@@ -8,7 +8,7 @@ const plans=[
  {id:'lamp',name:'暖光灯',material:'12V 灯和备用电池',cost:'1 组灯和备用电池',desc:'独立小电池驱动的暖光灯，安装后可手动开关。',x:21.4,z:-207.4}
 ]
 function underRoof(x,z){
- return (abs(x)<5.65&&z>-5.25&&z<12.1)||(x>5.15&&x<21.1&&z>-195.1&&z< -184.9)||(x>6.52&&x<23.48&&z< -199.3&&z> -210.15)
+ return (abs(x)<5.65&&z>-5.25&&z<12.1)||(x>5.15&&x<21.1&&z>-195.1&&z< -184.9)||(x>6.52&&x<23.48&&z< -199.3&&z> -210.15)||extraRoof(x,z)
 }
 function shelterState(){
  const inCar=mode!=='walk',p=inCar?wagon.position:walkPos,covered=underRoof(p.x,p.z)
@@ -90,7 +90,7 @@ function homeScene(){
  $('continueHome').hidden=!checkpoint
  updateHomeUI()
 }
-function validCheckpoint(c){return !!c&&c.v===1&&Number.isFinite(c.fuel)&&Number.isFinite(c.integrity)&&Number.isFinite(c.warmth)&&Number.isFinite(c.weatherAge)&&typeof c.fixed==='boolean'&&c.stash&&c.built}
+function validCheckpoint(c){return !!c&&(c.v===1||c.v===2)&&Number.isFinite(c.fuel)&&Number.isFinite(c.integrity)&&Number.isFinite(c.warmth)&&Number.isFinite(c.weatherAge)&&typeof c.fixed==='boolean'&&c.stash&&c.built}
 function setFurnishing(id){
  built[id]=true;homeParts[id+'Installed'].visible=true
  if(id==='bed')rearBench.visible=false
@@ -202,17 +202,17 @@ function focusHome(){
  cam.lookAt(wagon.localToWorld(V(.02,.82,1.40)));cam.fov=72;cam.updateProjectionMatrix()
 }
 function saveCamp(){
- if(campSample||d<180.86||!seen)return
- let c={v:1,d:181,x:wagon.position.x,yaw:wagon.rotation.y,weatherAge,weatherSeed,warmth,fuel,integrity,fixed,filmFound,tapeFound,stash:{...stash},built:{...built},rested,lampOn}
+ if(campSample||routeSample||d<180.85||!seen)return
+ let c={v:2,d,leg,branch,discovered:{...discovered},notes:{...notes},x:wagon.position.x,yaw:wagon.rotation.y,weatherAge,weatherSeed,warmth,fuel,integrity,fixed,filmFound,tapeFound,stash:{...stash},built:{...built},rested,lampOn}
  try{localStorage.setItem(HOME_KEY,JSON.stringify(c));checkpoint=c}catch{}
 }
 function resumeCamp(){
  if(!validCheckpoint(checkpoint))return
- let c=checkpoint;begin();d=181;wagon.position.set(Number.isFinite(c.x)?c.x:7.05,.012,-181);wagon.rotation.y=Number.isFinite(c.yaw)?c.yaw:0;seen=true;stopped=true;clock=7;weatherAge=c.weatherAge;resetWeather(Number.isFinite(c.weatherSeed)?c.weatherSeed:weatherSeed);warmth=clamp(c.warmth,0,100);fuel=clamp(c.fuel,0,45);integrity=clamp(c.integrity,1,100)
+ let c=checkpoint;begin();leg=c.v===2?clamp(Number(c.leg)||0,0,2):0;branch=['north','water'].includes(c.branch)?c.branch:'';if(leg===2&&!branch)leg=1;d=c.v===2?clamp(Number(c.d)||181,181,nextStop()):181;discovered={west:true,white:true,...(c.discovered||{})};notes={...(c.notes||{})};wagon.position.set(Number.isFinite(c.x)?c.x:7.05,.012,-d);wagon.rotation.y=Number.isFinite(c.yaw)?c.yaw:0;seen=true;stopped=true;clock=7;weatherAge=c.weatherAge;resetWeather(Number.isFinite(c.weatherSeed)?c.weatherSeed:weatherSeed);warmth=clamp(c.warmth,0,100);fuel=clamp(c.fuel,0,45);integrity=clamp(c.integrity,1,100)
  filmFound=!!c.filmFound;tapeFound=!!c.tapeFound;spare.visible=!filmFound;tape.visible=!tapeFound
  if(c.fixed){fixed=complete=true;broken.visible=false;repaired.visible=true;film.scale.z=1;film.position.z=0;repairRoll.visible=false;for(let g of seal)g.visible=true}
  for(let p of plans){if(c.built[p.id])setFurnishing(p.id);else if(c.stash[p.id])stash[p.id]=true;homeParts[p.id].visible=!stash[p.id]&&!built[p.id]}
- rested=!!c.rested;lampOn=c.lampOn!==false;homeLight.intensity=lampOn?3.2:0;mode='rear';head=tilt=0;transfer=null;buttons();homeLookUntil=clock+10;say('回到白草坡营地。上一次整理的物品还在。',4)
+ rested=!!c.rested;lampOn=c.lampOn!==false;homeLight.intensity=lampOn?3.2:0;mode='rear';head=tilt=0;transfer=null;buttons();homeLookUntil=clock+10;say('回到'+locatedName()+'。图册和上一次整理的物品还在。',4)
 }
 $('menuHome').onclick=openHome
 $('homeClose').onclick=()=>$('homeDialog').close()

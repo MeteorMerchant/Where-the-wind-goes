@@ -72,7 +72,7 @@ function ranges(){
  let positions=[]
  for(let j=0;j<=42;j++)for(let i=0;i<=500;i++){
  let a=i/500*PI*2,r=j/42,u=sin(a),v=cos(a)
- let x=u*(base+r*(ring?126:70)),z=v*(base+153+r*(ring?145:97))-102
+ let x=u*(base+r*(ring?126:70)),z=v*(base+337+r*(ring?145:97))-235
  let h=0
  for(let k=0;k<6;k++){
  let scale=2**k
@@ -208,3 +208,4 @@ function summer(){
  }
  crown.finish();meadow.finish();daisy.finish()
 }
+

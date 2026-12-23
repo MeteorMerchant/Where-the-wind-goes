@@ -4,6 +4,6 @@ const read=f=>fs.readFileSync(f,'utf8')
 fs.mkdirSync('../outputs',{recursive:true})
 let page=read('page.html').replace('/*CONTROL*/',()=>read('controls.css'))
 for(let name of ['sky','atlas','materials','main'])page=page.replace('@'+name+'@',()=>read((name==='main'?'../work/':'')+name+'.txt').trim())
-page=page.replace('/*THREE*/',()=> '/*'+read('LICENSE')+'*/\n'+read('three.min.js')).replace('/*GAME*/',()=>['base','art','land','station','car','driver','repair','weather','home','instruments','game'].map(k=>read(k+'.js')).join('\n'))
-fs.writeFileSync('../outputs/风过旷野-云墙与仪表.html',page)
+page=page.replace('/*THREE*/',()=> '/*'+read('LICENSE')+'*/\n'+read('three.min.js')).replace('/*GAME*/',()=>['base','art','land','station','regions','car','driver','repair','weather','home','instruments','route','game'].map(k=>read(k+'.js')).join('\n'))
+fs.writeFileSync('../outputs/风过旷野-旧图新路.html',page)
 

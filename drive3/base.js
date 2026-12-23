@@ -79,9 +79,9 @@ function landscape(){
  let geo=new T.SphereGeometry(510,80,48),uv=geo.attributes.uv
  for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)-.064,clamp((uv.getY(i)-.5)*1.94+.03))
  let sky=mesh(scene,geo,new T.MeshBasicMaterial({map:skyTex,side:T.BackSide,fog:false}),0,0,0);sky.castShadow=sky.receiveShadow=false;scene.userData.sky=sky;scene.userData.clouds=skyTex
- let grass=box(land,surface(2,0xdfd492,73,88),0,-.154,-125,500,.27,600);grass.castShadow=false
+ let grass=box(land,surface(2,0xdfd492,73,88),0,-.154,-255,500,.27,900);grass.castShadow=false
  const asphalt=pavement(false),rock=pavement(true)
- for(let d=-177;d<401;d+=3){
+ for(let d=-177;d<300;d+=3){
  let x=route(d),x2=route(d+3),mx=(x+x2)/2,ang=-Math.atan2(x2-x,3),len=Math.hypot(3,x2-x)
  function strip(c,y,w,l,offset){
  let verts=[]
@@ -92,7 +92,7 @@ function landscape(){
  strip(asphalt,.008,8.94,len+.18,0)
  }
  box(land,rock,14,-.044,-194,23,.11,43)
- for(let d=-24;d<380;d+=28){
+ for(let d=-24;d<300;d+=28){
  let x=route(d)-6,nx=route(d+28)-6
  obstacles.push([x-.35,x+.35,-d-.35,-d+.35])
  cylinder(land,wood,x,3.9,-d,.115,7.8,12)
@@ -136,3 +136,4 @@ function rockShelter(){
  oval(b,0xd9e6ec,x,.013,z,r,r*.76,r)}
  batch(b)
 }
+
