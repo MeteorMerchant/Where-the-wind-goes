@@ -5,9 +5,9 @@ try{
 const page=await browser.newPage({viewport:{width:1000,height:562}})
 const errors=[]
 page.on('pageerror',e=>{console.log(e.message);errors.push(e.message)});page.on('console',m=>{if(m.type()==='error')console.log(m.text().slice(0,430));if(m.type()==='error'||m.text().includes('GL_INVALID'))errors.push(m.text().slice(0,180))})
-await page.goto(require('url').pathToFileURL(path.resolve('outputs/风过旷野-云隙.html')).href)
+await page.goto(require('url').pathToFileURL(path.resolve('outputs/风过旷野-红衣旅人.html')).href)
 await page.waitForSelector('#start:enabled',{timeout:20000});await page.click('#start')
-async function shot(id,s){await page.evaluate(s);await page.waitForTimeout(440);await page.screenshot({path:'outputs/v7'+id+'.jpg',quality:90,timeout:12000})}
+async function shot(id,s){await page.evaluate(s);await page.waitForTimeout(440);await page.screenshot({path:'outputs/v8'+id+'.jpg',quality:90,timeout:12000})}
 console.log(await page.evaluate(()=>{
  // Test the path in both directions against the actual batched seat and shell triangles.
  clock=7;camera()
@@ -99,3 +99,4 @@ if(errors.length)throw Error(errors[0])
 console.log(await page.evaluate(()=>[mode,renderer.domElement.width,renderer.domElement.height]))
 }finally{await browser.close()}
 })()
+

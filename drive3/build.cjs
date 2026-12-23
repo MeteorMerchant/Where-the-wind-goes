@@ -5,4 +5,5 @@ fs.mkdirSync('../outputs',{recursive:true})
 let page=read('page.html').replace('/*CONTROL*/',()=>read('controls.css'))
 for(let name of ['sky','atlas','materials','main'])page=page.replace('@'+name+'@',()=>read((name==='main'?'../work/':'')+name+'.txt').trim())
 page=page.replace('/*THREE*/',()=> '/*'+read('LICENSE')+'*/\n'+read('three.min.js')).replace('/*GAME*/',()=>['base','art','land','station','car','driver','repair','game'].map(k=>read(k+'.js')).join('\n'))
-fs.writeFileSync('../outputs/风过旷野-云隙.html',page)
+fs.writeFileSync('../outputs/风过旷野-红衣旅人.html',page)
+

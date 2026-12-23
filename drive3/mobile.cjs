@@ -3,7 +3,7 @@ const fs=require('fs'),sharp=require('sharp'),path=require('path')
 async function main(){
  const dest=path.resolve(process.argv[2]||'outputs/mobile')
  fs.mkdirSync(dest,{recursive:true})
- let page=fs.readFileSync(path.join(__dirname,'../outputs/风过旷野-云隙.html'),'utf8')
+ let page=fs.readFileSync(path.join(__dirname,'../outputs/风过旷野-红衣旅人.html'),'utf8')
  let i=0
  for(let m of page.matchAll(/src="(data:image\/[^"]+)"/g)){
  i++
@@ -12,6 +12,7 @@ async function main(){
  }
  if(i!==4)throw Error('missing art')
  fs.writeFileSync(path.join(dest,'index.html'),page)
- fs.writeFileSync(path.join(__dirname,'../outputs/风过旷野-云隙轻量版.html'),page)
+ fs.writeFileSync(path.join(__dirname,'../outputs/风过旷野-红衣旅人轻量版.html'),page)
 }
 main().catch(e=>{console.error(e);process.exitCode=1})
+

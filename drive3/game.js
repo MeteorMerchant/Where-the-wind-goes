@@ -47,7 +47,7 @@ function audio(){
 }
 function updateAudio(){
  if(!ac)return
- let t=ac.currentTime,on=!muted&&!document.hidden&&!$('dialog').open
+ let t=ac.currentTime,on=!muted&&!document.hidden&&!$('dialog').open&&!studioOpen
  music.gain.setTargetAtTime(on?.085:0,t,.18)
  if(on&&t>=nextBeat){
  let chord=[[50,57,61,64,66],[47,54,57,62,66],[43,50,54,57,59],[45,52,55,59,62]][Math.floor(beat/8)%4]
@@ -179,7 +179,7 @@ function camera(){
  view.visible=driving;outside.visible=mode==='walk'||third
  pilot.visible=third
  for(let eye of eyes)eye.scale.y=.08+.92*ease(abs(clock%4.85-2.4)/.099)
- gaze.rotation.y=turn*.18;gaze.rotation.x=.035*sin(clock*1.6)+.19*sin(shift*PI)
+ gaze.rotation.y=turn*.18;gaze.rotation.x=.035*sin(clock*1.6)+.19*sin(shift*PI);gaze.getObjectByName('ponytail').rotation.z=turn*.09+.02*sin(clock*2.4)
  let fov=third?mix(32,51,ease((boom-3.2)/3)):mode==='walk'?65:68
  if(cam.fov!==fov){cam.fov=fov;cam.updateProjectionMatrix()}
  for(let tire of tires)tire.rotation.x=-travel/.35
@@ -228,6 +228,7 @@ let elapsed=.016,previous=0,prevMode='',lastInfo=''
 function frame(ms){
  requestAnimationFrame(frame)
  let dt=min(.055,(ms-previous)/1000);previous=ms
+ if(studioOpen){paintStudio(ms);return}
  if(document.hidden||mode==='cover'||$('dialog').open)return
  elapsed=dt;clock+=dt
  if(clock>messageEnd)$('msg').hidden=true
@@ -247,7 +248,8 @@ function frame(ms){
 }
 async function init(){
  await Promise.all([$('sky').decode(),$('tex').decode(),$('atlas').decode()])
- landscape();station();car();repairProps();preparePrint();pose(0,0);wagon.position.x=route(0);camera();renderer.render(scene,cam)
+ landscape();station();car();studioInput();repairProps();preparePrint();pose(0,0);wagon.position.x=route(0);camera();renderer.render(scene,cam)
  $('start').disabled=false;$('start').textContent='▶　开始旅程';requestAnimationFrame(frame)
 }
 init().catch(e=>{$('start').textContent='无法载入场景';console.error(e)})
+

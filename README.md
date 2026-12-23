@@ -1,12 +1,14 @@
 # 风过旷野 · Where the Wind Goes
 
-## v0.7.0 云隙
+## v0.8.0 红衣旅人
 
 手机浏览器横屏试玩，使用触控方向键与油门，也可开启巡航。下车后用左侧摇杆走动，拖动画面转头。轻量版 play.html 使用内嵌 WebP，可在完成桌面版打包并安装 sharp 后执行 `node drive3/mobile.cjs` 重新生成 outputs/mobile/index.html。
 
-在仓库根目录执行 `node drive3/build.cjs`，然后在启用 WebGL 的桌面 Chrome 或 Edge 中打开 `outputs/风过旷野-云隙.html`。只需 Node.js 即可打包，运行游戏时无需联网。渲染库 Three.js r159 的 MIT 许可在 `drive3/LICENSE`，打包时也会写入 HTML。
+开场或暂停菜单的「角色预览」可旋转检查与游戏内完全相同的实时三维角色模型。近看与半身可切换，返回后原旅程继续。角色网格、眼睑、发束和服装由 drive3/driver.js 构建。
 
-上车后按 **V** 切换车内与第三人称，按住鼠标拖动可环绕观察，滚轮调整跟车距离。按 **H** 隐藏或显示界面。按 **G** 循环切换像素、柔绘、精细三档，场景绘制宽度上限分别为 1536、1728、2560 像素，实际分辨率也受窗口尺寸和高度上限影响。默认使用精细。上一版可在 `archive/v0.6.0` 分支回溯。
+在仓库根目录执行 `node drive3/build.cjs`，然后在启用 WebGL 的桌面 Chrome 或 Edge 中打开 `outputs/风过旷野-红衣旅人.html`。只需 Node.js 即可打包，运行游戏时无需联网。渲染库 Three.js r159 的 MIT 许可在 `drive3/LICENSE`，打包时也会写入 HTML。
+
+上车后按 **V** 切换车内与第三人称，按住鼠标拖动可环绕观察，滚轮调整跟车距离。按 **H** 隐藏或显示界面。按 **G** 循环切换像素、柔绘、精细三档，场景绘制宽度上限分别为 1536、1728、2560 像素，实际分辨率也受窗口尺寸和高度上限影响。默认使用精细。上一版可在 `archive/v0.7.0` 分支回溯。
 
 地形、草丛、树冠和路面在 `drive3/land.js` 构建，车内外与后视镜在 `drive3/car.js` 中，维修间在 `drive3/station.js` 中。三维视差与手绘贴图、植被透明面片结合，最后通过 `drive3/art.js` 的深度描边、色阶和纸纹处理。车内换座镜头经中央过道移动，上下车直接切换视点。
 
@@ -48,3 +50,4 @@
 Git 备份恢复方式为 `git clone wind-road.bundle wind-road`。如需查看旧版本，进入恢复的目录后运行 `git switch --detach v0.1.0`。旧版本构建前需创建 outputs 目录。使用 `git switch main` 返回当前版本。
 
 本项目的场景与驾驶舱为生成式美术素材。背景音乐和环境声使用 Web Audio 实时合成。
+
