@@ -1,6 +1,6 @@
 const broken=group(wagon,.891,1.185,1.05),repaired=group(wagon,.891,1.185,1.05),wheel=group(wagon,-.41,.89,-.465),gear=group(wagon,.015,.48,-.24)
 const arms=[],skin=0xe9a77a,red=0xb93023,trim=0x303d43
-let fuelNeedle,needle,cloth,shifter,rearBench,frontWipers=[]
+let needle,cloth,shifter,rearBench,frontWipers=[]
 const tires=[],pilot=group(wagon),roofFittings=group(wagon)
 const mirrorBuffer=new T.WebGLRenderTarget(576,168),mirrorCam=new T.PerspectiveCamera(23,384/112,.05,790)
 const silver=new T.MeshBasicMaterial({map:mirrorBuffer.texture,color:0xcbd9e4})
@@ -36,16 +36,31 @@ function car(){
  box(shell,gold,0,.61,0,1.86,.57,4.25)
  rounded(shell,gold,0,1.56,.38,1.83,.09,3.13,.04)
  box(shell,0xb6a487,0,1.514,.38,1.73,.03,3.03)
- // Rubber seals and daylight reflected in the intact windows.
- let pane=new T.MeshBasicMaterial({color:0x98cfe8,transparent:true,opacity:.053,side:T.DoubleSide,depthWrite:false})
+ // One shared aperture for glass and rubber: no detached rectangles.
+ const pane=new T.MeshBasicMaterial({color:0xaad8df,transparent:true,opacity:.095,side:T.DoubleSide,depthWrite:false})
+ const apertures={front:[[-.85,.93,-1.23],[.85,.93,-1.23],[.85,1.49,-.965],[-.85,1.49,-.965]],
+ rear:[[-.85,.93,2.04],[.85,.93,2.04],[.85,1.49,1.90],[-.85,1.49,1.90]]}
+ function glaze(name,pts,intact=true){
+  const g=new T.BufferGeometry()
+  g.setAttribute('position',new T.Float32BufferAttribute(pts.flat(),3))
+  g.setAttribute('uv',new T.Float32BufferAttribute([0,0,1,0,1,1,0,1],2));g.setIndex([0,1,2,0,2,3]);g.computeVertexNormals()
+  if(intact){const m=mesh(shell,g,pane,0,0,0);m.name='glass-'+name;m.castShadow=m.receiveShadow=false}
+  for(let j=0;j<4;j++){
+   rod(shell,0x35413f,pts[j],pts[(j+1)%4],.028,8)
+   rod(shell,0x656e60,pts[j].map((v,k)=>v+(k===1?.005:0)),pts[(j+1)%4].map((v,k)=>v+(k===1?.005:0)),.008,6)
+  }
+ }
+ glaze('front',apertures.front);glaze('rear',apertures.rear)
  for(let s of [-1,1]){
- let x=s*.906
+ let x=s*.891
+ glaze('front-side-'+s,[[x,.93,-1.23],[x,.93,.30],[x,1.49,.30],[x,1.49,-.965]])
+ glaze('rear-side-'+s,[[x,.895,.43],[x,.895,1.67],[x,1.475,1.67],[x,1.475,.43]],s<0)
+ // Fill the solid B/C-pillar margins between door openings and roof.
+ box(shell,gold,x,1.19,.365,.085,.60,.13)
+ box(shell,gold,x,1.19,1.705,.085,.60,.085)
  for(let z of [-.316,1.02]){
- if(z<0||s<0)box(shell,pane,x,1.2,z,.008,.54,1.21).castShadow=false
- for(let y of [.944,1.46])box(shell,black,x,y,z,.036,.026,1.21)
- for(let i of [-1,1])box(shell,black,x,1.2,z+i*.613,.036,.53,.025)
- box(outside,trim,x*1.03,.655,z+.607,.01,.507,.014)
- box(outside,chrome,x*1.045,.78,z+.387,.024,.044,.178)
+ box(outside,trim,x*1.05,.655,z+.607,.01,.507,.014)
+ box(outside,chrome,x*1.065,.78,z+.387,.024,.044,.178)
  box(inside,trim,s*.81,.65,z,.025,.18,1.076)
  }
  box(outside,trim,s*.939,.509,0,.021,.053,4.16)
@@ -59,17 +74,13 @@ function car(){
  box(outside,0xf7aa49,s*.716,.724,2.174,.347,.056,.013)
  box(outside,chrome,s*.716,.611,2.174,.347,.023,.013)
  }
- face(shell,pane,0,1.205,1.961,1.734,.581).rotation.x=-.238
  for(let i of [-1,1]){
- rod(shell,black,[i*.838,.929,2.044],[i*.838,1.47,1.912],.019)
  box(outside,trim,i*.82,1.557,.39,.025,.022,3.068)
  box(outside,chrome,i*.935,.879,.12,.021,.024,3.891)
  box(outside,black,i*.875,.413,2.222,.106,.129,.043)
  for(let j=0;j<2;j++)box(outside,chrome,i*.741,.654+j*.058,2.181,.331,.008,.014)
  }
  box(outside,black,.25,.99,2.033,.56,.016,.024).rotation.z=.079
- box(shell,black,0,1.473,1.895,1.77,.04,.036)
- box(shell,black,0,.929,2.04,1.77,.034,.036)
  box(outside,chrome,0,.808,2.138,.49,.042,.078)
  box(outside,black,0,.919,2.069,.84,.019,.019).rotation.z=.095
  for(let i=0;i<5;i++)box(outside,chrome,0,.571+i*.052,-2.169,.989,.01,.015)
@@ -94,8 +105,8 @@ function car(){
  for(let dir of [-1,1]){
  let x=dir*.894
  for(let z of [.28,1.735])box(shell,gold,x,1.2,z,.085,.68,.092)
- rod(shell,gold,[x,.85,-1.265],[x,1.56,-.93],.057)
- rod(shell,gold,[x,.85,2.045],[x,1.56,1.88],.071)
+ rod(shell,gold,[x,.905,-1.245],[x,1.51,-.955],.052)
+ rod(shell,gold,[x,.905,2.05],[x,1.51,1.89],.055)
  box(shell,black,x,.913,.3,.074,.04,3.32)
  box(shell,gold,x*1.044,.74,0,.021,.038,4.12)
  box(shell,chrome,x*1.053,.81,.074,.036,.038,.21)
@@ -197,7 +208,7 @@ function car(){
  // Torn right rear window: uneven shards, radiating fractures and tape.
  let glass=new T.MeshBasicMaterial({color:0xa6d4db,transparent:true,opacity:.53,side:T.DoubleSide,depthWrite:false})
  for(let j=0;j<26;j++){
- let pt=(k,outer)=>{let a=k/26*2*PI,y=sin(a),z=cos(a),f=outer?1/max(abs(y),abs(z)):.41+.43*abs(sin((k%26)*5.031));return [0,y*.284*f,z*.573*f]}
+ let pt=(k,outer)=>{let a=k/26*2*PI,y=sin(a),z=cos(a),f=outer?1/max(abs(y),abs(z)):.41+.43*abs(sin((k%26)*5.031));return [0,y*.29*f,z*.62*f]}
  let A=pt(j,true),B=pt(j+1,true),C=pt(j+1,false),D=pt(j,false)
  let b=new T.BufferGeometry();b.setAttribute('position',new T.Float32BufferAttribute([...A,...B,...C,...A,...C,...D],3))
  mesh(broken,b,glass,0,0,0).castShadow=false;rod(broken,0xe8f8fc,D,C,.004)
@@ -215,20 +226,20 @@ function car(){
  repaired.visible=false
  rounded(inside,paint(0,0x9996ab,3,1),0,.736,-.823,1.76,.38,.381)
  box(inside,wood,0,.8,-.622,1.69,.157,.023)
- box(inside,black,-.41,.91,-.669,.59,.217,.13)
- for(let x of [-.54,-.286]){
- let dial=group(inside,x,.908,-.593)
- face(dial,paint(5),0,0,.006,.192,.192)
- ring(dial,chrome,0,0,.008,.094,.003)
- for(let k=0;k<=22;k++){let a=(k/22-.5)*4.56
- box(dial,0xf5d5a2,.076*sin(a),.076*cos(a),.003,.0028,k%2?.009:.017,.004).rotation.z=-a}
- }
- label(inside,'km/h',-.54,.863,-.580,.074,.020,'#19212b','#dacab1',64)
- label(inside,'FUEL',-.286,.863,-.580,.074,.020,'#19212b','#dacab1',64)
- label(inside,'E',-.347,.873,-.579,.022,.021,'#19212b','#e2ab80',64)
- label(inside,'F',-.225,.873,-.579,.022,.021,'#19212b','#dacab1',64)
- fuelNeedle=group(wagon,-.286,.908,-.58);box(fuelNeedle,0xe5bf82,0,.035,0,.004,.075,.006)
- needle=group(wagon,-.54,.908,-.58);box(needle,0xf78849,0,.035,0,.004,.075,.006)
+ // Small independent speedometer: a fallback for a failed optical projector.
+ rounded(inside,paint(0,0x837e76,1,1),-.42,.888,-.669,.48,.17,.13,.035)
+ const dial=group(inside,-.54,.892,-.589)
+ face(dial,0x303b3a,0,0,.006,.128,.128)
+ ring(dial,0xb4a98e,0,0,.008,.063,.003)
+ for(let k=0;k<=12;k++){let a=(k/12-.5)*4.2
+ box(dial,0xe0cbab,.052*sin(a),.052*cos(a),.009,.0028,k%3?.005:.011,.004).rotation.z=-a}
+ label(dial,'km/h',0,-.028,.012,.064,.018,'#303b3a','#dacab1',64)
+ needle=group(wagon,-.54,.892,-.576);box(needle,0xefb77c,0,.022,0,.004,.049,.006)
+ // Physical projector control and a small weathered maker plate, not a second data screen.
+ rounded(inside,0x34423f,-.32,.895,-.586,.14,.102,.023,.015)
+ label(inside,'OPTICS',-.32,.927,-.569,.105,.021,'#34423f','#d5c7a8',64)
+ for(let j=0;j<3;j++)rounded(inside,j===0?0xb59560:0x747970,-.361+j*.041,.887,-.569,.031,.034,.011,.006)
+ label(inside,'W–07',-.32,.855,-.57,.092,.015,'#34423f','#aaab94',64)
  rounded(inside,black,.023,.771,-.596,.342,.237,.041)
  face(inside,paint(4),.023,.771,-.572,.323,.222)
  for(let x of [-.717,.27]){
@@ -303,8 +314,7 @@ function car(){
 function pose(angle,shift){
  wheel.rotation.order='XZY';wheel.rotation.z=angle
  gear.rotation.x=.25*sin(shift*PI*2)
- needle.rotation.z=2.127-speed*.1094
- fuelNeedle.rotation.z=2.1-4.2*clamp(fuel/45)
+ needle.rotation.z=2.1-4.2*clamp(speed*3.6/100)
  const shiftAmount=Math.min(ease(shift*3.4),ease((1-shift)*3.4))
  for(let {dir,sleeve,cuff,hand,digits} of arms){
  let a=dir*.99-angle

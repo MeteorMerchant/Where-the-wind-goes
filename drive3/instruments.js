@@ -15,12 +15,10 @@ function paintGlassHUD(force=false){
  const sig=[mph,gearNo,f,i,temp,hail>.1,wetness>.1].join(':')
  if(!force&&sig===hudSig)return;hudSig=sig
  const c=hudCanvas.getContext('2d');c.clearRect(0,0,640,220)
- const mint='#bcf1dc',gold='#ffe2a2',red='#f8b28e',dim='#90cbb9'
- // A nearly transparent optical shade, not a solid dashboard card.
- const haze=c.createLinearGradient(0,0,0,220);haze.addColorStop(0,'rgba(11,33,37,0)');haze.addColorStop(.4,'rgba(11,33,37,.19)');haze.addColorStop(1,'rgba(11,33,37,.04)')
- c.fillStyle=haze;c.fillRect(20,12,600,196)
- c.lineWidth=2;c.strokeStyle='rgba(180,232,215,.54)';c.beginPath();c.moveTo(28,58);c.lineTo(28,25);c.lineTo(75,25);c.moveTo(565,25);c.lineTo(612,25);c.lineTo(612,58);c.moveTo(28,173);c.lineTo(28,198);c.lineTo(76,198);c.moveTo(565,198);c.lineTo(612,198);c.lineTo(612,173);c.stroke()
- c.shadowColor='#123c39';c.shadowBlur=5;c.shadowOffsetX=1;c.shadowOffsetY=2
+ const mint='#d0e6ce',gold='#e6cc9b',red='#e8a485',dim='#a9c7ae'
+ // Matte, aged optical readout: sparse lines and no floating rectangular panel.
+ c.lineWidth=1.5;c.strokeStyle='rgba(195,222,194,.38)';c.beginPath();c.moveTo(40,191);c.lineTo(597,191);c.stroke()
+ c.shadowColor='#123c39';c.shadowBlur=2;c.shadowOffsetX=1;c.shadowOffsetY=2
  const word=(s,x,y,size,color=mint,weight='normal')=>{c.fillStyle=color;c.font=weight+' '+size+'px monospace';c.fillText(s,x,y)}
  word(String(mph).padStart(2,'0'),53,120,90,mint,'bold');word('km/h',175,119,24,dim);word('D'+gearNo,55,158,32,gold,'bold')
  function bar(label,v,x,y,warning){
@@ -28,7 +26,7 @@ function paintGlassHUD(force=false){
   for(let k=0;k<10;k++){c.fillStyle=k<Math.round(v/10)?(warning?red:mint):'rgba(137,206,189,.22)';c.fillRect(x+k*23,y+11,18,7)}
  }
  bar('FUEL',f,323,55,f<18);bar('COND',i,323,111,i<40)
- word('TEMP '+temp+'%',323,178,26,temp<30?red:dim)
+ word('CAB '+temp+'%',323,178,23,temp<30?red:dim)
  if(hail>.1||wetness>.1)word(hail>.1?'HAIL':'RAIN',175,158,23,gold)
  hudMap.needsUpdate=true
 }
