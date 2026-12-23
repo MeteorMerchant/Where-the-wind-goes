@@ -85,3 +85,6 @@ body.workshop #tools,body.workshop #nav,body.workshop #vitals,body.workshop #act
 #shopSequence{background:#26384ce8;border-color:#d6c194aa;border-left-color:#ecc38b}
 .shopFooter{color:#c2cecf}
 @media(max-width:650px),(orientation:portrait){#workshop{background:linear-gradient(0deg,#1c2b3deF 0%,#263b4dea 36%,transparent 63%)}#workshop .shopItem{padding:7px}}
+
+#sampleArt{margin:8px 0 0 8px;background:#234559b8;border-color:#f2ddac95}
+@media(max-width:600px){#sampleArt{margin-left:0}}

@@ -18,3 +18,19 @@ function keepWorldSeed(){
  let n=150*3+9*8*14+6*12*3;while(n--)rnd()
  for(let k=0;k<5*31;k++){rnd();let ht=.18+rnd()**2*1.74;for(let j=0;j<ht*9;j++){rnd();rnd();rnd()}}
 }
+
+
+// Decode before enabling the start button; a bad texture or WASM failure must never leave invisible walls.
+async function prepareStation(){
+ const children=new Set(scene.children),count=obstacles.length,previousSeed=seed
+ $('start').textContent='正在载入白草坡美术…'
+ try{station();await WG.ready;if(WG.error||!WG.root||!Object.keys(WG.objects).length)throw WG.error||Error('whitegrass asset not loaded')}
+ catch(e){
+  console.warn('White Grass art fallback:',e.message);WG.error=e
+  for(let o of [...scene.children])if(!children.has(o))scene.remove(o)
+  spare.clear();tape.clear();obstacles.length=count;seed=previousSeed;legacyStation()
+ }
+}
+function finishStationLighting(){
+ if(!WG.error)for(let k of ['bed','locker','lamp'])if(homeParts[k])wgIndoor(homeParts[k])
+}

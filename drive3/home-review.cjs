@@ -19,14 +19,14 @@ const {chromium}=require('playwright'),path=require('path'),{pathToFileURL}=requ
    }
    ok(filmFound&&tapeFound&&plans.every(p=>stash[p.id]),'materials')
    seat();transfer=null;startRepair();clock+=6;animateSeal();ok(fixed,'seal')
-   openHome();for(let p of plans){startHomeJob(p.id);clock+=5;animateHome();ok(built[p.id]&&homeParts[p.id+'Installed'].visible,'install');openHome()}
+   openHome();ok(workshopOpen,'workshop open');for(let p of plans){shopSelect(p.id,'cut');shopInstall();for(let k=0;k<100;k++)paintWorkshop(.08);ok(built[p.id]&&homeParts[p.id+'Installed'].visible,'install')}closeWorkshop()
    ok(!rearBench.visible,'old bench still visible')
    warmth=35;weatherAge=34;startHomeJob('rest')
    for(let i=0;i<280;i++){clock+=.035;updateWeather(.035);if(homeJobs)animateHome()}
    ok(rested&&warmth>80,'rest')
    saveCamp();return {fuel,integrity,warmth,built,weatherAge}
   })
-  await page.reload();await page.waitForSelector('#continueHome:visible');await page.click('#continueHome');await page.waitForFunction(()=>mode==='rear'&&built.bed&&built.lamp&&built.locker&&fixed);await page.click('#home');await page.waitForSelector('#homeDialog[open]')
+  await page.reload();await page.waitForSelector('#continueHome:visible');await page.click('#continueHome');await page.waitForFunction(()=>mode==='rear'&&built.bed&&built.lamp&&built.locker&&fixed);await page.click('#home');await page.waitForSelector('#workshop:not([hidden])')
   if(errors.length)throw Error(errors.join(' / '));console.log(mobile?'mobile':'desktop',result);await page.close()
  }
  }finally{await browser.close()}

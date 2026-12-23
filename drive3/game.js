@@ -262,10 +262,17 @@ function frame(ms){
  if(!chase&&!busy)reflectRoad()
  paintFrame()
 }
+function sampleWhitegrass(){
+ campSample=true;begin();d=181;wagon.position.set(7.05,.012,-181);wagon.rotation.y=0;seen=true;stopped=true
+ clock=7;resetWeather(52);weatherAge=0;mode='walk';walkPos.set(4.6,1.6,-190.6);head=-.72;tilt=.10;walkAngle=0;transfer=null
+ discovered.white=true;buttons();monitor(0);updateWeather(0);camera()
+ say('白草坡。旧维修间的独立应急灯还亮着，进去看看。',5)
+}
+$('sampleArt').onclick=sampleWhitegrass
 async function init(){
  await Promise.all([$('sky').decode(),$('tex').decode(),$('atlas').decode()])
- landscape();initWeatherSky();station();chapterLandscape();car();studioInput();repairProps();homeScene();initGlassHUD();bindWorkshop();preparePrint();pose(0,0);wagon.position.x=route(0);camera();renderer.render(scene,cam)
- $('start').disabled=false;$('sampleHome').disabled=false;$('sampleRoute').disabled=false;$('start').textContent='▶　开始旅程';requestAnimationFrame(frame)
+ landscape();initWeatherSky();await prepareStation();chapterLandscape();car();studioInput();repairProps();homeScene();finishStationLighting();initGlassHUD();bindWorkshop();preparePrint();pose(0,0);wagon.position.x=route(0);camera();renderer.render(scene,cam)
+ $('start').disabled=false;$('sampleHome').disabled=false;$('sampleRoute').disabled=false;$('sampleArt').disabled=false;$('start').textContent='▶　开始旅程';requestAnimationFrame(frame)
 }
 init().catch(e=>{$('start').textContent='无法载入场景';console.error(e)})
 
