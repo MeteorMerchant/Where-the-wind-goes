@@ -65,7 +65,7 @@ function say(text,seconds=4){$('msg').textContent=text;$('msg').hidden=false;mes
 function action(text,fn){task=fn;$('prompt').hidden=!text;if(text)$('prompt').textContent=touch?text.replace(/^E　/,''):text}
 function buttons(){
  releasePad()
- $('action').innerHTML=mode==='drive'?'<button id="pov">'+(chase?'车内':'跟车')+' V</button><button id="rear">后排 R</button><button id="auto">'+(cruise?'退出巡航':'巡航 C')+'</button><button id="park">停车 P</button><button id="home">家园 B</button><button id="door">下车 E</button>':mode==='rear'?'<button id="home">家园 B</button><button id="frontSeat">驾驶位 R</button>':''
+ $('action').innerHTML=mode==='drive'?'<button id="pov">'+(chase?'车内':'跟车')+' V</button><button id="rear">后排 R</button><button id="auto">'+(cruise?'退出巡航':'巡航 C')+'</button><button id="park">停车 P</button><button id="home">车厢总览 B</button><button id="door">下车 E</button>':mode==='rear'?'<button id="home">车厢总览 B</button><button id="frontSeat">驾驶位 R</button>':''
  $('help').textContent=mode==='walk'?'WASD 行走　拖动环顾　Shift 快走':mode==='drive'?'W 加速　A D 转向　S 刹车　H 隐藏界面':'拖动环顾　双击回正'
  $('action').innerHTML+=routeButton();bindRouteButton()
  if(touch)for(let b of document.querySelectorAll('#action button,#tools button'))b.textContent=b.textContent.replace(/ [A-Z]$/,'')
@@ -95,6 +95,7 @@ function enterWalk(){
 }
 function interact(){if(!busy&&task&&!$('dialog').open){let fn=task;action('',null);fn()}}
 function begin(){
+ if(!campSample&&!routeSample)life=cleanLife();lifeJob=null;
  try{audio()}catch{ac=null};$('cover').hidden=true;mode='intro';clock=0;head=tilt=0;buttons()
  say('昨天下午，路面还在冒热气。转眼就下起了冰雹。',3)
 }
@@ -119,7 +120,7 @@ $('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():docum
 $('prompt').onclick=()=>{if(!transfer)interact()};$('start').onclick=begin
 $('world').onpointerdown=e=>{drag=[e.clientX,e.clientY];$('world').setPointerCapture(e.pointerId)}
 $('world').onpointermove=e=>{if(!drag||busy||transfer||mode==='intro'&&clock<6.45)return
- homeLookUntil=0;head-=(e.clientX-drag[0])*.005;tilt=clamp(tilt-(e.clientY-drag[1])*.004,-1.1,1.1);drag=[e.clientX,e.clientY]}
+ homeLookUntil=0;head-=clamp(e.clientX-drag[0],-60,60)*(touch?.003:.005);tilt=clamp(tilt-clamp(e.clientY-drag[1],-60,60)*(touch?.0025:.004),-1.1,1.1);drag=[e.clientX,e.clientY]}
 $('world').onlostpointercapture=()=>drag=null
 $('world').ondblclick=()=>{head=tilt=0}
 onblur=()=>{drag=null;keys={}}
@@ -171,7 +172,7 @@ function canStand(x,z){
 function walk(dt){
  if(keys.arrowleft)head+=dt*1.8;if(keys.arrowright)head-=dt*1.8
  let move=V(Number(!!keys.d)-Number(!!keys.a),0,Number(!!(keys.s||keys.arrowdown))-Number(!!(keys.w||keys.arrowup)))
- move.x+=stickX;move.z+=stickY;move.clampLength(0,1).applyAxisAngle(V(0,1,0),head).multiplyScalar((keys.shift||Math.hypot(stickX,stickY)>.88?5.25:2.42)*dt*mix(.64,1,ease(warmth/35)))
+ move.x+=stickX;move.z+=stickY;move.clampLength(0,1).applyAxisAngle(V(0,1,0),head).multiplyScalar(((keys.shift||Math.hypot(stickX,stickY)>.88)&&lifeCanRun()?5.25:2.42)*dt*mix(.64,1,ease(warmth/35))*mix(.65,1,ease(life.stamina/25)))
  if(canStand(walkPos.x+move.x,walkPos.z))walkPos.x+=move.x
  if(canStand(walkPos.x,walkPos.z+move.z))walkPos.z+=move.z
  bob+=move.length()*3.3;walkPos.y=1.59+.035*sin(bob)
