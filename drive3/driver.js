@@ -40,7 +40,7 @@ function strand(parent,color,points,width,depth=width*.6,tip=.06){
  for(let j=0;j<=n;j++){
   let t=j/n,mid=path.getPoint(t),tangent=path.getTangent(t).normalize(),axis=V(0,0,1).cross(tangent).normalize()
   if(axis.lengthSq()<.05)axis=V(1,0,0)
-  let side=tangent.clone().cross(axis).normalize(),scale=mix(1,tip,ease(t))*mix(.68,1,ease(t*8))
+  let side=tangent.clone().cross(axis).normalize(),scale=mix(1,tip,t**1.4)*mix(.68,1,ease(t*8))
   for(let i=0;i<=m;i++){
    let a=i/m*2*PI,q=mid.clone().addScaledVector(axis,cos(a)*width*scale).addScaledVector(side,sin(a)*depth*scale)
    p.push(...q.toArray())
@@ -100,10 +100,10 @@ function characterHead(){
   let base=new T.Color(complexion),blush=new T.Color(0xd78578),shade=new T.Color(0xb97a68)
   base.lerp(blush,f*(.44*gauss(abs(x),y,.047,-.047,.026,.019)+.3*gauss(x,y,0,-.053,.015,.015)))
   base.lerp(shade,f*.29*gauss(abs(x),y,.035,-.011,.026,.012))
-  base.lerp(new T.Color(0xa96c61),f*.48*gauss(abs(x),y,.011,-.058,.006,.0048))
+  base.lerp(new T.Color(0xa96c61),f*.24*gauss(abs(x),y,.011,-.058,.006,.0048))
   let lipShape=Math.exp(-((x/.016)**4))
-  base.lerp(new T.Color(0xc07c78),f*.72*lipShape*Math.exp(-(((y+.078)/.006)**2)))
-  base.lerp(new T.Color(0x8e5756),f*.65*lipShape*Math.exp(-(((y+.078-.0015*cos(x*110))/.0018)**2)))
+  base.lerp(new T.Color(0xc07c78),f*.35*lipShape*Math.exp(-(((y+.078)/.006)**2)))
+  base.lerp(new T.Color(0x8e5756),f*.15*lipShape*Math.exp(-(((y+.078-.0015*cos(x*110))/.0018)**2)))
   return [x,y,z+facialRelief(x,y)*f,base.getHex()]
  })
  for(let s of [-1,1]){
@@ -113,6 +113,18 @@ function characterHead(){
   oval(gaze,0xbf9c68,s*.083,-.064,.001,.0038,.004,.004)
   drawEye(s)
  }
+ // One continuous, conforming mouth surface; the closed lip seam is part of its painted material.
+ let mouthCanvas=document.createElement('canvas');mouthCanvas.width=256;mouthCanvas.height=96;let mc=mouthCanvas.getContext('2d')
+ mc.beginPath();mc.moveTo(20,45);mc.bezierCurveTo(70,33,88,23,115,34);mc.quadraticCurveTo(127,40,141,34);mc.bezierCurveTo(174,24,204,36,236,43);mc.bezierCurveTo(194,62,165,69,128,69);mc.bezierCurveTo(84,68,57,60,20,45);mc.closePath()
+ let lipGrad=mc.createLinearGradient(0,22,0,72);lipGrad.addColorStop(0,'#bc847c');lipGrad.addColorStop(.48,'#bd8279');lipGrad.addColorStop(.55,'#d99b90');lipGrad.addColorStop(1,'#d29388');mc.fillStyle=lipGrad;mc.fill()
+ mc.beginPath();mc.moveTo(26,45);mc.bezierCurveTo(78,46,99,41,128,46);mc.bezierCurveTo(163,43,196,47,230,43);mc.lineWidth=5;mc.lineCap='round';mc.strokeStyle='#965f5c';mc.stroke()
+ let mouthTex=new T.CanvasTexture(mouthCanvas);mouthTex.colorSpace=T.SRGBColorSpace
+ let mp=[],mu=[],mi=[]
+ for(let j=0;j<=12;j++)for(let i=0;i<=24;i++){
+  let u=i/24,v=j/12,x=(u-.5)*.037,y=-.078+(v-.5)*.013
+  mp.push(x,y,faceZ(x,y)-.0024);mu.push(u,v);if(i&&j){let k=j*25+i;mi.push(k-26,k,k-25,k-26,k-1,k)}
+ }
+ let mg=new T.BufferGeometry();mg.setAttribute('position',new T.Float32BufferAttribute(mp,3));mg.setAttribute('uv',new T.Float32BufferAttribute(mu,2));mg.setIndex(mi);mg.computeVertexNormals();let mm=mesh(gaze,mg,new T.MeshLambertMaterial({map:mouthTex,transparent:true,alphaTest:.08,side:T.DoubleSide}),0,0,0);mm.castShadow=false
  // Continuous fitted hair cap, with asymmetrical hairline and layered sculpted ribbons.
  let p=[],idx=[],n=72,rows=30
  for(let j=0;j<=rows;j++)for(let i=0;i<=n;i++){
@@ -124,18 +136,18 @@ function characterHead(){
  let colors=[0x322c3a,0x3a303c,0x443542,0x302a37,0x382d3b]
  for(let k=0;k<11;k++){
   let x=-.073+k*.014,side=Math.sign(x)||1
-  strand(gaze,colors[k%5],[[.028,.126,.012],[x*.44+.012,.108,-.058],[x*.86,.063,-.086+abs(x)*.30],[x-.010,.013+.017*cos(k*.66),-.090+abs(x)*.40]],.019,.010,.095)
+  strand(gaze,colors[k%5],[[.028,.126,.012],[x*.44+.012,.108,-.058],[x*.86,.063,-.086+abs(x)*.30],[x-.010,.013+.017*cos(k*.66),-.090+abs(x)*.40]],.019,.010,.008)
  }
  for(let s of [-1,1])for(let i=0;i<5;i++){
   let x=.078+.004*i
-  strand(gaze,colors[(i+2)%5],[[s*.038,.12,.018],[s*x,.052,-.021+i*.018],[s*(x+.002),-.045,-.014+i*.019],[s*(.102+i*.003),-.122-.008*i,.026+i*.02]],.014,.009,.08)
+  strand(gaze,colors[(i+2)%5],[[s*.038,.12,.018],[s*x,.052,-.021+i*.018],[s*(x+.002),-.045,-.014+i*.019],[s*(.102+i*.003),-.122-.008*i,.026+i*.02]],.014,.009,.012)
  }
  // Ponytail with offsets per lock, no geometrical dependence on the face.
  let pony=group(gaze,.006,.026,.094);pony.name='ponytail'
  oval(pony,0xa24736,.014,-.01,.029,.037,.025,.033)
  for(let i=0;i<10;i++){
   let a=i*2*PI/10
-  strand(pony,colors[i%5],[[.012+cos(a)*.018,.016+sin(a)*.014,.021],[.037+cos(a)*.027,-.02+sin(a)*.018,.072],[.041+cos(a)*.024,-.105+sin(a)*.018,.103],[.095+cos(a)*.019,-.178,.095],[.123,-.214+sin(a)*.008,.071]],.017,.013,.06)
+  strand(pony,colors[i%5],[[.012+cos(a)*.018,.016+sin(a)*.014,.021],[.037+cos(a)*.027,-.02+sin(a)*.018,.072],[.041+cos(a)*.024,-.105+sin(a)*.018,.103],[.095+cos(a)*.019,-.178,.095],[.123,-.214+sin(a)*.008,.071]],.017,.013,.009)
  }
  for(let k=0;k<2;k++)strand(gaze,0xb7a075,[[.052,.06+k*.007,-.062],[.072,.065+k*.007,-.046]],.0018,.0013,.8)
  strand(gaze,0x3f303b,[[.025,.131,.004],[.008,.148,.01],[-.018,.155,.001],[-.028,.147,-.006]],.003,.002,.02)
@@ -187,7 +199,7 @@ function openStudio(){
 }
 function closeStudio(){studioOpen=false;studioDrag=null;document.body.classList.remove('studio');$('studioPanel').hidden=true}
 function paintStudio(ms){
- let target=V(0,studioClose?.005:-.13,0),r=studioClose?.79:1.28
+ let target=V(0,studioClose?.005:-.18,0),r=studioClose?.79:1.47
  studioCam.aspect=innerWidth/innerHeight;studioCam.updateProjectionMatrix()
  if(studioCam.aspect<.8)r*=1.35
  studioCam.position.copy(target).add(V(sin(studioAngle)*cos(studioTilt),sin(studioTilt),cos(studioAngle)*cos(studioTilt)).multiplyScalar(r))
