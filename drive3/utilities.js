@@ -15,6 +15,16 @@ let utilities={charge:0,water:0,heat:false,collect:false},utilityGauges={},rainC
 function sanitizeUtilities(c={}){return {charge:clamp(Number(c?.charge)||0,0,100),water:clamp(Number(c?.water)||0,0,8),heat:!!c?.heat,collect:!!c?.collect}}
 function utilityReady(id){return !!built.bed&&(id!=='heater'||!!built.battery)}
 function utilityRequirement(id){return !built.bed?'先安装折叠睡铺，腾出后排地板':id==='heater'&&!built.battery?'先安装生活电源':''}
+function utilityUseRequirement(id){return id==='heater'?(!fixed?'先封好破损车窗':!utilities.heat&&utilities.charge<1?'生活电源电量不足':''):''}
+function utilityStatus(){
+ const states=[]
+ if(utilities.heat)states.push('暖风已开启 · 返回旅程后耗电取暖')
+ if(utilities.collect){
+  const p=workshopOpen?shopSaved.p:wagon.position
+  states.push(utilities.water>=8?'储水已满 · 8 L':underRoof(p.x,p.z)?'接水槽已展开 · 需把车停到露天':forecast(weatherAge).rain>.02?'接水槽已展开 · 返回旅程后收集雨水':'接水槽已展开 · 等待降雨')
+ }
+ return states.join('；')||'行车充电 · 停车取暖与集水'
+}
 function utilityModel(g,id){
  // Distinct casings, handles, vents and cable/pipe details share existing painted materials.
  const steel=paint(0,0x596a70),dark=0x304047
@@ -73,7 +83,7 @@ function syncUtilities(){
 }
 function utilityToggle(id){
  if(!workshopOpen||shopJob||!built[id])return false
- if(id==='heater'){if(!fixed||(!utilities.heat&&utilities.charge<1))return false;utilities.heat=!utilities.heat}
+ if(id==='heater'){if(utilityUseRequirement(id))return false;utilities.heat=!utilities.heat}
  else if(id==='water'){utilities.collect=!utilities.collect}
  else return false
  syncUtilities();saveCamp();return true

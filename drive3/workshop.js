@@ -156,19 +156,19 @@ function shopUI(){
  $('shopCount').textContent=list.filter(p=>built[p.id]).length+' / '+list.length+' 已装配'
  $('shopPower').value=utilities.charge;$('shopPowerN').textContent=built.battery?Math.round(utilities.charge)+'%':'未安装'
  $('shopWater').value=utilities.water;$('shopWaterN').textContent=built.water?utilities.water.toFixed(1)+' / 8 L':'未安装'
- $('shopUtilityHint').textContent=utilities.heat?'暖风运行中 · 消耗生活电源':utilities.collect?'接水槽待展开 · 露天停车遇雨时收集':'行车充电 · 停车取暖与集水'
+ $('shopUtilityHint').textContent=utilityStatus()
 
  $('shopPart').textContent=plan.name;$('shopDetail').textContent=plan.desc;$('shopSpec').textContent=spec.size;$('shopMount').textContent=spec.note
- let req=isUtility(shopId)?utilityRequirement(shopId):''
- $('shopMaterial').textContent=installed?'已装配 · 可使用':req|| (stash[shopId]?'材料齐备 · 可安装':'待回收 · '+plan.material)
+ let req=isUtility(shopId)?utilityRequirement(shopId):'',useReq=installed?utilityUseRequirement(shopId):''
+ $('shopMaterial').textContent=installed?(useReq||'已装配 · 可使用'):req|| (stash[shopId]?'材料齐备 · 可安装':'待回收 · '+plan.material)
  const toggle=shopId==='lamp'||shopId==='heater'||shopId==='water'
- $('shopInstall').textContent=installed?(shopId==='lamp'?(lampOn?'关闭照明':'开启照明'):shopId==='heater'?(utilities.heat?'关闭暖风':'开启暖风'):shopId==='water'?(utilities.collect?'收起接水槽':'展开接水槽'):'已完成安装'):req?'前置设施未完成':stash[shopId]?'开始装配':'缺少材料'
+ $('shopInstall').textContent=useReq|| (installed?(shopId==='lamp'?(lampOn?'关闭照明':'开启照明'):shopId==='heater'?(utilities.heat?'关闭暖风':'开启暖风'):shopId==='water'?(utilities.collect?'收起接水槽':'展开接水槽'):'已完成安装'):req?'前置设施未完成':stash[shopId]?'开始装配':'缺少材料')
  $('shopInstall').disabled=!!shopJob||(!installed&&(!stash[shopId]||!!req))||(installed&&!toggle)||(installed&&shopId==='heater'&&(!fixed||!utilities.heat&&utilities.charge<1))
  $('shopRest').disabled=!!shopJob||!fixed||!built.bed
  $('shopExit').disabled=!!shopJob
  $('shopList').replaceChildren()
  for(let p of list){let b=document.createElement('button');b.className='shopItem'+(p.id===shopId?' active':'');b.dataset.state=built[p.id]?'installed':stash[p.id]?'ready':'missing';b.disabled=!!shopJob
- let name=document.createElement('strong'),state=document.createElement('small');name.textContent=p.name;state.textContent=built[p.id]?'已安装':stash[p.id]?'可装配':'待回收';b.append(name,state);b.onclick=()=>shopSelect(p.id);$('shopList').append(b)}
+ let name=document.createElement('strong'),state=document.createElement('small');name.textContent=p.name;state.textContent=built[p.id]?'已安装':!stash[p.id]?'待回收':isUtility(p.id)&&!utilityReady(p.id)?'需前置设施':'可装配';b.append(name,state);b.onclick=()=>shopSelect(p.id);$('shopList').append(b)}
  for(let k of ['whole','cut','side','top','explode']){let b=$('shopView-'+k);b.disabled=!!shopJob||k==='explode'&&!W07.ok;b.classList.toggle('active',shopView===k);b.setAttribute?.('aria-pressed',String(shopView===k))}
 }
 function openWorkshop(){
