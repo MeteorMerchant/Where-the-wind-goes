@@ -148,7 +148,7 @@ function cabinHandsAt(left,right,eye,q,{tool=false,twist=0,curl=.7}={}){
 function cabinAnimate(dt){
  if(!cabinHero)return
  if(FA.tool)FA.tool.visible=false
- const live=cabinAllowed();if(restQuilt){restQuilt.visible=live&&cabinResting&&!cabinTween;restQuilt.position.copy(homeParts.bedInstalled.position).add(V(.31,(FA.ok?.906:.85)+.175,1.01));restQuilt.position.y+=.0025*sin(clock*1.3)};cabinHero.armRig.visible=false;cabinHero.rig.visible=false;cabinTool.visible=false
+ const live=cabinAllowed();if(restQuilt){restQuiltMat.color.setHex(homeColors.linen[homeLayout.linen][1]);restQuilt.visible=live&&cabinResting&&!cabinTween;restQuilt.position.copy(homeParts.bedInstalled.position).add(V(.31,(FA.ok?.906:.85)+.235,1.01));restQuilt.position.y+=.0025*sin(clock*1.3)};cabinHero.armRig.visible=false;cabinHero.rig.visible=false;cabinTool.visible=false
  document.body.classList.toggle('incabin',live);$('cabinStand').hidden=!(live&&cabinResting)
  if(!live){if(mode!=='rear'&&!workshopOpen){cabinActive=false;cabinResting=false;cabinTween=null;cabinAction=null;cabinPress=null}cabinTargets.forEach(t=>t.b.hidden=true);return}
  if(cabinValve&&!FA.ok)cabinValve.rotation.y=lifeJob?.id==='pour'?-.9*Math.sin(clamp(lifeJob.age/lifeJob.seconds)*PI):0

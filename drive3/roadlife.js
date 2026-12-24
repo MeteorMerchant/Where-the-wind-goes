@@ -1,6 +1,6 @@
 /* Journey time is independent from weather's real, unpaused seconds.
    FM plays only generated, packaged recordings after an explicit power gesture. */
-let journeyMinutes=480,restQuilt=null,roadHeadlights=[],radioBody,radioScreen,radioMap,radioCanvas,radioSig='',radioAudio=[],radioFailed=false
+let journeyMinutes=480,restQuilt=null,restQuiltMat=null,roadHeadlights=[],radioBody,radioScreen,radioMap,radioCanvas,radioSig='',radioAudio=[],radioFailed=false
 let radioState={on:false,channel:0,volume:.32},radioHeard=false
 const radioBulletins=[
  [0,3.5,'这里是七号公路中继台。'],
@@ -46,9 +46,9 @@ function initRoadlife(){
  // A tailored quilt has stitched channels, a folded edge and a raised knee profile.
  restQuilt=group(wagon);restQuilt.name='第一视角绗缝毯';const geo=new T.PlaneGeometry(.79,1.06,20,28),pos=geo.attributes.position
  for(let i=0;i<pos.count;i++){const x=pos.getX(i),z=pos.getY(i);const ridge=.035*cos(x*12)+.013*sin(z*38+x*5)+.025*Math.exp(-(((z+.17)/.18)**2));pos.setXYZ(i,x,ridge,-z)}
- geo.computeVertexNormals();mesh(restQuilt,geo,linenMat,0,0,0)
+ geo.computeVertexNormals();restQuiltMat=paint(3,homeColors.linen[homeLayout.linen][1],2,3).clone();restQuiltMat.name='IndependentQuiltCloth';mesh(restQuilt,geo,restQuiltMat,0,0,0)
  for(let x of [-.35,-.18,0,.18,.35]){const pts=[];for(let j=0;j<20;j++){const z=-.5+j/19;pts.push(x,.035*cos(x*12)+.013*sin(-z*38+x*5)+.025*Math.exp(-(((-z+.17)/.18)**2))+.004,z)}const geom=new T.BufferGeometry();geom.setAttribute('position',new T.Float32BufferAttribute(pts,3));restQuilt.add(new T.Line(geom,new T.LineBasicMaterial({color:0xdfb89a})))}
- rounded(restQuilt,linenMat,0,.018,.51,.78,.035,.085,.015);restQuilt.visible=false
+ rounded(restQuilt,restQuiltMat,0,.018,.51,.78,.035,.085,.015);restQuilt.visible=false
  const lamps=group(wagon);for(const x of [-.68,.68]){const l=new T.SpotLight(0xffdfad,0,50,.43,.7,1.2);l.position.set(x,.66,-1.92);l.target.position.set(x,.18,-35);lamps.add(l,l.target);roadHeadlights.push(l)}
  radioBody=group(wagon,.12,.94,-.70);radioBody.name='开局车载FM应急接收机';rounded(radioBody,paint(0,0x40574e),0,0,0,.32,.11,.05,.014)
  radioCanvas=document.createElement('canvas');radioCanvas.width=512;radioCanvas.height=128;radioMap=new T.CanvasTexture(radioCanvas);radioMap.colorSpace=T.SRGBColorSpace

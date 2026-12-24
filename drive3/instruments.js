@@ -5,7 +5,7 @@ function initGlassHUD(){
  hudCanvas=document.createElement('canvas');hudCanvas.width=960;hudCanvas.height=400
  hudMap=new T.CanvasTexture(hudCanvas);hudMap.colorSpace=T.SRGBColorSpace;hudMap.minFilter=T.LinearFilter;hudMap.magFilter=T.LinearFilter;hudMap.generateMipmaps=false
  glassHUD=new T.Mesh(new T.PlaneGeometry(.60,.25),new T.MeshBasicMaterial({map:hudMap,toneMapped:false,side:T.FrontSide}))
- glassHUD.position.set(-.48,1.04,-.97);glassHUD.rotation.x=.44;glassHUD.visible=false;wagon.add(glassHUD)
+ glassHUD.position.set(-.48,1.12,-.97);glassHUD.rotation.x=.44;glassHUD.visible=false;wagon.add(glassHUD)
  const housing=box(glassHUD,paint(0,0x47564e),0,0,-.018,1.045,1.08,.018);housing.scale.set(.627,.27,.018);housing.name='EInkHousing'
  // A low physical bracket holds the paper display above the dashboard.
  for(const x of [-.21,.21])box(glassHUD,trim,x,-.147,-.035,.018,.055,.07)
