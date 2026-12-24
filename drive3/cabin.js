@@ -186,6 +186,7 @@ function cabinLabels(){
  const checkOcclusion=clock<cabinLabelsAt||clock-cabinLabelsAt>.12;if(checkOcclusion)cabinLabelsAt=clock
  for(const t of cabinTargets){
   const p=cabinAvailable(t.id)&&!(t.id==='driver'&&!cabinSeatNear())?cabinWorld(t.id):null
+  if(p&&t.id==='bed'&&!cabinResting)p.add(V(0,.14,.14))
   if(!p||lifeJob||cabinPress||cabinTween||cabinResting&&t.id!=='bed'||t.id==='water'&&life.cup>0){t.b.hidden=true;continue}
   const d=p.distanceTo(cam.position),ndc=p.clone().project(cam)
   const direction=p.clone().sub(cam.position).normalize();cabinRay.set(cam.position,direction)

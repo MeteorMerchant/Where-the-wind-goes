@@ -185,7 +185,7 @@ function camera(){
  const intro=mode==='intro',rearView=mode==='rear'||intro,driving=mode==='drive'
  const third=chase&&driving
  document.body.classList.toggle('chasing',third)
- view.visible=driving;outside.visible=mode==='walk'||third
+ view.visible=driving&&!transfer;outside.visible=mode==='walk'||third
  pilot.visible=third
  for(let eye of eyes)eye.scale.y=.08+.92*ease(abs(clock%4.85-2.4)/.099)
  gaze.rotation.y=turn*.18;gaze.rotation.x=.035*sin(clock*1.6)+.19*sin(shift*PI);gaze.getObjectByName('ponytail').rotation.z=turn*.09+.02*sin(clock*2.4)

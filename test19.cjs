@@ -32,7 +32,7 @@ const THREE={...T,WebGLRenderer:class{constructor(){this.shadowMap={};this.domEl
  }
  if(!process.env.WG_FAIL&&!process.env.W07_FAIL){ok(W07.ok,'W07 load '+W07.error);console.log('W07 loaded',Object.keys(W07.parts).length)}else ok(!W07.ok,'W07 fallback');
  sampleWhitegrass();ok(campSample&&mode==='walk'&&canStand(walkPos.x,walkPos.z)&&!filmFound&&!tapeFound,'direct art exploration');campSample=false;d=0;wagon.position.set(route(0),.012,0);seen=false;weatherAge=-1;stopped=false;mode='cover';resetWeather(52);begin();clock=7;seat();transfer=null;
- camera();inspectInstruments();ok(glassHUD.visible&&glassHUD.parent===wagon,'default world-space HUD');ok($('vitals').hidden,'no first-person floating diagnostics');
+ camera();inspectInstruments();ok(glassHUD.visible&&glassHUD.parent===wagon,'default world-space HUD');ok($('vitals').hidden,'no first-person floating diagnostics');const housing=glassHUD.getObjectByName('EInkHousing');ok(housing&&housing.position.z+housing.scale.z/2<0,'instrument housing cannot cover its own paper display');
  cam.updateMatrixWorld(true);wagon.updateMatrixWorld(true);let ndc=glassHUD.getWorldPosition(V()).project(cam);ok(abs(ndc.x)<.85&&abs(ndc.y)<.85&&ndc.z<1,'HUD in windshield view '+ndc.toArray());
  let sig=hudSig;speed=7;paintGlassHUD();ok(hudSig!==sig,'HUD updates speed');speed=0;toggleInstruments();inspectInstruments();ok(!glassHUD.visible,'HUD toggle off');toggleInstruments();
  chase=true;camera();inspectInstruments();ok(!glassHUD.visible,'third person HUD hidden');chase=false;camera();inspectInstruments();ok(glassHUD.visible,'return cockpit HUD');head=1.9;camera();cam.updateMatrixWorld(true);let side=glassHUD.getWorldPosition(V()).project(cam);ok(abs(side.x)>1||side.z>1,'HUD leaves screen when looking away');head=0;camera();
@@ -189,7 +189,7 @@ const THREE={...T,WebGLRenderer:class{constructor(){this.shadowMap={};this.domEl
  }
  // Key salvage is highlighted nearby, disappears after collection and never disables depth testing.
  mode='walk';filmFound=false;spare.visible=true;const filmHint=discoveryMarks.find(m=>m.id==='film');cam.position.copy(filmHint.root.localToWorld(filmHint.at.clone())).add(V(0,0,2));discoveryUpdate();ok(filmHint.g.visible&&filmHint.mat.depthTest,'visible depth-tested key material hint');filmFound=true;discoveryUpdate();ok(!filmHint.g.visible,'collected material hint removed')
- sampleCabin();camera();cabinAnimate(.2);ok(mode==='rear'&&cabinActive&&fixed&&plans.every(p=>built[p.id])&&utilities.water>0,'ready-to-use cabin practice');ok(cabinTargets.some(t=>!t.b.hidden),'visible physical controls are not blocked by hidden old seats');
+ sampleCabin();camera();cabinAnimate(.2);ok(mode==='rear'&&cabinActive&&fixed&&plans.every(p=>built[p.id])&&utilities.water>0,'ready-to-use cabin practice');ok(cabinTargets.some(t=>!t.b.hidden),'visible physical controls are not blocked by hidden old seats');cabinTween=null;transfer=null;head=tilt=0;camera();cabinLabelsAt=-1;cabinLabels();ok(!cabinTargets.find(t=>t.id==='bed').b.hidden,'bed control stays visible without forcing the player to look down');
  let real=JSON.stringify(checkpoint);mode='cover';sampleRoute();ok(routeSample&&leg===1&&d===300&&$('dialog').open,'route sample');saveCamp();ok(JSON.stringify(checkpoint)===real,'sample no overwrite')
  console.log('chapter regression OK')
  // v19: real-time front holds, independent day clock and stable seeded long events.

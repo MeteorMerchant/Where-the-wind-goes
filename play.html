@@ -196,6 +196,8 @@ body.installing .shopPanel{display:none}body.installing .shopStage{left:4%;top:1
 #cargoContainers{display:grid;grid-template-columns:2fr 3fr;gap:18px}#cargoContainers h3{font-size:15px;margin:10px 0}.cargoGrid{display:grid;position:relative;border:3px solid #586850;background:#78806b;gap:2px;min-width:0}.roadDialog .cargoCell{min-height:0;padding:0;border:0;border-radius:0;background:#aab29988}.roadDialog .cargoCell:hover{background:#d6ddb7}.roadDialog .cargoItem{min-height:0;min-width:0;z-index:1;border:1px solid #e4dfbb99;padding:3px;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;box-shadow:inset 0 0 0 2px #263a3026;color:#152c26;border-radius:1px;touch-action:pan-y}.cargoItem svg{width:min(70%,68px);min-height:15px;flex:1}.cargoItem span{font-size:11px;font-weight:bold;line-height:1.25;display:block}.roadDialog .cargoItem.selected{outline:3px solid #e8dba4;outline-offset:-3px;filter:brightness(1.15)}#cargoDetails{min-height:2em;font-size:14px}
 @media(max-width:550px){.roadDialog{padding:12px}#cargoContainers{gap:10px;grid-template-columns:1fr 1.5fr}.cargoItem span{font-size:10px}.radioControls button{font-size:12px;padding:8px}.roadDialog h3{font-size:12px!important}}
 
+.roadDialog .cargoCell,.roadDialog .cargoItem{margin:0}#radioHotspot,#shelterHotspot{position:fixed;z-index:24;pointer-events:auto}#shelterHotspot{transform:translate(-50%,-50%)}
+
 #weatherName{font-size:12px;color:#edddba;border-top:1px solid #dfcfac36;padding-top:5px}
 #action button:disabled{opacity:.42;cursor:default}
 #forecast{font-size:10px;color:#b9c9ca;line-height:1.25;max-width:180px}
@@ -4228,6 +4230,7 @@ function cabinLabels(){
  const checkOcclusion=clock<cabinLabelsAt||clock-cabinLabelsAt>.12;if(checkOcclusion)cabinLabelsAt=clock
  for(const t of cabinTargets){
   const p=cabinAvailable(t.id)&&!(t.id==='driver'&&!cabinSeatNear())?cabinWorld(t.id):null
+  if(p&&t.id==='bed'&&!cabinResting)p.add(V(0,.14,.14))
   if(!p||lifeJob||cabinPress||cabinTween||cabinResting&&t.id!=='bed'||t.id==='water'&&life.cup>0){t.b.hidden=true;continue}
   const d=p.distanceTo(cam.position),ndc=p.clone().project(cam)
   const direction=p.clone().sub(cam.position).normalize();cabinRay.set(cam.position,direction)
@@ -4438,7 +4441,7 @@ function initGlassHUD(){
  hudMap=new T.CanvasTexture(hudCanvas);hudMap.colorSpace=T.SRGBColorSpace;hudMap.minFilter=T.LinearFilter;hudMap.magFilter=T.LinearFilter;hudMap.generateMipmaps=false
  glassHUD=new T.Mesh(new T.PlaneGeometry(.60,.25),new T.MeshBasicMaterial({map:hudMap,toneMapped:false,side:T.FrontSide}))
  glassHUD.position.set(-.48,1.04,-.97);glassHUD.rotation.x=.44;glassHUD.visible=false;wagon.add(glassHUD)
- const housing=box(glassHUD,paint(0,0x47564e),0,0,-.008,1.045,1.08,.018);housing.scale.set(.627,.27,.018)
+ const housing=box(glassHUD,paint(0,0x47564e),0,0,-.018,1.045,1.08,.018);housing.scale.set(.627,.27,.018);housing.name='EInkHousing'
  // A low physical bracket holds the paper display above the dashboard.
  for(const x of [-.21,.21])box(glassHUD,trim,x,-.147,-.035,.018,.055,.07)
  paintGlassHUD(true)
@@ -4891,7 +4894,7 @@ function camera(){
  const intro=mode==='intro',rearView=mode==='rear'||intro,driving=mode==='drive'
  const third=chase&&driving
  document.body.classList.toggle('chasing',third)
- view.visible=driving;outside.visible=mode==='walk'||third
+ view.visible=driving&&!transfer;outside.visible=mode==='walk'||third
  pilot.visible=third
  for(let eye of eyes)eye.scale.y=.08+.92*ease(abs(clock%4.85-2.4)/.099)
  gaze.rotation.y=turn*.18;gaze.rotation.x=.035*sin(clock*1.6)+.19*sin(shift*PI);gaze.getObjectByName('ponytail').rotation.z=turn*.09+.02*sin(clock*2.4)
