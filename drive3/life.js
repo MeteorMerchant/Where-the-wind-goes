@@ -23,7 +23,7 @@ function updateLife(dt,w,s){
  if(stressed)life.health=max(15,life.health-dt*.075*(life.exposure>45?2:1))
  else if(fed&&warmth>45&&resting)life.health=min(100,life.health+dt*.32)
  if(lifeJob){
-  lifeJob.age+=dt
+  if(!(cabinAction&&cabinTween&&!workshopOpen))lifeJob.age+=cabinActive&&!workshopOpen?min(dt,.1):dt
   const u=clamp(lifeJob.age/lifeJob.seconds)
   if(lifeCup&&(workshopOpen||!cabinActive)){lifeCup.position.y=.50+(lifeJob.id==='drink'?.64*sin(u*PI):0);lifeCup.rotation.z=lifeJob.id==='drink'?-.42*sin(u*PI):0}
   if(lifeWater&&(workshopOpen||!cabinActive))lifeWater.visible=lifeJob.id==='pour'&&u>.15&&u<.85

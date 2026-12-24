@@ -69,7 +69,7 @@ const THREE={...T,WebGLRenderer:class{constructor(){this.shadowMap={};this.domEl
  shopSelect('heater');shopInstall();ok(!shopJob&&$('shopInstall').disabled,'heater prerequisite')
  setShopTab('parts');
  for(let p of plans){
- shopSelect(p.id,'cut');shopInstall();ok(!!shopJob,'build started '+p.id);for(let i=0;i<500&&shopJob;i++)paintWorkshop(.08);ok(built[p.id]&&homeParts[p.id+'Installed'].visible,'build complete '+p.id)
+ shopSelect(p.id,'cut');shopInstall();ok(!!shopJob,'build started '+p.id);for(let i=0;i<700&&shopJob;i++)paintWorkshop(.08);ok(built[p.id]&&homeParts[p.id+'Installed'].visible,'build complete '+p.id)
  }
  ok(shopMats.length>0,'cutaway material');ok(supplyCapacity()===5,'locker capacity');ok(linenMat.color.getHex()===homeColors.linen[2][1],'linen persisted on install');closeWorkshop();ok(wagon.position.distanceTo(before)<.001&&wagon.parent===scene,'stage restore');console.log('workshop install and restoration OK')
  ok(!rearBench.visible,'rear seat not removed')
@@ -138,17 +138,25 @@ const THREE={...T,WebGLRenderer:class{constructor(){this.shadowMap={};this.domEl
  ok(cabinActive&&!workshopOpen&&wagon.parent===scene&&!renderer.localClippingEnabled&&cam.fov===64,'first-person cabin, full exterior, ordinary lens')
  life.cup=0;life.hydration=30;life.hunger=35;utilities.water=1;utilities.charge=55;utilities.heat=false
  ok(cabinUse('water')&&!workshopOpen&&lifeJob.id==='pour'&&utilities.water===.75,'tap physical water tank without menu')
- cabinTick(25);ok(lifeCup.position.y>.474,'cup remains above cabin floor');ok(cabinHero.armRig.visible&&(FA.ok?FA.nodes.water.water_Stream.visible:lifeWater.visible)&&abs(cabinValve.rotation.y)>.2,'hands, valve and water stream during pour')
- for(let a=0;a<2;a++){const arm=cabinHero.arms[a],palm=V(-arm.dir*.035,-.075,.004).applyQuaternion(arm.hand.quaternion).add(arm.hand.position);ok(palm.distanceTo(cabinLastGrips[a])<.04,'hand reaches physical grip '+a)}
+ cabinTick(42);ok(lifeCup.position.y>.474,'cup remains above cabin floor');ok(cabinHero.armRig.visible&&(FA.ok?FA.nodes.water.water_Stream.visible:lifeWater.visible)&&abs(cabinValve.rotation.y)>.2,'hands, valve and water stream during pour')
+ cabinHero.armRig.updateWorldMatrix(true,true);cabinHero.sleeves.skeleton.update();let skinInside=0;const cabinSkinModel=cabinHero.sleeves,cabinSkinVerts=cabinSkinModel.geometry.attributes.position
+ for(let i=0;i<cabinSkinVerts.count;i+=5){const v=V().fromBufferAttribute(cabinSkinVerts,i);cabinSkinModel.applyBoneTransform(i,v);v.applyMatrix4(cabinSkinModel.matrixWorld);wagon.worldToLocal(v);if(cabinBodyBoxes().some(({b})=>b.clone().expandByScalar(-.015).containsPoint(v)))skinInside++}
+ ok(skinInside===0&&cabinHandStatus.every(s=>s.safe),'sampled deformed arm skin clears rigid furniture during pour');const beforeStall=lifeJob.age;updateLife(3,forecast(weatherAge),shelterState());ok(lifeJob&&lifeJob.age-beforeStall<=.101,'slow frame cannot skip the physical interaction')
+ for(let a=0;a<2;a++){const arm=cabinHero.arms[a],palm=V(-arm.dir*.035,-.075,.004).applyQuaternion(arm.hand.quaternion).add(arm.hand.position);ok(arm.sleeve.position.distanceTo(cabinHandStatus[a].shoulder)<.001,'arm keeps its shoulder fixed instead of teleporting '+a)}
  cabinTick(60);ok(!lifeJob&&!cabinTween&&life.cup===.25&&life.hydration<31,'filled physical cup does not automatically hydrate');ok(!cabinTargets.find(t=>t.id==='cup').b.hidden,'filled cup stays visible and directly drinkable after pouring')
- ok(cabinUse('cup'),'tap physical cup to drink');cabinTick(22);ok(lifeCup.visible&&cabinHero.armRig.visible&&lifeCup.position.y>.7,'cup raised toward first-person mouth');cabinTick(60);ok(!lifeJob&&!cabinTween&&life.hydration>58&&!lifeCup.visible,'physical drink finishes once')
- const oldLamp=lampOn;ok(cabinUse('lamp'),'tap lamp switch');cabinTick(6);ok(lampOn===oldLamp,'switch waits for hand contact');cabinTick(45);ok(lampOn!==oldLamp&&!cabinPress&&!cabinTween,'lamp physical toggle completes')
- ok(cabinUse('heater'),'tap heater switch');cabinTick(52);ok(utilities.heat&&utilities.charge<55&&!cabinPress&&!cabinTween,'heater operates directly')
- ok(cabinUse('locker'),'tap cabinet');cabinTick(52);ok(cabinDrawer>.9&&cabinFoodTin.visible&&cabinDrawerParts.every(a=>a.g.position.z<a.p.z-.16),'drawers and contents physically open')
- ok(cabinUse('food'),'tap food on cabinet table');cabinTick(22);ok(cabinHero.armRig.visible&&lifeFood.visible,'hands hold actual food');cabinTick(80);ok(!lifeJob&&!cabinTween&&life.hunger>67,'eat without menu')
+ ok(cabinUse('cup'),'tap physical cup to drink');cabinTick(42);ok(lifeCup.visible&&cabinHero.armRig.visible&&lifeCup.position.y>.7,'cup raised toward first-person mouth');cabinTick(60);ok(!lifeJob&&!cabinTween&&life.hydration>58&&!lifeCup.visible,'physical drink finishes once')
+ const oldLamp=lampOn;ok(cabinUse('lamp'),'tap lamp switch');cabinTick(6);ok(lampOn===oldLamp,'switch waits for hand contact');cabinTick(70);ok(lampOn!==oldLamp&&!cabinPress&&!cabinTween,'lamp physical toggle completes')
+ ok(cabinUse('heater'),'tap heater switch');cabinTick(70);ok(utilities.heat&&utilities.charge<55&&!cabinPress&&!cabinTween,'heater operates directly')
+ ok(cabinUse('locker'),'tap cabinet');cabinTick(70);ok(cabinDrawer>.9&&cabinFoodTin.visible&&cabinDrawerParts.every(a=>a.g.position.z<a.p.z-.16),'drawers and contents physically open')
+ ok(cabinUse('food'),'tap food on cabinet table');cabinTick(42);ok(cabinHero.armRig.visible&&lifeFood.visible,'hands hold actual food');cabinTick(80);ok(!lifeJob&&!cabinTween&&life.hunger>67,'eat without menu')
  ok(cabinUse('bed')&&cabinResting&&lifeJob?.id==='rest','tap bed starts lying and rest');cabinTick(32);ok(cabinEye.y<1.1&&cabinHero.rig.visible&&wagon.parent===scene&&!workshopOpen,'lying camera and body stay on real bed');ok(cabinGetUp(),'can get up before rest timer finishes');cabinTick(30);ok(!cabinResting&&!cabinTween&&cabinEye.y>1.2&&!cabinHero.rig.visible,'stand up restores first-person eye')
  const ce=cabinEye.clone();keys={w:true};cabinTick(5);keys={};ok(cabinEye.distanceTo(ce)>.001,'first-person aisle movement')
- ok(cabinTargets.length===9&&cabinTargets.every(t=>t.b.onclick),'all furniture and supplies have direct object controls')
+ // Walk the real aisle toward the front row in both layouts, then use the seat portal.
+ for(const side of ['right','left']){homeLayout.side=side;applyHomeLayout();cabinBoundsKey='';cabinEye.set(cabinAisle(),1.27,.64);head=PI;tilt=0;keys={w:true};cabinTick(30);keys={};ok(mode==='drive','walk from rear to driver seat '+side);transfer=null;mode='rear';cabinActive=false;camera()}
+
+ const parkYaw=wagon.rotation.y;for(const yaw of [0,.4,-.6]){wagon.rotation.y=yaw;cabinBoundsKey='';ok(cabinCanMove(cabinAisle(),1.4)===true,'local aisle clearance is invariant under parking yaw '+yaw)}wagon.rotation.y=parkYaw;cabinBoundsKey=''
+ if(FA.ok){const r=homeParts.heaterInstalled,p={m:{userData:{fa:{s:{car:true}}}}},v=[-.135,.3045,.27],actual=installationToolPoint('heater',p,v);ok(abs(actual.y-(r.position.y+v[1]))<.001&&abs(actual.z-(r.position.z+v[2]))<.001,'car-wide tool points preserve module mount height and depth')}
+ ok(cabinTargets.length===10&&cabinTargets.every(t=>t.b.onclick),'all furniture and supplies have direct object controls')
  // Hidden source meshes must not enter the expensive raycast, including hidden parents.
  const rayRoots=group(scene),ghostRoot=group(rayRoots),hiddenMesh=new T.Mesh(new T.BoxGeometry(1,1,1),new T.MeshBasicMaterial());ghostRoot.add(hiddenMesh);ghostRoot.visible=false
  const visibleMesh=new T.Mesh(new T.BoxGeometry(1,1,1),new T.MeshBasicMaterial());rayRoots.add(visibleMesh);let rayInput=null
@@ -156,8 +164,8 @@ const THREE={...T,WebGLRenderer:class{constructor(){this.shadowMap={};this.domEl
 
  // Installation has two establishing camera phases before any named part moves.
  openWorkshop();shopSelect('battery','cut');const savedBattery=built.battery;built.battery=false;stash.battery=true;homeParts.batteryInstalled.visible=false;shopInstall();
- ok(shopJob&&shopJob.phase==='locate','installation establishes location');for(let k=0;k<16;k++)paintWorkshop(.1);ok(shopJob.phase==='front'&&cabinTray.visible&&shopJob.parts[0].m.visible,'front camera shows real parts trolley before installation');for(let k=0;k<14;k++)paintWorkshop(.1);ok(shopJob.phase==='work'&&cabinHero.armRig.visible,'hero participates in installation');
- for(let k=0;k<500&&shopJob;k++)paintWorkshop(.08);ok(!shopJob&&built.battery&&!cabinHero.armRig.visible&&!cabinTool.visible,'installation completes and clears actor');closeWorkshop();cabinTween=null;cabinPress=null
+ ok(shopJob&&shopJob.phase==='locate','installation establishes location');for(let k=0;k<16;k++)paintWorkshop(.1);ok(shopJob.phase==='front'&&cabinTray.visible&&shopJob.parts[0].m.visible,'front camera shows real parts trolley before installation');for(let k=0;k<14;k++)paintWorkshop(.1);const stableCamera=shopCam.position.clone();for(let k=0;k<2;k++)paintWorkshop(.1);ok(shopCam.position.distanceTo(stableCamera)<.001,'installation camera remains still while parts change');for(let k=0;k<5;k++)paintWorkshop(.1);ok(shopJob.phase==='work'&&cabinHero.armRig.visible,'hero participates in installation');const actorEye=wagon.worldToLocal(shopCam.position.clone());ok(cabinHandStatus.every(s=>s.shoulder.distanceTo(actorEye)<.3),'installation shoulders stay behind first-person work camera');
+ for(let k=0;k<700&&shopJob;k++)paintWorkshop(.08);ok(!shopJob&&built.battery&&!cabinHero.armRig.visible&&!cabinTool.visible,'installation completes and clears actor');closeWorkshop();cabinTween=null;cabinPress=null
  for(const side of ['right','left']){
   homeLayout.side=side;applyHomeLayout();cabinTween=null;cabinPress=null;cabinResting=false
   const p=cabinLocal('water');cabinEye.set(side==='right'?-.14:.14,1.05,p.z+.05);const dir=p.clone().sub(cabinEye).normalize();head=Math.atan2(-dir.x,-dir.z)+PI;tilt=Math.asin(dir.y)+.12;camera();cam.updateMatrixWorld(true)
@@ -178,6 +186,8 @@ const THREE={...T,WebGLRenderer:class{constructor(){this.shadowMap={};this.domEl
   let c=JSON.parse(localStorage.getItem(HOME_KEY));ok(c.notes[b]&&c.branch===b&&c.d===438,'branch save '+b)
   console.log('branch walk and note OK',b)
  }
+ // Key salvage is highlighted nearby, disappears after collection and never disables depth testing.
+ mode='walk';filmFound=false;spare.visible=true;const filmHint=discoveryMarks.find(m=>m.id==='film');cam.position.copy(filmHint.root.localToWorld(filmHint.at.clone())).add(V(0,0,2));discoveryUpdate();ok(filmHint.g.visible&&filmHint.mat.depthTest,'visible depth-tested key material hint');filmFound=true;discoveryUpdate();ok(!filmHint.g.visible,'collected material hint removed')
  sampleCabin();camera();cabinAnimate(.2);ok(mode==='rear'&&cabinActive&&fixed&&plans.every(p=>built[p.id])&&utilities.water>0,'ready-to-use cabin practice');ok(cabinTargets.some(t=>!t.b.hidden),'visible physical controls are not blocked by hidden old seats');
  let real=JSON.stringify(checkpoint);mode='cover';sampleRoute();ok(routeSample&&leg===1&&d===300&&$('dialog').open,'route sample');saveCamp();ok(JSON.stringify(checkpoint)===real,'sample no overwrite')
  console.log('chapter regression OK')

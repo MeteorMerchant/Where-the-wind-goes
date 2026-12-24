@@ -75,7 +75,7 @@ function buttons(){
  if($('park')){$('pov').onclick=switchView;$('park').onclick=park;$('auto').onclick=auto;$('rear').onclick=rear}
 }
 function seat(){
- if(lifeJob||cabinTween||cabinPress||cabinResting)return;
+ if(cabinResting){cabinGetUp();return}if(lifeJob||cabinTween||cabinPress){say('先完成手边的动作，再坐回驾驶位。',2);return;}
  homeLookUntil=0;if(mode==='intro'||mode==='rear')moveView(.87)
  else if(mode==='walk'&&walkPos.x<wagon.position.x-.9&&abs(walkPos.z+d)<.9)moveView(.55)
  else transfer=null
@@ -266,7 +266,7 @@ function frame(ms){
  let info=mode==='drive'?stopName()+'　'+Math.max(0,Math.ceil(nextStop()-d))+' m <span>'+Math.round(speed*3.6)+' km/h　D'+gearNo+'</span>':mode==='walk'?locatedName()+' <span>'+(d>315?'搜索旧记录':d>280?'查看路牌':'物资 '+(Number(filmFound)+Number(tapeFound))+'/2')+'</span>':locatedName()+'　<span>'+(campSample?'营地练习':routeSample?'图册练习':'旅途')+'</span>'
  if(info!==lastInfo){$('nav').innerHTML=info;lastInfo=info}
  if(!chase&&!busy)reflectRoad()
- paintFrame()
+ discoveryUpdate();paintFrame()
 }
 function sampleWhitegrass(){
  campSample=true;begin();d=181;wagon.position.set(7.05,.012,-181);wagon.rotation.y=0;seen=true;stopped=true
@@ -277,7 +277,7 @@ function sampleWhitegrass(){
 $('sampleArt').onclick=sampleWhitegrass
 async function init(){
  await Promise.all([$('sky').decode(),$('tex').decode(),$('atlas').decode()])
- landscape();initWeatherSky();await prepareStation();chapterLandscape();car();studioInput();repairProps();homeScene();finishStationLighting();initGlassHUD();bindWorkshop();cabinInit();preparePrint();pose(0,0);wagon.position.x=route(0);camera();renderer.render(scene,cam)
+ landscape();initWeatherSky();await prepareStation();chapterLandscape();car();studioInput();repairProps();homeScene();finishStationLighting();initGlassHUD();bindWorkshop();cabinInit();discoveryInit();preparePrint();pose(0,0);wagon.position.x=route(0);camera();renderer.render(scene,cam)
  $('start').disabled=false;$('sampleHome').disabled=false;$('sampleRoute').disabled=false;$('sampleArt').disabled=false;$('sampleCabin').disabled=false;$('start').textContent='▶　开始旅程';requestAnimationFrame(frame)
 }
 init().catch(e=>{$('start').textContent='无法载入场景';console.error(e)})
