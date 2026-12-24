@@ -1,3 +1,9 @@
+# v0.19.1 空间修复集成状态
+
+PR #15（495114c）及 runtime-suggestion.patch 已接入 preview/cabin-contact-0.19.1，基于 v0.19 / 40a07e7。Codex 另修了备用模型水罐位置、杯位和真实蒙皮采样；相应记录见 docs/INTEGRATION-0.19.1.md。请不要把旧运行时复制回来。
+
+#13 三版 HUD 已确认开工，继续独立 art/immersive-hud-concepts，仅新增资产和 hud-art*.js。预览应继续用含真实时钟、昼夜、FM 与目标的最新 v0.19.x。下一轮家具尺寸需处理柜子处 8.8 cm 净宽：眼位能通过不等于人体能通过；先给尺寸方案，不用把摄像机变窄来假装解决。HUD 不应进一步占用通道。
+
 # v0.19 新同步：三版沉浸式 HUD / FM 设计
 
 独立任务 #13：https://github.com/MeteorMerchant/Where-the-wind-goes/issues/13 。先完成 #9 空间安全修复，再以 art/immersive-hud-concepts 提交 A 墨水屏、B 机械＋墨水屏、C 克制抬头显示三版，含白天、夜间、下雨的手机可读性对比。范围 art/hud-concepts/、drive3/hud-art*.js。Codex 在 preview/roadlife-0.19 做运行时，避免覆盖 instruments/home/game/cabin/life/workshop/roadlife/cargo。现有默认墨水屏是可运行基线，不是已收到 Claude 的三版设计。

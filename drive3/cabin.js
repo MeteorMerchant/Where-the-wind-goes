@@ -6,7 +6,7 @@ let cabinHero,cabinActorRoot,cabinTool,cabinValve,cabinHeatSwitch,cabinLampSwitc
 let cabinLabelsAt=-1,cabinBoundsKey='',cabinBounds=[]
 function cabinVisible(o){for(let p=o;p;p=p.parent)if(p.visible===false)return false;return true}
 const cabinRay=new T.Raycaster(),cabinTargets=[],cabinUp=V(0,1,0)
-const cabinAnchors={bed:[.31,.88,1.2],locker:[-.55,.82,1.142],lamp:[-.63,1.40,.93],battery:[0,.25,.08],heater:[.15,.24,.08],water:[.13,.213,.20]}
+const cabinAnchors={bed:[.31,.88,1.2],locker:[-.55,.825,1.10],lamp:[-.565,1.40,.93],battery:[0,.285,.08],heater:[.15,.24,.08],water:[.13,.683,-.20]}
 function cabinAisle(){const width=FA.ok?.23:.26;return homeLayout.side==='left'?width:-width}
 function cabinWorld(id){
  if(id==='driver')return wagon.localToWorld(V(-.18,1.34,.32))
@@ -25,7 +25,7 @@ function cabinInit(){
  cabinTool=group(wagon);cabinTool.name='CabinScrewdriver';cylinder(cabinTool,chrome,0,.075,0,.007,.15);rounded(cabinTool,paint(1,0x9c633b),0,.20,0,.034,.115,.035,.012);box(cabinTool,0x413a32,0,.26,0,.027,.012,.029);cabinTool.visible=false
  if(FA.ok){cabinValve=FA.nodes.water.water_Lever;cabinHeatSwitch=FA.nodes.heater.heater_Knob}
  else{
- cabinValve=group(homeParts.waterInstalled,.13,.20,.20);cabinValve.name='固定水阀手柄';cabinValve.userData.assembly={name:cabinValve.name,motion:'turn'};box(cabinValve,chrome,0,.013,0,.082,.014,.022)
+ cabinValve=group(homeParts.waterInstalled,.13,.67,-.20);cabinValve.name='固定水阀手柄';cabinValve.userData.assembly={name:cabinValve.name,motion:'turn'};box(cabinValve,chrome,0,.013,0,.082,.014,.022)
  cabinHeatSwitch=group(homeParts.heaterInstalled,.155,.25,-.044);cabinHeatSwitch.name='安装暖风开关';cabinHeatSwitch.userData.assembly={name:cabinHeatSwitch.name,motion:'turn'};box(cabinHeatSwitch,0xe0c48d,0,.015,0,.012,.026,.045)
  }
  cabinLampSwitch=group(homeParts.lampInstalled,-.68,1.44,.82);cabinLampSwitch.name='固定灯具开关';cabinLampSwitch.userData.assembly={name:cabinLampSwitch.name,motion:'tighten'};box(cabinLampSwitch,chrome,0,0,0,.024,.027,.018)
@@ -161,21 +161,23 @@ function cabinAnimate(dt){
  if(cabinAction&&lifeJob){
   const id=lifeJob.id,u=clamp(lifeJob.age/lifeJob.seconds),reach=ease(u/.22)*ease((1-u)/.18),tap=cabinLocal('water'),cupBase=cabinCupBase()
   if(id==='pour'){
-   if(FA.ok){const root=homeParts.waterInstalled,stored=V(...FA.info.modules.water.anchors.CupStored);stored.x*=homeLayout.side==='left'?-1:1;stored.add(root.position);lifeCup.position.copy(cabinCarry(stored,cupBase,ease(u/.25)))}else lifeCup.position.copy(cupBase);lifeCup.visible=true;lifeWater.visible=u>.28&&u<.83
-   const hold=lifeCup.position.clone().add(V(FA.ok?.072:.05,FA.ok?.05:.025,0)),idle=eye.clone().add(V(-.15,-.27,-.12).applyQuaternion(q)),idleR=eye.clone().add(V(.15,-.27,-.12).applyQuaternion(q))
-   cabinHandsAt(idle.lerp(hold,reach),idleR.lerp(tap,reach),eye,q,{curl:.72})
+   if(FA.ok){lifeCup.position.copy(faAlong(FA.cupWay('fetch'),ease((u-.09)/.17)))}else lifeCup.position.copy(cupBase);lifeCup.visible=true;lifeWater.visible=u>.28&&u<.83
+   const hold=lifeCup.position.clone().add(V(FA.ok?(homeLayout.side==='left'?-.072:.072):.05,FA.ok?.05:.025,0)),idle=eye.clone().add(V(-.15,-.27,-.12).applyQuaternion(q)),idleR=eye.clone().add(V(.15,-.27,-.12).applyQuaternion(q))
+   cabinHandsAt(idle.lerp(hold,FA.ok?ease(u/.08)*ease((1-u)/.18):reach),idleR.lerp(tap,reach),eye,q,{curl:.72})
   }else if(id==='drink'){
    const sip=eye.clone().add(V(.025,-.14,-.22).applyQuaternion(q)),k=ease(u/.3)*ease((1-u)/.25)
-   lifeCup.position.copy(cabinCarry(cupBase,sip,k));lifeCup.quaternion.identity();if(k>.65)lifeCup.quaternion.slerp(q,ease((k-.65)/.35));lifeCup.rotateX(-.5*Math.sin(u*PI));lifeCup.visible=true;if(FA.ok)faWaterDisc(lifeCup,1-ease((u-.32)/.42),0)
-   cabinHandsAt(lifeCup.position.clone().add(V(-.045,.03,0).applyQuaternion(q)),lifeCup.position.clone().add(V(.055,.04,0).applyQuaternion(q)),eye,q)
+   lifeCup.position.copy(FA.ok?faAlong([...FA.cupWay('lift'),sip],k):cabinCarry(cupBase,sip,k));lifeCup.quaternion.identity();if(k>.65)lifeCup.quaternion.slerp(q,ease((k-.65)/.35));lifeCup.rotateX(-.5*Math.sin(u*PI));lifeCup.visible=true;if(FA.ok)faWaterDisc(lifeCup,1-ease((u-.32)/.42),0)
+   const both=[lifeCup.position.clone().add(V(-.045,.03,0).applyQuaternion(q)),lifeCup.position.clone().add(V(.055,.04,0).applyQuaternion(q))],off=homeLayout.side==='left'?0:1 // one hand on the shelf, the second joins in the aisle
+   both[off].copy(eye.clone().add(V(off?.17:-.17,-.24,-.14).applyQuaternion(q)).lerp(both[off],FA.ok?ease((k-.55)/.3):1));if(FA.ok)both[1-off].copy(lifeCup.position).add(V(homeLayout.side==='left'?-.072:.072,.05,0)).lerp(lifeCup.position.clone().add(V(off?-.045:.055,.035,0).applyQuaternion(q)),ease((k-.55)/.3));cabinHandsAt(both[0],both[1],eye,q)
   }else if(id==='eat'){
-   const bite=Math.sin(u*PI*3)**2*ease(u/.15)*ease((1-u)/.15);lifeFood.position.copy(eye).add(V(0,-.26+.13*bite,-.36+.14*bite).applyQuaternion(q));lifeFood.quaternion.copy(q);lifeFood.rotateZ(.10*Math.sin(u*PI*3));lifeFood.scale.x=1-.22*Math.floor(u*3)/3;lifeFood.visible=true
+   const bite=Math.sin(u*PI*3)**2*ease(u/.15)*ease((1-u)/.15);lifeFood.position.copy(eye).add(V(0,-.13+.03*bite,-.24+.05*bite).applyQuaternion(q));lifeFood.quaternion.copy(q);lifeFood.rotateZ(.10*Math.sin(u*PI*3));lifeFood.scale.x=1-.22*Math.floor(u*3)/3;lifeFood.visible=true
    cabinHandsAt(lifeFood.position.clone().add(V(-.07,0,0).applyQuaternion(q)),lifeFood.position.clone().add(V(.07,.015*Math.sin(u*PI*5),0).applyQuaternion(q)),eye,q)
   }else if(id==='rest'&&u<.22){const p=homeParts.bedInstalled.position.clone().add(V(.31,.91,1.12));cabinHandsAt(p.clone().add(V(-.16,0,0)),p.clone().add(V(.16,0,0)),eye,q,{curl:.25});cabinHero.rig.visible=!cabinTween}
  }
  if(cabinPress){
-  cabinPress.age+=dt;if(cabinPress.age>=.95&&cabinPress.apply){cabinPress.apply();cabinPress.apply=null}const u=clamp((cabinPress.age-.6)/.8),target=cabinLocal(cabinPress.id==='collect'?'water':cabinPress.id),idle=eye.clone().add(V(.15,-.3,-.12).applyQuaternion(q))
-  cabinHandsAt(eye.clone().add(V(-.17,-.3,-.14).applyQuaternion(q)),idle.lerp(target,Math.sin(u*PI)),eye,q,{curl:.2});if(cabinPress.age>=cabinPress.seconds){const a=cabinPress;cabinPress=null;if(a.returnEye)cabinMoveTo(a.returnEye,a.returnYaw,a.returnPitch,.6)}
+  cabinPress.age+=dt;if(cabinPress.age>=.95&&cabinPress.apply){cabinPress.apply();cabinPress.apply=null}const u=clamp((cabinPress.age-.6)/.8),target=cabinLocal(cabinPress.id==='collect'?'water':cabinPress.id);if(cabinPress.id==='locker')target.z-=cabinDrawer*.18 // the hand rides on the drawer
+  const rest=[-1,1].map(k=>eye.clone().add(V(.17*k,-.22,-.14).applyQuaternion(q)));rest[cabinPress.hand??1].lerp(target,Math.sin(u*PI))
+  cabinHandsAt(rest[0],rest[1],eye,q,{curl:.2});if(cabinPress.age>=cabinPress.seconds){const a=cabinPress;cabinPress=null;if(a.returnEye)cabinMoveTo(a.returnEye,a.returnYaw,a.returnPitch,.6)}
  }
  if(cabinRelease&&!lifeJob&&!cabinPress){cabinRelease.age+=dt;const t=ease(cabinRelease.age/.55);cabinHandsAt(cabinRelease.grips[0].clone().lerp(eye.clone().add(V(-.17,-.4,-.06).applyQuaternion(q)),t),cabinRelease.grips[1].clone().lerp(eye.clone().add(V(.17,-.4,-.06).applyQuaternion(q)),t),eye,q,{curl:.2});if(t>=1)cabinRelease=null}
  cabinLabels()
@@ -239,7 +241,9 @@ function cabinInstallPose(job){
  if(toolContact){
   const at=v=>{if(f.s.car)return installationToolPoint(job.id,w.part,v);const x=faAt(v).sub(faAt(f.s.final.position));return wagon.worldToLocal(w.part.m.localToWorld(x))}
   if(toolContact.type==='hand'){gripL.copy(at(toolContact.at[0]));gripR.copy(at(toolContact.at[1]||toolContact.at[0]))}
-  else{faTool(job.id,toolContact,localTime,f.s.car);gripR.copy(FA.tool.position).addScaledVector(faAt(toolContact.axis),.12);gripL.copy(at(toolContact.at[0])).add(V(-.07,.025,0))}
+  else{faTool(job.id,toolContact,localTime,f.s.car);const right=V(1,0,0).applyQuaternion(q);if(toolContact.type==='spanner'){gripR.copy(V(.135,0,0).applyQuaternion(FA.tool.quaternion).add(FA.tool.position));gripL.copy(idleL)}else{gripR.copy(FA.tool.position).addScaledVector(faAt(toolContact.axis),.12);gripL.copy(at(toolContact.at[0])).addScaledVector(right,-.07).add(V(0,.025,0))}}
+  const view=installationView(w.part,toolContact);if(toolContact.type==='hand'){if(!toolContact.at[1]){if(view?.hand===0)gripR.copy(idleR);else gripL.copy(idleL)}else if(gripR.clone().sub(gripL).dot(V(1,0,0).applyQuaternion(q))<0){const t=gripL.clone();gripL.copy(gripR);gripR.copy(t)}}
+  if(view&&!view.assist&&toolContact.type!=='hand')gripL.copy(idleL)
   cabinHandsAt(gripL,gripR,eye,q,{curl:.8})
  }else cabinHandsAt(idleL.lerp(gripL,ease(k*1.6)),idleR.lerp(gripR,ease(k*1.6)),eye,q,{tool:!f&&tool&&w.u>.70&&w.u<.97,twist:Math.sin(w.u*PI*6)*.7,curl:tool?.9:.5})
 }
@@ -247,7 +251,7 @@ function cabinPreparePress(id){
  if(!cabinPress)return
  Object.assign(cabinPress,{returnEye:cabinEye.clone(),returnYaw:head-PI,returnPitch:tilt-.12})
  const target=cabinLocal(id==='collect'?'water':id),eye=cabinActionEye(id,target)
- const look=target.clone().sub(eye).normalize();cabinMoveTo(eye,Math.atan2(-look.x,-look.z),Math.asin(look.y),.6)
+ const look=target.clone().sub(eye).normalize(),yaw=Math.atan2(-look.x,-look.z),pitch=Math.asin(look.y);cabinPress.hand=cabinTouchHand(target,eye,yaw,pitch);cabinMoveTo(eye,yaw,pitch,.6)
 }
 function sampleCabin(){
  cabinActive=false;cabinResting=false;cabinTween=null;cabinPress=null;cabinWaterReturn=null;sampleCamp()
@@ -269,7 +273,7 @@ function prepareInstallTray(job){
  cabinTray.visible=true;cabinTray.position.set(0,0,2.85);job.source=cabinTray.position.clone().add(V(0,.84,0))
 }
 
-function cabinCupBase(){return FA.ok?FA.anchor('water','CupRest'):V(homeParts.waterInstalled.position.x+.13,.50,1.42)}
+function cabinCupBase(){return FA.ok?FA.anchor('water','CupRest'):V(homeParts.waterInstalled.position.x+.13,.97,1.05)}
 
 function cabinCollisionBox(id){
  if(FA.ok&&id==='water')return cabinLocalBounds([FA.merged.water[0].mesh,FA.nodes.water.water_Tank])

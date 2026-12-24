@@ -1,0 +1,139 @@
+diff -ru a/drive3/cabin-safety.js b/drive3/cabin-safety.js
+--- a/drive3/cabin-safety.js	2026-12-24 18:40:22.857560553 +0000
++++ b/drive3/cabin-safety.js	2026-12-24 18:51:56.202621759 +0000
+@@ -21,19 +21,20 @@
+  return true
+ }
+ function cabinSafeHand(arm,grip,eye,q,curl=.7){
+- const s=arm.dir,S=eye.clone().add(V(s*.14,-.20,.025).applyQuaternion(q)),palm=grip.clone(),near=eye.clone().sub(grip).normalize()
+- palm.addScaledVector(near,.035) // palm thickness stays outside a hard surface; fingers meet the contact
+- const handQ=q.clone().multiply(knobGrip(s,grip).q),drop=V(-s*.035,-.075,.004).applyQuaternion(handQ)
+- const W=palm.sub(drop),maxReach=(UPPER+FORE)*.96,delta=W.clone().sub(S)
++ const s=arm.dir,ahead=V(0,0,-1).applyQuaternion(q),body=new T.Quaternion().setFromAxisAngle(V(0,1,0),Math.atan2(-ahead.x,-ahead.z)).slerp(q,FA.ok?.5:1) // looking down is half neck, half back
++ const S=eye.clone().add((FA.ok?V(s*.15,-.20,.02):V(s*.14,-.20,.025)).applyQuaternion(body)),palm=grip.clone(),near=eye.clone().sub(grip).normalize()
++ palm.addScaledVector(near,FA.ok&&curl<.5?.012:.035) // palm thickness stays outside a hard surface; fingers meet the contact
++ const handQ=q.clone().multiply(knobGrip(s,grip).q),drop=V(-s*(FA.ok&&curl<.5?.052:.035),FA.ok&&curl<.5?-.150:-.075,.004).applyQuaternion(handQ) // an open hand touches with its fingertips, a closed one with the palm
++ const W=palm.sub(drop),want=W.clone(),maxReach=(UPPER+FORE)*.96,delta=W.clone().sub(S)
+  if(delta.length()>maxReach)W.copy(S).add(delta.setLength(maxReach))
+- const poles=[V(s*.8,-1,.2),V(s,0,.2),V(s*.6,1,.2),V(-s*.8,-1,.2),V(0,-1,-1)].map(v=>v.applyQuaternion(q))
++ const poles=[V(s*.8,-1,.2),V(s,0,.2),V(s*.6,1,.2),V(-s*.8,-1,.2),V(0,-1,-1)].map(v=>v.applyQuaternion(body))
+  let safe=false
+  for(let retreat=0;retreat<8&&!safe;retreat++){
+   for(const pole of poles){cabinHero.reach(arm,S.clone(),W,handQ,pole);if(cabinSegmentClear(S,arm.cuff.position,.075)&&cabinSegmentClear(arm.cuff.position,arm.hand.position,.05)){safe=true;break}}
+   if(!safe)W.lerp(S,.20)
+  }
+  cabinHero.fingers(arm,[curl,curl,curl*.95,curl*.8],.5)
+- cabinHandStatus[s<0?0:1]={safe,shoulder:S.clone(),wrist:arm.hand.position.clone()}
++ cabinHandStatus[s<0?0:1]={safe,miss:arm.hand.position.distanceTo(want),shoulder:S.clone(),wrist:arm.hand.position.clone()}
+ }
+ cabinHand=cabinSafeHand
+ // Lift out of the spout's side before crossing over the tank; lower only after reaching the aisle.
+@@ -42,8 +43,9 @@
+  const t=clamp(u)*4,k=min(3,Math.floor(t));return points[k].clone().lerp(points[k+1],ease(t-k))
+ }
+ function cabinActionEye(id,target){
+- const z=id==='food'||id==='locker'?target.z-.32:target.z+.10
+- return V(cabinAisle(),id==='drink'?1.12:1.28,clamp(z,.55,1.70))
++ const z=id==='food'||id==='locker'?target.z-(FA.ok&&id==='food'?.46:.32):target.z+.10
++ const far=FA.ok&&id==='lamp'&&abs(target.x-cabinAisle())>.55 // lamp on the far side: lean over the bed
++ return V(far?target.x+.42*Math.sign(cabinAisle()-target.x):cabinAisle(),id==='drink'&&!FA.ok?1.12:1.28,clamp(z,.55,1.70))
+ }
+ function cabinSeatNear(){return cabinEye.z<.73&&abs(cabinEye.x)<.32}
+ function installationCamera(job,exterior=false){
+@@ -58,7 +60,9 @@
+  return box
+ }
+ 
++function installationView(part,contact){const s=part.m.userData.fa?.s;return s?.views?.[homeLayout.side==='left'?'left':'right']?.[contact?s.tools.indexOf(contact):0]||null}
+ function installationWorkCamera(job,part,contact=null){
++ const view=installationView(part,contact);if(view)return {eye:wagon.localToWorld(V(...view.eye)).toArray(),at:wagon.localToWorld(V(...view.at)).toArray()} // checked against the real cabin
+  const shot=installationShot(job,part),at=V(...shot.at),side=homeLayout.side==='left'?-1:1
+  if(contact){at.set(0,0,0);for(const p of contact.at)at.add(installationToolPoint(job.id,part,p));at.multiplyScalar(1/contact.at.length);wagon.localToWorld(at)}
+  const eye=at.clone().add(job.id==='lamp'?V(side*.32,-.12,.40):V(side*.32,.36,.40));eye.y=max(.65,eye.y)
+@@ -77,3 +81,10 @@
+  if(part.m.userData.fa?.s.car)p.x-=root.position.x+.55
+  return p
+ }
++
++// Which hand can touch a control without meeting furniture; tried once, before the movement starts.
++function cabinTouchHand(target,eye,yaw,pitch){
++ if(!FA.ok)return 1
++ const q=new T.Quaternion().setFromEuler(new T.Euler(pitch,yaw,0,'YXZ')),score=[0,1].map(i=>{cabinSafeHand(cabinHero.arms[i],target,eye,q,.2);const a=cabinHandStatus[i];return a.miss+(a.safe?0:1)-.02*abs(a.shoulder.x)}) // equal: the shoulder away from the bed
++ return score[1]<=score[0]?1:0
++}
+diff -ru a/drive3/cabin.js b/drive3/cabin.js
+--- a/drive3/cabin.js	2026-12-24 18:40:22.805560550 +0000
++++ b/drive3/cabin.js	2026-12-24 18:51:56.203045861 +0000
+@@ -6,7 +6,7 @@
+ let cabinLabelsAt=-1,cabinBoundsKey='',cabinBounds=[]
+ function cabinVisible(o){for(let p=o;p;p=p.parent)if(p.visible===false)return false;return true}
+ const cabinRay=new T.Raycaster(),cabinTargets=[],cabinUp=V(0,1,0)
+-const cabinAnchors={bed:[.31,.88,1.2],locker:[-.55,.82,1.142],lamp:[-.63,1.40,.93],battery:[0,.25,.08],heater:[.15,.24,.08],water:[.13,.213,.20]}
++const cabinAnchors={bed:[.31,.88,1.2],locker:[-.55,.825,1.10],lamp:[-.565,1.40,.93],battery:[0,.285,.08],heater:[.15,.24,.08],water:[.13,.213,.20]}
+ function cabinAisle(){const width=FA.ok?.23:.26;return homeLayout.side==='left'?width:-width}
+ function cabinWorld(id){
+  if(id==='driver')return wagon.localToWorld(V(-.18,1.34,.32))
+@@ -161,21 +161,23 @@
+  if(cabinAction&&lifeJob){
+   const id=lifeJob.id,u=clamp(lifeJob.age/lifeJob.seconds),reach=ease(u/.22)*ease((1-u)/.18),tap=cabinLocal('water'),cupBase=cabinCupBase()
+   if(id==='pour'){
+-   if(FA.ok){const root=homeParts.waterInstalled,stored=V(...FA.info.modules.water.anchors.CupStored);stored.x*=homeLayout.side==='left'?-1:1;stored.add(root.position);lifeCup.position.copy(cabinCarry(stored,cupBase,ease(u/.25)))}else lifeCup.position.copy(cupBase);lifeCup.visible=true;lifeWater.visible=u>.28&&u<.83
+-   const hold=lifeCup.position.clone().add(V(FA.ok?.072:.05,FA.ok?.05:.025,0)),idle=eye.clone().add(V(-.15,-.27,-.12).applyQuaternion(q)),idleR=eye.clone().add(V(.15,-.27,-.12).applyQuaternion(q))
+-   cabinHandsAt(idle.lerp(hold,reach),idleR.lerp(tap,reach),eye,q,{curl:.72})
++   if(FA.ok){lifeCup.position.copy(faAlong(FA.cupWay('fetch'),ease((u-.09)/.17)))}else lifeCup.position.copy(cupBase);lifeCup.visible=true;lifeWater.visible=u>.28&&u<.83
++   const hold=lifeCup.position.clone().add(V(FA.ok?(homeLayout.side==='left'?-.072:.072):.05,FA.ok?.05:.025,0)),idle=eye.clone().add(V(-.15,-.27,-.12).applyQuaternion(q)),idleR=eye.clone().add(V(.15,-.27,-.12).applyQuaternion(q))
++   cabinHandsAt(idle.lerp(hold,FA.ok?ease(u/.08)*ease((1-u)/.18):reach),idleR.lerp(tap,reach),eye,q,{curl:.72})
+   }else if(id==='drink'){
+    const sip=eye.clone().add(V(.025,-.14,-.22).applyQuaternion(q)),k=ease(u/.3)*ease((1-u)/.25)
+-   lifeCup.position.copy(cabinCarry(cupBase,sip,k));lifeCup.quaternion.identity();if(k>.65)lifeCup.quaternion.slerp(q,ease((k-.65)/.35));lifeCup.rotateX(-.5*Math.sin(u*PI));lifeCup.visible=true;if(FA.ok)faWaterDisc(lifeCup,1-ease((u-.32)/.42),0)
+-   cabinHandsAt(lifeCup.position.clone().add(V(-.045,.03,0).applyQuaternion(q)),lifeCup.position.clone().add(V(.055,.04,0).applyQuaternion(q)),eye,q)
++   lifeCup.position.copy(FA.ok?faAlong([...FA.cupWay('lift'),sip],k):cabinCarry(cupBase,sip,k));lifeCup.quaternion.identity();if(k>.65)lifeCup.quaternion.slerp(q,ease((k-.65)/.35));lifeCup.rotateX(-.5*Math.sin(u*PI));lifeCup.visible=true;if(FA.ok)faWaterDisc(lifeCup,1-ease((u-.32)/.42),0)
++   const both=[lifeCup.position.clone().add(V(-.045,.03,0).applyQuaternion(q)),lifeCup.position.clone().add(V(.055,.04,0).applyQuaternion(q))],off=homeLayout.side==='left'?0:1 // one hand on the shelf, the second joins in the aisle
++   both[off].copy(eye.clone().add(V(off?.17:-.17,-.24,-.14).applyQuaternion(q)).lerp(both[off],FA.ok?ease((k-.55)/.3):1));if(FA.ok)both[1-off].copy(lifeCup.position).add(V(homeLayout.side==='left'?-.072:.072,.05,0)).lerp(lifeCup.position.clone().add(V(off?-.045:.055,.035,0).applyQuaternion(q)),ease((k-.55)/.3));cabinHandsAt(both[0],both[1],eye,q)
+   }else if(id==='eat'){
+-   const bite=Math.sin(u*PI*3)**2*ease(u/.15)*ease((1-u)/.15);lifeFood.position.copy(eye).add(V(0,-.26+.13*bite,-.36+.14*bite).applyQuaternion(q));lifeFood.quaternion.copy(q);lifeFood.rotateZ(.10*Math.sin(u*PI*3));lifeFood.scale.x=1-.22*Math.floor(u*3)/3;lifeFood.visible=true
++   const bite=Math.sin(u*PI*3)**2*ease(u/.15)*ease((1-u)/.15);lifeFood.position.copy(eye).add(V(0,-.13+.03*bite,-.24+.05*bite).applyQuaternion(q));lifeFood.quaternion.copy(q);lifeFood.rotateZ(.10*Math.sin(u*PI*3));lifeFood.scale.x=1-.22*Math.floor(u*3)/3;lifeFood.visible=true
+    cabinHandsAt(lifeFood.position.clone().add(V(-.07,0,0).applyQuaternion(q)),lifeFood.position.clone().add(V(.07,.015*Math.sin(u*PI*5),0).applyQuaternion(q)),eye,q)
+   }else if(id==='rest'&&u<.22){const p=homeParts.bedInstalled.position.clone().add(V(.31,.91,1.12));cabinHandsAt(p.clone().add(V(-.16,0,0)),p.clone().add(V(.16,0,0)),eye,q,{curl:.25});cabinHero.rig.visible=!cabinTween}
+  }
+  if(cabinPress){
+-  cabinPress.age+=dt;if(cabinPress.age>=.95&&cabinPress.apply){cabinPress.apply();cabinPress.apply=null}const u=clamp((cabinPress.age-.6)/.8),target=cabinLocal(cabinPress.id==='collect'?'water':cabinPress.id),idle=eye.clone().add(V(.15,-.3,-.12).applyQuaternion(q))
+-  cabinHandsAt(eye.clone().add(V(-.17,-.3,-.14).applyQuaternion(q)),idle.lerp(target,Math.sin(u*PI)),eye,q,{curl:.2});if(cabinPress.age>=cabinPress.seconds){const a=cabinPress;cabinPress=null;if(a.returnEye)cabinMoveTo(a.returnEye,a.returnYaw,a.returnPitch,.6)}
++  cabinPress.age+=dt;if(cabinPress.age>=.95&&cabinPress.apply){cabinPress.apply();cabinPress.apply=null}const u=clamp((cabinPress.age-.6)/.8),target=cabinLocal(cabinPress.id==='collect'?'water':cabinPress.id);if(cabinPress.id==='locker')target.z-=cabinDrawer*.10 // the hand rides on the drawer
++  const rest=[-1,1].map(k=>eye.clone().add(V(.17*k,-.22,-.14).applyQuaternion(q)));rest[cabinPress.hand??1].lerp(target,Math.sin(u*PI))
++  cabinHandsAt(rest[0],rest[1],eye,q,{curl:.2});if(cabinPress.age>=cabinPress.seconds){const a=cabinPress;cabinPress=null;if(a.returnEye)cabinMoveTo(a.returnEye,a.returnYaw,a.returnPitch,.6)}
+  }
+  if(cabinRelease&&!lifeJob&&!cabinPress){cabinRelease.age+=dt;const t=ease(cabinRelease.age/.55);cabinHandsAt(cabinRelease.grips[0].clone().lerp(eye.clone().add(V(-.17,-.4,-.06).applyQuaternion(q)),t),cabinRelease.grips[1].clone().lerp(eye.clone().add(V(.17,-.4,-.06).applyQuaternion(q)),t),eye,q,{curl:.2});if(t>=1)cabinRelease=null}
+  cabinLabels()
+@@ -238,7 +240,9 @@
+  if(toolContact){
+   const at=v=>{if(f.s.car)return installationToolPoint(job.id,w.part,v);const x=faAt(v).sub(faAt(f.s.final.position));return wagon.worldToLocal(w.part.m.localToWorld(x))}
+   if(toolContact.type==='hand'){gripL.copy(at(toolContact.at[0]));gripR.copy(at(toolContact.at[1]||toolContact.at[0]))}
+-  else{faTool(job.id,toolContact,localTime,f.s.car);gripR.copy(FA.tool.position).addScaledVector(faAt(toolContact.axis),.12);gripL.copy(at(toolContact.at[0])).add(V(-.07,.025,0))}
++  else{faTool(job.id,toolContact,localTime,f.s.car);const right=V(1,0,0).applyQuaternion(q);if(toolContact.type==='spanner'){gripR.copy(V(.135,0,0).applyQuaternion(FA.tool.quaternion).add(FA.tool.position));gripL.copy(idleL)}else{gripR.copy(FA.tool.position).addScaledVector(faAt(toolContact.axis),.12);gripL.copy(at(toolContact.at[0])).addScaledVector(right,-.07).add(V(0,.025,0))}}
++  const view=installationView(w.part,toolContact);if(toolContact.type==='hand'){if(!toolContact.at[1]){if(view?.hand===0)gripR.copy(idleR);else gripL.copy(idleL)}else if(gripR.clone().sub(gripL).dot(V(1,0,0).applyQuaternion(q))<0){const t=gripL.clone();gripL.copy(gripR);gripR.copy(t)}}
++  if(view&&!view.assist&&toolContact.type!=='hand')gripL.copy(idleL)
+   cabinHandsAt(gripL,gripR,eye,q,{curl:.8})
+  }else cabinHandsAt(idleL.lerp(gripL,ease(k*1.6)),idleR.lerp(gripR,ease(k*1.6)),eye,q,{tool:!f&&tool&&w.u>.70&&w.u<.97,twist:Math.sin(w.u*PI*6)*.7,curl:tool?.9:.5})
+ }
+@@ -246,7 +250,7 @@
+  if(!cabinPress)return
+  Object.assign(cabinPress,{returnEye:cabinEye.clone(),returnYaw:head-PI,returnPitch:tilt-.12})
+  const target=cabinLocal(id==='collect'?'water':id),eye=cabinActionEye(id,target)
+- const look=target.clone().sub(eye).normalize();cabinMoveTo(eye,Math.atan2(-look.x,-look.z),Math.asin(look.y),.6)
++ const look=target.clone().sub(eye).normalize(),yaw=Math.atan2(-look.x,-look.z),pitch=Math.asin(look.y);cabinPress.hand=cabinTouchHand(target,eye,yaw,pitch);cabinMoveTo(eye,yaw,pitch,.6)
+ }
+ function sampleCabin(){
+  cabinActive=false;cabinResting=false;cabinTween=null;cabinPress=null;cabinWaterReturn=null;sampleCamp()
+diff -ru a/test18.cjs b/test18.cjs
+--- a/test18.cjs	2026-12-24 18:40:22.898744486 +0000
++++ b/test18.cjs	2026-12-24 18:40:22.908063265 +0000
+@@ -139,7 +139,7 @@
+  life.cup=0;life.hydration=30;life.hunger=35;utilities.water=1;utilities.charge=55;utilities.heat=false
+  ok(cabinUse('water')&&!workshopOpen&&lifeJob.id==='pour'&&utilities.water===.75,'tap physical water tank without menu')
+  cabinTick(42);ok(lifeCup.position.y>.474,'cup remains above cabin floor');ok(cabinHero.armRig.visible&&(FA.ok?FA.nodes.water.water_Stream.visible:lifeWater.visible)&&abs(cabinValve.rotation.y)>.2,'hands, valve and water stream during pour')
+- cabinHero.armRig.updateWorldMatrix(true,true);cabinHero.sleeves.skeleton.update();let skinInside=0;const cabinSkinModel=cabinHero.sleeves,cabinSkinVerts=cabinSkinModel.geometry.attributes.position
++ cabinHero.armRig.updateMatrixWorld(true);cabinHero.sleeves.skeleton.update();let skinInside=0;const cabinSkinModel=cabinHero.sleeves,cabinSkinVerts=cabinSkinModel.geometry.attributes.position
+  for(let i=0;i<cabinSkinVerts.count;i+=5){const v=V().fromBufferAttribute(cabinSkinVerts,i);cabinSkinModel.applyBoneTransform(i,v);v.applyMatrix4(cabinSkinModel.matrixWorld);wagon.worldToLocal(v);if(cabinBodyBoxes().some(({b})=>b.clone().expandByScalar(-.015).containsPoint(v)))skinInside++}
+  ok(skinInside===0&&cabinHandStatus.every(s=>s.safe),'sampled deformed arm skin clears rigid furniture during pour');const beforeStall=lifeJob.age;updateLife(3,forecast(weatherAge),shelterState());ok(lifeJob&&lifeJob.age-beforeStall<=.101,'slow frame cannot skip the physical interaction')
+  for(let a=0;a<2;a++){const arm=cabinHero.arms[a],palm=V(-arm.dir*.035,-.075,.004).applyQuaternion(arm.hand.quaternion).add(arm.hand.position);ok(arm.sleeve.position.distanceTo(cabinHandStatus[a].shoulder)<.001,'arm keeps its shoulder fixed instead of teleporting '+a)}
