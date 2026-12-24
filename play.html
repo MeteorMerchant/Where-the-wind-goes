@@ -186,6 +186,9 @@ body.cabinliving .shopViews{display:none}body.cabinliving .shopStage{top:14%;lef
 body.workshop #cabinHotspots,body.workshop #cabinStand,body.studio #cabinHotspots{display:none!important}.touch.incabin:not(.working) #stick{display:flex}.incabin #zoom{display:none!important}.incabin #traveller{bottom:7px;pointer-events:none}.incabin #action{max-width:80vw}
 @media(orientation:portrait){#cabinHotspots .cabinHotspot{font-size:11px;min-height:35px;padding:6px 8px}.incabin #traveller{font-size:10px}.touch.incabin #stick{width:88px;height:88px;bottom:45px;left:12px}}
 
+/* Installation close-ups use the protagonist's working viewpoint. Locked catalogue is unnecessary here. */
+body.installing .shopPanel{display:none}body.installing .shopStage{left:4%;top:15%}body.installing #workshop{background:linear-gradient(0deg,#101c2577,transparent 25%)}
+
 #weatherName{font-size:12px;color:#edddba;border-top:1px solid #dfcfac36;padding-top:5px}
 #action button:disabled{opacity:.42;cursor:default}
 #forecast{font-size:10px;color:#b9c9ca;line-height:1.25;max-width:180px}
@@ -3716,7 +3719,7 @@ function shopInstall(){
  for(let k=0;k<4;k++)$('shopStep'+k).textContent=recipe.steps[k]
  shopPreview();shopCam=shopPerspective;shopSection(true,.48);shopAim([3.2,2.6,4.0],s.at,.9);g.visible=true
  for(let a of shopJob.parts)a.m.visible=false
- prepareInstallTray(shopJob);if(W07.ok)W07.pose({explode:0,doors:{Tailgate:1}})
+ document.body.classList.add('installing');prepareInstallTray(shopJob);if(W07.ok)W07.pose({explode:0,doors:{Tailgate:1}})
  $('shopSequence').hidden=false;shopUI()
 }
 function shopAnimate(){
@@ -3726,7 +3729,7 @@ function shopAnimate(){
  if(j.id==='bed')rearBench.visible=false
  if(age<1.2){j.phase='locate';$('shopPhase').textContent='确认安装位置 · '+plans.find(a=>a.id===j.id).name}
  else if(age<2.4){
-  if(j.phase!=='front'){j.phase='front';j.shotKey='inside';const shot=installationCamera(j,false);shopAim(shot.eye,shot.at,.95)}
+  if(j.phase!=='front'){j.phase='front';j.shotKey='part:0';const shot=installationWorkCamera(j,part);shopAim(shot.eye,shot.at,.95)}
   $('shopPhase').textContent='移到安装正面 · 主角准备工具'
  }else{
   j.phase='work';$('shopPhase').textContent=part.m.name+' · '+(stage+1)+' / '+j.parts.length
@@ -3745,15 +3748,15 @@ function shopAnimate(){
  j.work={part,u,active:age>=2.4&&age<j.duration-1.2}
  if(j.work.active){
   // A fixed work-side shot per interior/exterior stage. Never orbit to the trolley for every screw.
-  const exterior=/立架|接水槽|进水管/.test(part.m.name),key=exterior?'outside':'inside'
-  if(j.shotKey!==key){j.shotKey=key;const shot=installationCamera(j,exterior);shopAim(shot.eye,shot.at,1.2)}
+  const exterior=/立架|接水槽|进水管/.test(part.m.name),key='part:'+stage
+  if(j.shotKey!==key){j.shotKey=key;const shot=installationWorkCamera(j,part);shopAim(shot.eye,shot.at,exterior?1.1:.75)}
   const shot=installationShot(j,part),carry=ease((u-.25)/.40),lift=Math.sin(carry*PI)*.26
   j.work.grip=V(...shot.at).add(j.source.clone().sub(part.center).multiplyScalar(1-carry)).add(V(0,lift,0))
  }
 
  if(p<1)return
  for(let a of j.parts)assemblyPose(a,1)
- setFurnishing(j.id);stash[j.id]=false;cabinHero.armRig.visible=false;cabinTool.visible=false;if(cabinTray)cabinTray.visible=false;shopJob=null;if(W07.ok)W07.pose({explode:0,doors:{}});shopSection(true);shopAim(shopSpec(j.id).eye,shopSpec(j.id).at,.9);$('shopSequence').hidden=true;$('shopPhase').textContent='完工';saveCamp();shopUI()
+ setFurnishing(j.id);stash[j.id]=false;cabinHero.armRig.visible=false;cabinTool.visible=false;if(cabinTray)cabinTray.visible=false;shopJob=null;document.body.classList.remove('installing');if(W07.ok)W07.pose({explode:0,doors:{}});shopSection(true);shopAim(shopSpec(j.id).eye,shopSpec(j.id).at,.9);$('shopSequence').hidden=true;$('shopPhase').textContent='完工';saveCamp();shopUI()
 }
 function paintWorkshop(dt){
  if(shopTab==='living'){
@@ -4232,7 +4235,7 @@ function cabinLabels(){
 }
 // Hooks keep all resource checks and checkpoint writes in life.js.
 const cabinStartLife=startLifeAction,cabinFinishLife=finishLifeAction
-startLifeAction=id=>{const ok=cabinStartLife(id);if(ok&&!workshopOpen)cabinBeginAction(id);return ok}
+startLifeAction=id=>{const ok=cabinStartLife(id);if(ok&&!workshopOpen){action(null,null);cabinBeginAction(id)};return ok}
 finishLifeAction=()=>{const a=cabinAction;cabinRelease=null;cabinFinishLife();lifeCup.quaternion.identity();lifeFood.quaternion.identity();lifeFood.scale.setScalar(1);if(a?.id==='pour'){
  const cup=V().copy(cabinCupBase()).add(V(0,.06,0)),look=cup.sub(cabinEye).normalize();cabinMoveTo(cabinEye.clone(),Math.atan2(-look.x,-look.z),Math.asin(look.y),.55)
  }else if(a&&a.id!=='rest'){cabinMoveTo(a.returnEye,a.returnYaw,a.returnPitch,.75)}cabinAction=null}
@@ -4257,8 +4260,8 @@ function installationShot(job,part){
 }
 function cabinInstallPose(job){
  const w=job.work;cabinHero.armRig.visible=false;cabinHero.rig.visible=false;cabinTool.visible=false
- if(!w?.active)return
- const shot=installationShot(job,w.part),point=wagon.worldToLocal(w.grip?w.grip.clone():V(...shot.at)),eye=point.clone().add(V(homeLayout.side==='left'?-.28:.28,.34,.30)),q=new T.Quaternion().setFromRotationMatrix(new T.Matrix4().lookAt(eye,point,V(0,1,0))),size=w.part.box.getSize(V())
+ if(!w?.active||w.u<.52)return
+ const shot=installationShot(job,w.part),point=wagon.worldToLocal(w.grip?w.grip.clone():V(...shot.at)),eye=wagon.worldToLocal(shopCam.position.clone()),q=wagon.getWorldQuaternion(new T.Quaternion()).invert().multiply(shopCam.quaternion),size=w.part.box.getSize(V())
  const contact=clamp(Math.min(size.x,size.z)*.35,.025,.15),gripL=point.clone().add(V(-contact,0,0)),gripR=point.clone().add(V(contact,0,0))
  const tool=/锁|紧|接|固定|端子|检查|旋|扣/.test(w.part.m.name),k=Math.sin(w.u*PI)
  const idleL=eye.clone().add(V(-.16,-.25,-.1).applyQuaternion(q)),idleR=eye.clone().add(V(.16,-.25,-.1).applyQuaternion(q))
@@ -4369,6 +4372,12 @@ function cabinLocalBounds(roots){
  wagon.updateWorldMatrix(true,true);const inv=wagon.matrixWorld.clone().invert(),box=new T.Box3()
  for(const root of roots)root.traverseVisible(m=>{if(!m.isMesh)return;const geo=m.geometry;if(!geo.boundingBox)geo.computeBoundingBox();box.union(geo.boundingBox.clone().applyMatrix4(new T.Matrix4().multiplyMatrices(inv,m.matrixWorld)))})
  return box
+}
+
+function installationWorkCamera(job,part){
+ const shot=installationShot(job,part),at=V(...shot.at),side=homeLayout.side==='left'?-1:1
+ const eye=at.clone().add(job.id==='lamp'?V(side*.32,-.12,.40):V(side*.32,.36,.40));eye.y=max(.65,eye.y)
+ return {eye:eye.toArray(),at:at.toArray()}
 }
 
 /* Quiet, depth-tested salvage hints. Nothing is visible through a wall or after it is collected. */

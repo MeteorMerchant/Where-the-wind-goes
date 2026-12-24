@@ -162,3 +162,6 @@ body.cabinliving .shopViews{display:none}body.cabinliving .shopStage{top:14%;lef
 #cabinStand{position:absolute;left:50%;bottom:15%;transform:translateX(-50%);z-index:4;min-height:44px;background:#354b40ef;font-size:14px}
 body.workshop #cabinHotspots,body.workshop #cabinStand,body.studio #cabinHotspots{display:none!important}.touch.incabin:not(.working) #stick{display:flex}.incabin #zoom{display:none!important}.incabin #traveller{bottom:7px;pointer-events:none}.incabin #action{max-width:80vw}
 @media(orientation:portrait){#cabinHotspots .cabinHotspot{font-size:11px;min-height:35px;padding:6px 8px}.incabin #traveller{font-size:10px}.touch.incabin #stick{width:88px;height:88px;bottom:45px;left:12px}}
+
+/* Installation close-ups use the protagonist's working viewpoint. Locked catalogue is unnecessary here. */
+body.installing .shopPanel{display:none}body.installing .shopStage{left:4%;top:15%}body.installing #workshop{background:linear-gradient(0deg,#101c2577,transparent 25%)}

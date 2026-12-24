@@ -57,3 +57,9 @@ function cabinLocalBounds(roots){
  for(const root of roots)root.traverseVisible(m=>{if(!m.isMesh)return;const geo=m.geometry;if(!geo.boundingBox)geo.computeBoundingBox();box.union(geo.boundingBox.clone().applyMatrix4(new T.Matrix4().multiplyMatrices(inv,m.matrixWorld)))})
  return box
 }
+
+function installationWorkCamera(job,part){
+ const shot=installationShot(job,part),at=V(...shot.at),side=homeLayout.side==='left'?-1:1
+ const eye=at.clone().add(job.id==='lamp'?V(side*.32,-.12,.40):V(side*.32,.36,.40));eye.y=max(.65,eye.y)
+ return {eye:eye.toArray(),at:at.toArray()}
+}

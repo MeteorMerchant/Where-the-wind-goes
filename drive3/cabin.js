@@ -202,7 +202,7 @@ function cabinLabels(){
 }
 // Hooks keep all resource checks and checkpoint writes in life.js.
 const cabinStartLife=startLifeAction,cabinFinishLife=finishLifeAction
-startLifeAction=id=>{const ok=cabinStartLife(id);if(ok&&!workshopOpen)cabinBeginAction(id);return ok}
+startLifeAction=id=>{const ok=cabinStartLife(id);if(ok&&!workshopOpen){action(null,null);cabinBeginAction(id)};return ok}
 finishLifeAction=()=>{const a=cabinAction;cabinRelease=null;cabinFinishLife();lifeCup.quaternion.identity();lifeFood.quaternion.identity();lifeFood.scale.setScalar(1);if(a?.id==='pour'){
  const cup=V().copy(cabinCupBase()).add(V(0,.06,0)),look=cup.sub(cabinEye).normalize();cabinMoveTo(cabinEye.clone(),Math.atan2(-look.x,-look.z),Math.asin(look.y),.55)
  }else if(a&&a.id!=='rest'){cabinMoveTo(a.returnEye,a.returnYaw,a.returnPitch,.75)}cabinAction=null}
@@ -227,8 +227,8 @@ function installationShot(job,part){
 }
 function cabinInstallPose(job){
  const w=job.work;cabinHero.armRig.visible=false;cabinHero.rig.visible=false;cabinTool.visible=false
- if(!w?.active)return
- const shot=installationShot(job,w.part),point=wagon.worldToLocal(w.grip?w.grip.clone():V(...shot.at)),eye=point.clone().add(V(homeLayout.side==='left'?-.28:.28,.34,.30)),q=new T.Quaternion().setFromRotationMatrix(new T.Matrix4().lookAt(eye,point,V(0,1,0))),size=w.part.box.getSize(V())
+ if(!w?.active||w.u<.52)return
+ const shot=installationShot(job,w.part),point=wagon.worldToLocal(w.grip?w.grip.clone():V(...shot.at)),eye=wagon.worldToLocal(shopCam.position.clone()),q=wagon.getWorldQuaternion(new T.Quaternion()).invert().multiply(shopCam.quaternion),size=w.part.box.getSize(V())
  const contact=clamp(Math.min(size.x,size.z)*.35,.025,.15),gripL=point.clone().add(V(-contact,0,0)),gripR=point.clone().add(V(contact,0,0))
  const tool=/锁|紧|接|固定|端子|检查|旋|扣/.test(w.part.m.name),k=Math.sin(w.u*PI)
  const idleL=eye.clone().add(V(-.16,-.25,-.1).applyQuaternion(q)),idleR=eye.clone().add(V(.16,-.25,-.1).applyQuaternion(q))
