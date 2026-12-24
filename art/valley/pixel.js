@@ -1,7 +1,7 @@
 /* Micro-pixel finish. The scene is drawn on a small canvas (PX.h lines), each cell is averaged from several samples so nothing crawls,
    then painted like pixel art: a hand-chosen palette, dither only where a sky needs it, a dark line behind near shapes and a warm
    one-pixel rim on the sunlit side. Shown with whole, sharp pixels. */
-const PX={on:true,h:540,ss:2,mood:'storm',line:.75,dither:0,soft:.50,brush:3}
+const PX={on:false,h:540,ss:2,mood:'storm',line:.75,dither:0,soft:.50,brush:3}
 const PX_MOOD={
  // before the storm: slate and steel blue, one straw-coloured gap of light, dry wheat, rust, and red kept for her
  storm:{pal:'0d1120 171d33 232c49 303e60 40557a 547094 7090ac 94aebf bccccd dfdfcb f6e9bf fff6d8 2a2440 43385a 605276 7d7390 0f2024 17332f 234a40 376450 5d8259 8ea166 c3bd74 33231f 553728 7f5231 ab7638 d39f48 edc873 471722 7d2028 b8322f df6047 2b2d38 474c59 676d78 8b9096 b2b3ae 07090f 1a4a52 b3786a eebfa0'.split(' '),

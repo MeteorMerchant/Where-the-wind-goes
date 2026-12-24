@@ -11,7 +11,8 @@ const VL_BODY={
  van:{L:4.8,w:.93,roof:2.05,belt:1.16,hood:1.02,boot:1.16,cab:[-1.98,2.34],top:[-1.30,2.24],arch:[-1.50,1.50],R:.34},
  pickup:{L:5.0,w:.90,roof:1.66,belt:1.02,hood:.96,boot:1.00,cab:[-1.02,.92],top:[-.46,.72],arch:[-1.52,1.52],R:.38}}
 function vlCar(b,M,kind,col,r){
- const rgb=h=>new T.Color(h).toArray(),mul=(c,k)=>c.map(v=>v*k),body=rgb(col),rust=rgb('#6f3e28'),dark=rgb('#14161c'),glass=rgb('#33424e'),chrome=rgb('#8f9292'),tilt=M.clone().multiply(vlAt(0,-.03,0,0,(r()-.5)*.035,(r()-.5)*.05)),P=(x,y,z)=>V(x,y,z).applyMatrix4(tilt),q=(a,b2,c,d,k)=>b.quad(P(...a),P(...b2),P(...c),P(...d),k),both=(f,k)=>{for(const s of [-1,1])q(...f(s),k)}
+ const rgb=h=>new T.Color(h).toArray(),mul=(c,k)=>c.map(v=>v*k),body=rgb(col),rust=rgb('#6f3e28'),dark=rgb('#14161c'),glass=rgb('#33424e'),chrome=rgb('#8f9292'),tilt=M.clone().multiply(vlAt(0,-.03,0,0,(r()-.5)*.035,(r()-.5)*.05)),P=(x,y,z)=>V(x,y,z).applyMatrix4(tilt),q=(a,b2,c,d,k)=>{b.mat=k===dark?3:Math.abs(k[2]/Math.max(k[0],1e-4)-glass[2]/glass[0])<.02?2:1;b.quad(P(...a),P(...b2),P(...c),P(...d),k);b.mat=1},both=(f,k)=>{for(const s of [-1,1])q(...f(s),k)}
+ b.mat=1
  const wheel=(x,z,R,W,flat)=>{const n=14,c=tilt;for(let i=0;i<n;i++){const a=i/n*6.2832,e=(i+1)/n*6.2832,y=v=>Math.max(R+Math.sin(v)*R,flat);q([x-W/2,y(a),z+cos(a)*R],[x+W/2,y(a),z+cos(a)*R],[x+W/2,y(e),z+cos(e)*R],[x-W/2,y(e),z+cos(e)*R],dark);for(const s of [-1,1]){q([x+s*W/2,R,z],[x+s*W/2,y(a),z+cos(a)*R],[x+s*W/2,y(e),z+cos(e)*R],[x+s*W/2,y(e),z+cos(e)*R+.0005],dark);q([x+s*(W/2+.006),R,z],[x+s*(W/2+.006),R+sin(a)*R*.58,z+cos(a)*R*.58],[x+s*(W/2+.006),R+sin(e)*R*.58,z+cos(e)*R*.58],[x+s*(W/2+.006),R+sin(e)*R*.58,z+cos(e)*R*.58+.0005],mul(chrome,.62))}}}
  const bundle=(x,y,z,s)=>{const c=['#7a6248','#4a6470','#8a4636','#6e6a56','#5d4c5e'];for(let i=0;i<3;i++){const w=.42+r()*.35,h=.18+r()*.2,d=.4+r()*.4;b.box(tilt.clone().multiply(vlAt(x+(i-1)*.36*s,y+h/2,z+(r()-.5)*.6,r()*.5)),0,0,0,w,h,d,c[Math.floor(r()*5)],.93)}for(const e of [-.35,.35])b.box(tilt,x,y+.36,z+e,1.15*s,.025,.03,'#2a2a2c')}
  if(kind==='bus'||kind==='truck'){
@@ -50,12 +51,16 @@ function vlCar(b,M,kind,col,r){
  if(r()<.55)bundle(0,yr,(t0+t1)/2,1.05)
 }
 function vlJam(b){
+ try{vlJam_(b)}finally{b.mat=0}
+}
+function vlJam_(b){
  const r=vlRnd(911),cols=['#8e9290','#b3a68e','#62757c','#9c4a38','#4b6163','#b0985f','#75706a','#7d8b72','#6a5450','#a8a296'];VL.cars=[]
  for(let s=-120;s<560;){
   const lay=s>50&&s<121,kind=s>140&&s<150?'bus':r()<.12?'truck':['sedan','hatch','wagon','sedan','van','pickup','wagon'][Math.floor(r()*7)],len={bus:11.4,truck:7.6,van:5.4,pickup:5.6,wagon:5.2,sedan:5,hatch:4.5}[kind]
   if(!lay){const out=r()<.16&&s>4,p=vlRoad(s,-2.05+(r()-.5)*.5-(out?2.6:0)),y=out?vlH(p.x,p.z)+.05:p.y,M=vlAt(p.x,y,p.z,p.h+PI+(r()-.5)*(out?.9:.16),0,out?.07:0);vlCar(b,M,kind,cols[Math.floor(r()*cols.length)],r);VL.cars.push([p.x,p.z,s])}
   s+=len+.6+r()*(s<0?2.6:r()<.2?9:2.4)
  }
+ b.mat=0
  // luggage dropped in the road
  for(let i=0;i<46;i++){const s=2+r()*330,d=(r()<.6?-.4:3.4)+(r()-.5)*.9;if(s>54&&s<100&&d<1)continue;const p=vlRoad(s,d),w=.35+r()*.5;{const c=['#74463a','#4a5f68','#7d6e52','#574a55','#8a7758'][Math.floor(r()*5)],yaw=r()*6,ly=p.y+.09,m=vlAt(p.x,ly,p.z,yaw),W2=.5+w*.35,D2=.34+r()*.12
   if(r()<.45){b.box(m,0,0,0,W2,.15,D2,c,.96);b.box(m,0,.085,0,W2*.92,.03,D2*.9,'#1d1b1f');b.box(vlAt(p.x,ly,p.z,yaw).multiply(vlAt(0,.08,-D2/2,0,-1.25)),0,0,-D2/2,W2,.09,D2,c,.97);for(let k=0;k<3;k++)b.box(vlAt(p.x+(r()-.5)*1.3,p.y+.04,p.z+(r()-.5)*1.3,r()*6),0,0,0,.34+r()*.2,.05,.24,['#a49a88','#6f7f88','#93695a'][k])}

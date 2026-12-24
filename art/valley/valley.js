@@ -1,10 +1,11 @@
 /* One shot: the W-07 leaves a mountain tunnel at sunset and the valley opens. See README.md.
    Loaded after the game's own files on a separate test page. The car, the driver and her hands are the game's; the world, the light
    and the finishing pass are new. Nothing of the game is changed until VL.enter() is called. */
-const VL={ok:false,on:false,t:0,view:'drive',yaw:0,pitch:0,playing:true,exposure:1,grass:touch?14000:30000,trees:touch?9000:18000}
+const VL={ok:false,on:false,t:0,view:'drive',yaw:0,pitch:0,playing:true,exposure:1,grass:touch?15000:46000,trees:touch?9000:18000}
 const VL_SUN=V(-.4311,.1822,-.8838).normalize(),VL_WATER=-233
 /* ---------- shared light and air ---------- */
 const VL_LIB=`
+uniform sampler2D soilT,asphT,rockT;
 uniform vec3 vlEye;uniform float vlTime,vlPix;uniform sampler2D vlSky;
 const vec3 SUN=vec3(-.4311,.1822,-.8838);
 uniform vec4 vlCar; // x, y, z, yaw. The wagon's long evening shadow, solved against its box
@@ -17,18 +18,20 @@ float fb(vec2 p){float v=0.,a=.5;for(int i=0;i<4;i++){v+=a*vn(p);p=p*2.03+7.1;a*
 vec3 skyAt(vec3 d){float az=atan(d.x,-d.z),el=degrees(asin(clamp(d.y,-1.,1.)));return dec(texture2D(vlSky,vec2(az*.1591549+.5,clamp((el+4.)/60.,.004,.996))).rgb,6.)*.80;}
 // rain-water standing in the hollows; it carries the sky
 vec3 puddle(vec3 c,vec3 w,float amt){float D=length(w-vlEye);if(D>140.)return c;float n=fb(w.xz*vec2(.30,.24)+3.7)+.10*vn(w.xz*2.2);float k=smoothstep(.640,.655,n)*amt*(1.-smoothstep(90.,140.,D));float rim=smoothstep(.600,.640,n)*amt;c*=1.-.38*rim*(1.-k);if(k<=0.)return c;
- vec3 d=normalize(w-vlEye),o=normalize(vec3(d.x+.02*(vn(w.xz*3.+vlTime)-.5),abs(d.y)+.03,d.z));vec3 s=skyAt(o);s/=1.+dot(s,vec3(.3,.5,.2))*.42;float F=.18+.82*pow(1.-abs(d.y),4.);return mix(c,mix(c*.35,s*.92,F),k);}
+ vec3 d=normalize(w-vlEye),o=normalize(vec3(d.x+.02*(vn(w.xz*3.+vlTime)-.5),abs(d.y)+.03,d.z));vec3 s=skyAt(o);s/=1.+dot(s,vec3(.3,.5,.2))*.30;float F=.18+.82*pow(1.-abs(d.y),4.);return mix(c,mix(c*.35,s*.92,F),k);}
+// one surface sample: relief lit by the low sun (x), tone (y), mask (z). Two scales, turned against each other, hide the repeat
+vec3 surf(sampler2D t,vec2 p,float size,float bump){vec2 q=p/size,r=mat2(.8,.6,-.6,.8)*p/(size*3.7);vec3 a=texture2D(t,q).rgb,b=texture2D(t,r).rgb;float e=.0022;vec2 l=normalize(SUN.xz);float h=a.r-texture2D(t,q+l*e).r,g=b.r-texture2D(t,r+l*e).r;return vec3(1.+clamp((h+g*.55)*bump,-.75,1.6),mix(a.g,b.g,.38),max(a.b,b.b*.5));}
 // air: thin blue haze, warm towards the sun, plus a mist that lies on the valley floor
 vec3 air(vec3 c,vec3 w){
  vec3 r=w-vlEye;float L=length(r);vec3 d=r/L;float mu=max(dot(d,SUN),0.);
  float k=r.y/420.,od=1.45e-4*L*exp(-(vlEye.y+230.)/420.)*(abs(k)<.01?1.:(1.-exp(-k))/k);
  float m=r.y/34.,lie=5.2e-4*exp(-max(vlEye.y+228.,0.)/34.)*L*(abs(m)<.01?1.:(1.-exp(-min(max(m,-40.),40.)))/m);
  lie*=.55+.9*fb(w.xz*.0021+vec2(vlTime*.004,0.));
- vec3 haze=mix(vec3(.150,.225,.40),vec3(.36,.31,.36),pow(mu,3.))+vec3(1.05,.56,.26)*pow(mu,10.)+vec3(1.2,.72,.36)*pow(mu,70.);
- vec3 mist=mix(vec3(.30,.35,.48),vec3(.74,.53,.42),pow(mu,4.))+vec3(1.0,.55,.22)*pow(mu,12.);
+ vec3 haze=mix(vec3(.150,.225,.40),vec3(.33,.32,.38),pow(mu,3.))+vec3(.82,.54,.32)*pow(mu,10.)+vec3(1.2,.72,.36)*pow(mu,70.);
+ vec3 mist=mix(vec3(.30,.35,.48),vec3(.64,.55,.48),pow(mu,4.))+vec3(1.0,.55,.22)*pow(mu,12.);
  c=mix(haze,c,exp(-od*vec3(.86,1.,1.22)));return mix(c,mist,1.-exp(-lie));}
 `
-const vlU={vlEye:{value:V()},vlTime:{value:0},vlPix:{value:0},vlLamp:{value:0},vlSky:{value:null},vlCar:{value:new T.Vector4()}}
+const vlU={vlEye:{value:V()},vlTime:{value:0},vlPix:{value:0},vlLamp:{value:0},soilT:{value:null},asphT:{value:null},rockT:{value:null},vlSky:{value:null},vlCar:{value:new T.Vector4()}}
 function vlShader(vs,fs,u={},o={}){return new T.ShaderMaterial({uniforms:{...vlU,...u},vertexShader:vs,fragmentShader:VL_LIB+fs,fog:false,toneMapped:false,...o})}
 /* ---------- data ---------- */
 const vlImg=async s=>{const i=document.createElement('img');i.src=s;await i.decode();return i}
@@ -54,13 +57,12 @@ function vlGround(g){
   if(w.z>-2.2&&abs(w.x)<6.6&&w.y<9.5)discard; // the tunnel mouth
   vec2 a=(w.xz-vec2(-3400.,-7000.))/8192.,b=(w.xz-vec2(-420.,-940.))/1024.;
   vec3 c=dec(texture2D(farT,a).rgb,5.);vec2 e=min(b,1.-b);float k=smoothstep(.0,.03,min(e.x,e.y));if(k>0.)c=mix(c,dec(texture2D(nearT,b).rgb,5.),k);
-  float D=length(w-vlEye),n=1.-smoothstep(25.,260.,D);
-  float f=1.-smoothstep(250.,1600.,D);vec3 N=normalize(cross(dFdx(w),dFdy(w)));n*=smoothstep(.55,.85,abs(N.y));c*=1.+f*(fb(w.xz*.22)-.47)*.7*(1.-.45*vlPix);
-  if(n>0.){vec2 q=mat2(.8,.6,-.6,.8)*w.xz;float s=vn(q*vec2(9.,2.4))*.6+vn(q*vec2(23.,6.))*.4;c*=1.+n*(s-.5)*.75*(1.-.55*vlPix);}
-  float st=1.-smoothstep(.55,.86,abs(N.y));if(f>0.&&st>0.)c*=1.+f*st*(fb(vec2(w.y*1.5+.4*fb(w.xz*.4),(w.x+w.z)*.13))*1.5-.72);
-  float g2=1.-smoothstep(8.,60.,D);if(g2>0.){vec2 p=w.xz*7.;float pb=vn(p)*vn(p*2.3+4.);c*=1.+g2*(pb-.25)*1.1*(1.-.7*vlPix);float tf=smoothstep(.45,.62,fb(w.xz*1.3));c=mix(c,c*vec3(.55,.72,.45),g2*tf*.55);}
+  float D=length(w-vlEye);vec3 N=normalize(cross(dFdx(w),dFdy(w)));float up=abs(N.y),st=1.-smoothstep(.62,.84,up),f=1.-smoothstep(200.,1500.,D),n=1.-smoothstep(60.,240.,D);
+  c*=1.+f*(fb(w.xz*.09)-.47)*.45;
+  if(st>.01){vec2 rp=abs(N.x)>abs(N.z)?w.zy:w.xy;vec3 r=surf(rockT,rp,17.,9.);float rf=st*(1.-smoothstep(500.,2600.,D));c=mix(c,vec3(dot(c,vec3(.33,.45,.22)))*vec3(1.03,.98,.93)*(.26+.72*r.y)*mix(1.,r.x,.8),rf*.92);}
+  if(n>0.&&st<1.){vec3 s=surf(soilT,w.xz,2.6,10.);float bare=smoothstep(.40,.62,fb(w.xz*.33+4.)+.18*(s.z-.4)),k=n*(1.-st);vec3 grass=mix(vec3(dot(c,vec3(.33,.45,.22))),c,.62)*vec3(.74,.76,.72)*(.40+1.25*s.y)*mix(1.,s.x,.5),dirt=vec3(dot(c,vec3(.34,.44,.22)))*mix(vec3(.64,.52,.41),vec3(.62,.59,.56),s.z)*(.25+1.1*s.y)*mix(1.,s.x,.85);c=mix(c,mix(grass,dirt,bare),k);}
   {float hf=w.y+233.+2.2*(fb(w.xz*.05)-.5);c=mix(c,vec3(dot(c,vec3(.3,.5,.2)))*vec3(.80,.60,.42),.78*smoothstep(9.4,8.4,hf));c*=1.-.35*smoothstep(1.4,.2,abs(hf-9.));}
-  if(vlPix>.5){float flatk=smoothstep(.955,.985,abs(N.y))*step(-30.,w.y);vec2 q=w.xz;float tr=0.;c=mix(c,c*vec3(.70,.66,.62),flatk*smoothstep(.50,.62,fb(q*.55+9.))*.55);c=puddle(c,w,flatk*.95);}
+  {float flatk=smoothstep(.955,.985,abs(N.y))*step(-30.,w.y);vec2 q=w.xz;float tr=0.;c=mix(c,c*vec3(.70,.66,.62),flatk*smoothstep(.50,.62,fb(q*.55+9.))*.55);c=puddle(c,w,flatk*.95);}
   c*=carShade(w);
   gl_FragColor=vec4(air(c,w),1.);}`,{farT:{value:VL.farT},nearT:{value:VL.nearT}},{side:T.DoubleSide})
  const inner=(x,z)=>x>-200&&x<260&&z>-470&&z<20
@@ -73,14 +75,26 @@ function vlGround(g){
 }
 /* ---------- built things: one merged mesh, colour per vertex, the same sun and sky ---------- */
 function vlBuilder(){
- const P=[],N=[],C=[],col=h=>{const c=new T.Color(h);return [c.r,c.g,c.b]}
- const quad=(a,b,c,d,h)=>{const n=new T.Vector3().subVectors(b,a).cross(new T.Vector3().subVectors(d,a)).normalize(),k=typeof h==='object'?h:col(h);for(const v of [a,b,c,a,c,d]){P.push(v.x,v.y,v.z);N.push(n.x,n.y,n.z);C.push(...k)}}
+ const P=[],N=[],C=[],K=[],me={mat:0},col=h=>{const c=new T.Color(h);return [c.r,c.g,c.b]}
+ const quad=(a,b,c,d,h)=>{const n=new T.Vector3().subVectors(b,a).cross(new T.Vector3().subVectors(d,a)).normalize(),k=typeof h==='object'?h:col(h);for(const v of [a,b,c,a,c,d]){P.push(v.x,v.y,v.z);N.push(n.x,n.y,n.z);C.push(...k);K.push(me.mat)}}
  const box=(m,x,y,z,w,h,d,c,top=1,topd=top)=>{const e=(sx,sy,sz)=>V(x+sx*w/2*(sy>0?top:1),y+sy*h/2,z+sz*d/2*(sy>0?topd:1)).applyMatrix4(m),k=col(c),f=(a,b,c,d)=>quad(e(...a),e(...b),e(...c),e(...d),k);f([-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]);f([1,-1,-1],[-1,-1,-1],[-1,1,-1],[1,1,-1]);f([1,-1,1],[1,-1,-1],[1,1,-1],[1,1,1]);f([-1,-1,-1],[-1,-1,1],[-1,1,1],[-1,1,-1]);f([-1,1,1],[1,1,1],[1,1,-1],[-1,1,-1]);f([-1,-1,-1],[1,-1,-1],[1,-1,1],[-1,-1,1])}
- return {box,quad,done(){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('normal',new T.Float32BufferAttribute(N,3));g.setAttribute('color',new T.Float32BufferAttribute(C,3));return g}}
+ return Object.assign(me,{box,quad,done(){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('normal',new T.Float32BufferAttribute(N,3));g.setAttribute('color',new T.Float32BufferAttribute(C,3));g.setAttribute('kind',new T.Float32BufferAttribute(K,1));return g}})
 }
-const vlSolid=()=>vlShader('attribute vec3 color;varying vec3 w,n,c;void main(){w=position;n=normal;c=color;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}',`
- varying vec3 w,n,c;void main(){vec3 N=normalize(n);if(dot(N,vlEye-w)<0.)N=-N;float l=max(dot(N,SUN),0.),nearS=1.-smoothstep(20.,90.,length(w-vlEye)),g=mix(.62,fb(vec2(w.x+w.z,w.y)*vec2(.55,.18))+.45*fb((w.xz+w.y)*2.3),mix(1.,.45,vlPix*nearS));
-  float foot=.62+.38*smoothstep(-1.,1.,N.y+.6);vec3 a=c*(.62+.62*g);vec3 e=vec3(5.0,3.0,1.4)*l+mix(vec3(.30,.26,.27),vec3(.42,.52,.78),.5+.5*N.y)*foot;if(w.z>-1.&&abs(w.x)<5.6&&w.y<7.){float z=max(w.z,0.);e=(vec3(1.5,1.05,.7)*exp(-z/4.)+vec3(.075,.07,.075)*exp(-z/30.)+.004)*(.35+.65*max(-N.z,0.)+.25*max(N.y,0.));}float hf=w.y+233.;if(hf<9.5)a=mix(a,vec3(.16,.125,.09)*(.7+.6*g),.80*smoothstep(9.3,8.7,hf)*step(w.y,-180.));vec3 fin=a*e;float gl=step(c.r*1.6,c.b)*step(c.b,.13);if(gl>.5&&w.z<0.){vec3 d=normalize(w-vlEye),o=reflect(d,N);o.y=abs(o.y)+.02;vec3 s=skyAt(normalize(o));s/=1.+dot(s,vec3(.3,.5,.2))*.42;fin=mix(vec3(.030,.040,.055),s*.75,.22+.6*pow(1.-abs(dot(d,N)),3.))*(.8+.3*g);}gl_FragColor=vec4(air(fin,w),1.);}`,{},{side:T.DoubleSide})
+const vlSolid=()=>vlShader('attribute vec3 color;attribute float kind;varying vec3 w,n,c;varying float k;void main(){w=position;n=normal;c=color;k=kind;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}',`
+ varying vec3 w,n,c;varying float k;
+ vec3 env(vec3 o){o.y=abs(o.y)*.96+.03;vec3 s=skyAt(normalize(o));return s/(1.+dot(s,vec3(.3,.5,.2))*.22);}
+ void main(){vec3 N=normalize(n),d=normalize(w-vlEye);if(dot(N,d)>0.)N=-N;float D=length(w-vlEye),nr=1.-smoothstep(40.,160.,D);
+  vec2 q=abs(N.y)>.6?w.xz:(abs(N.x)>abs(N.z)?w.zy:w.xy);vec3 t=surf(rockT,q,k>.5?1.7:5.5,5.);float g=fb(q*vec2(1.1,.5)),l=max(dot(N,SUN),0.);
+  vec3 a=c;float gloss=0.;
+  if(k<.5)a*=mix(.75+.5*g,(.35+1.3*t.y)*mix(1.,t.x,.6),nr);
+  else if(k<1.5){ // three summers outside: chalked paint, rust from below, dust on what faces up, rain streaks
+   float ru=smoothstep(.56,.66,fb(q*2.3+c.r*40.)+.20*t.z);a*=.80+.35*t.y;a=mix(a,vec3(.135,.055,.028)*(.5+1.1*t.y),ru*.92);float du=smoothstep(.1,.9,N.y)*.75+.35*fb(q*1.3);a=mix(a,vec3(.23,.195,.145),clamp(du,0.,.8));a*=1.-.30*smoothstep(.45,.75,vn(vec2(q.x*7.,q.y*.7)))*(1.-abs(N.y));gloss=.16*(1.-ru)*(1.-clamp(du,0.,.9));}
+  else if(k<2.5){float du=clamp(.30+.5*fb(q*1.7)+.4*N.y,0.,.85);vec3 r=env(reflect(d,N));float F=.10+.80*pow(1.-abs(dot(d,N)),4.);vec3 gl=mix(vec3(.012,.015,.018),r,F);vec3 dust=vec3(.16,.14,.11)*(vec3(5.0,3.1,1.7)*l+vec3(.34,.42,.60));if(w.z>-1.&&abs(w.x)<5.6&&w.y<7.)gl=vec3(.004);gl_FragColor=vec4(air(mix(gl,dust,du*.62),w),1.);return;}
+  else a*=.6+.6*t.y;
+  float foot=.55+.45*smoothstep(-1.,1.,N.y+.6);vec3 e=vec3(5.0,3.1,1.7)*l+mix(vec3(.22,.21,.21),vec3(.42,.50,.70),.5+.5*N.y)*foot;
+  float hf=w.y+233.;if(hf<9.5)a=mix(a,vec3(.16,.125,.09)*(.7+.6*g),.80*smoothstep(9.3,8.7,hf)*step(w.y,-180.));
+  if(w.z>-1.&&abs(w.x)<5.6&&w.y<7.){float z=max(w.z,0.);e=(vec3(1.5,1.05,.7)*exp(-z/4.)+vec3(.075,.07,.075)*exp(-z/30.)+.004)*(.35+.65*max(-N.z,0.)+.25*max(N.y,0.));gloss*=.05;}
+  vec3 f=a*e;if(gloss>0.){float F=pow(1.-abs(dot(d,N)),4.);f+=env(reflect(d,N))*gloss*(.25+2.2*F);}gl_FragColor=vec4(air(f,w),1.);}`,{},{side:T.DoubleSide})
 const vlAt=(x,y,z,yaw=0,rx=0,rz=0)=>new T.Matrix4().compose(V(x,y,z),new T.Quaternion().setFromEuler(new T.Euler(rx,yaw,rz,'YXZ')),V(1,1,1))
 function vlViaduct(b){ // the old railway viaduct, its middle carried away by the river
  const p0=vlRoad(960,-60),p1=vlRoad(1180,-1500),A=V(p0.x,-26,p0.z),B=V(p1.x,-26,p1.z),dir=B.clone().sub(A),L=dir.length();dir.normalize();const yaw=Math.atan2(-dir.z,dir.x),n=26,sp=L/n,stone='#8d7c72',dark='#6d605c'
@@ -110,13 +124,13 @@ function vlRoadMesh(g){
  const m=new T.Mesh(q,vlShader('varying vec3 w;varying vec2 u;void main(){w=position;u=uv;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}',`
  varying vec3 w;varying vec2 u;uniform sampler2D nearT;
  void main(){float D=length(w-vlEye),k=1.-smoothstep(30.,220.,D);vec2 b=(w.xz-vec2(-420.,-940.))/1024.;vec3 lit=u.x<-1.?vec3(0.):(b.x>.01&&b.y>.01&&b.x<.99&&b.y<.99?dec(texture2D(nearT,b).rgb,5.)/.175:vec3(1.5,1.1,.8));
-  vec2 p=vec2(u.y,u.x);float n=fb(p*vec2(1.6,.5)),gr=vn(p*38.),fl=1.-vlPix,a=.150+.075*(n-.5)*(1.-.75*vlPix)+.05*k*(gr-.5)*fl;
-  a*=1.-.18*exp(-pow((abs(abs(u.y)-1.9)-.75)*3.,2.)); // wheel tracks
-  float cr=abs(vn(p*vec2(.9,.35)+3.*fb(p*.7))-.5);a*=mix(1.,.45,k*(1.-smoothstep(.0,.018+.012*vlPix,cr))*(1.-.35*vlPix));float pa=smoothstep(.62,.64,vn(floor(p*vec2(.45,.16)+.3*fb(p))*3.7));a*=1.-.22*pa*(1.-.6*vlPix);
-  vec3 c=mix(vec3(1.05,1.,.98),vec3(.90,.98,1.10),vlPix)*a;float wear=smoothstep(.28,.62,fb(p*vec2(5.,1.7)));float dash=smoothstep(.075,.055,abs(u.y))*step(fract(u.x/9.),.5),edge=smoothstep(.07,.05,abs(abs(u.y)-3.55));c=mix(c,vec3(.62,.54,.38),(dash*.75+edge*.45)*wear*.8);
-  c=mix(c,vec3(.26,.20,.12),smoothstep(3.4,4.1,abs(u.y)+.8*(n-.5))*.8);
+  vec2 p=vec2(u.y,u.x);float n=fb(p*vec2(1.6,.5));vec3 s=surf(asphT,w.xz,2.1,7.),big=texture2D(asphT,w.xz/7.3).rgb;float a=.135*(.45+1.15*mix(.5,s.y,k))*mix(1.,s.x,k*.8)*(1.+.35*(n-.5));
+  a*=1.-.16*exp(-pow((abs(abs(u.y)-1.9)-.75)*3.,2.));a*=1.-.70*big.b*(1.-smoothstep(60.,240.,D));float pa=smoothstep(.62,.63,vn(floor(p*vec2(.45,.16)+.3*fb(p))*3.7));a*=1.-.20*pa;
+  vec3 c=vec3(1.02,1.,.985)*a;float wear=smoothstep(.30,.60,fb(p*vec2(5.,1.7))+.35*(s.y-.5));float dash=smoothstep(.075,.055,abs(u.y))*step(fract(u.x/9.),.5),edge=smoothstep(.07,.05,abs(abs(u.y)-3.55));c=mix(c,vec3(.52,.50,.45),(dash*.75+edge*.5)*wear*.75);
+  float mud=smoothstep(.50,.72,fb(p*vec2(.7,.22)+11.)+.25*smoothstep(2.6,4.,abs(u.y)));c=mix(c,vec3(.21,.165,.115)*(.5+s.y),mud*.7);
+  vec3 so=surf(soilT,w.xz,2.6,10.);c=mix(c,vec3(.215,.175,.125)*(.35+1.3*so.y)*so.x,smoothstep(3.3,4.0,abs(u.y)+1.1*(n-.5)));
   vec3 d=normalize(w-vlEye);float F=pow(1.-max(-d.y,0.),6.);vec3 o=vec3(d.x,abs(d.y)+.05,d.z);c=c*lit*1.12;c+=lit*vec3(.5,.42,.34)*F*.20*(.6+.8*n);
-  float t=clamp(-u.x,0.,200.);vec3 tun=vec3(.115,.10,.09)*(.4+n)*(vec3(1.2,.85,.6)*exp(-t/5.)+vec3(.075,.065,.06)*exp(-t/28.)+.0015);if(vlPix>.5&&u.x>0.)c=puddle(c,w,.9);c*=carShade(w);if(u.x<0.)c=tun*2.2+vec3(1.2,.9,.65)*exp(-t/20.)*F*.30;
+  float t=clamp(-u.x,0.,200.);vec3 tun=vec3(.115,.10,.09)*(.4+n)*(vec3(1.2,.85,.6)*exp(-t/5.)+vec3(.075,.065,.06)*exp(-t/28.)+.0015);if(u.x>0.)c=puddle(c,w,.9);c*=carShade(w);if(u.x<0.)c=tun*2.2+vec3(1.2,.9,.65)*exp(-t/20.)*F*.30;
   gl_FragColor=vec4(air(c,w),1.);}`,{nearT:{value:VL.nearT}},{side:T.DoubleSide}));m.renderOrder=1;m.frustumCulled=false;g.add(m)
 }
 function vlTunnel(g){
@@ -145,16 +159,16 @@ function vlCards(g,list,kind){
  varying vec2 u;varying vec3 w,L;varying float flip;uniform sampler2D cards;
  void main(){vec4 t=texture2D(cards,u);float D=length(w-vlEye);if(t.a<mix(.45,.28,smoothstep(80.,900.,D)))discard;vec3 d=normalize(w-vlEye);float mu=max(dot(d,SUN),0.),lf=flip>.5?1.-t.r:t.r;
   vec3 side=normalize(cross(vec3(0.,1.,0.),-d));float toward=dot(side,SUN);lf=mix(lf,1.-lf,step(0.,toward));
-  ${kind==='grass'?`vec3 a=mix(vec3(.085,.095,.040),vec3(.34,.24,.095),t.b)*(.75+.5*L.z);vec3 c=a*(vec3(.42,.46,.60)*(.15+.85*t.g)+L.y*(vec3(5.2,3.0,1.25)*(.10+.30*lf)*t.g+vec3(5.6,2.9,1.15)*pow(mu,2.5)*t.g*(.12+.88*t.b)));`:
-  `vec3 a=L.x>6.5?vec3(.150,.120,.115):L.x>2.5&&L.x<4.5?mix(vec3(.060,.080,.030),vec3(.20,.105,.035),L.z):mix(vec3(.040,.068,.040),vec3(.075,.085,.040),L.z);vec3 c=a*(vec3(.50,.60,.85)*(.12+.88*t.g)+L.y*(vec3(5.2,3.1,1.4)*lf*lf*t.g*(1.-.45*mu)+vec3(9.,4.9,1.6)*pow(mu,3.)*t.b));`}
+  ${kind==='grass'?`float dry=smoothstep(.25,.75,vn(w.xz*.07)+.3*(L.z-.5));vec3 a=mix(mix(vec3(.075,.088,.045),vec3(.125,.105,.064),dry),mix(vec3(.150,.160,.080),vec3(.285,.225,.135),dry),t.b)*(.70+.6*L.z);vec3 c=a*(vec3(.46,.52,.66)*(.12+.88*t.g)+L.y*(vec3(5.0,3.2,1.8)*(.08+.34*lf)*t.g+vec3(4.2,2.7,1.5)*pow(mu,3.)*t.g*(.10+.90*t.b)));`:
+  `vec3 a=L.x>6.5?vec3(.115,.105,.098):L.x>3.5&&L.x<4.5?mix(vec3(.050,.066,.026),vec3(.150,.095,.038),L.z):mix(vec3(.028,.043,.027),vec3(.052,.058,.032),L.z);vec3 c=a*(vec3(.50,.60,.85)*(.12+.88*t.g)+L.y*(vec3(5.2,3.3,1.8)*lf*lf*t.g*(1.-.45*mu)+vec3(5.5,3.5,1.7)*pow(mu,4.)*t.b*t.g));`}
   gl_FragColor=vec4(air(c,w),1.);}`,{cards:{value:VL.cardT}},{side:T.DoubleSide}));m.frustumCulled=false;m.name='VL_'+kind;g.add(m);return m
 }
 function vlPlant(g){
  let s=4242;const r=()=>{s=(Math.imul(1664525,s)+1013904223)>>>0;return s/4294967296},trees=[],grass=[]
- const put=(x,z,big)=>{const [wood,sunl]=vlMask(x,z);if(r()>wood*1.15)return false;const y=vlH(x,z);if(y<VL_WATER+2)return false;const leaf=r()<(y<-120?.42:.12);if(y<VL_WATER+15||vn2js(x*.006+40,z*.006)>.66&&r()<.85||r()<.10){trees.push({x,y:y-.4,z,s:(9+r()*9)*big,k:7,sun:sunl,r:r(),w:.5});return true}trees.push({x,y:y-.4,z,s:(leaf?9+r()*6:11+r()*12)*big,k:leaf?3+Math.floor(r()*2):Math.floor(r()*3),sun:sunl,r:r(),w:leaf?.62:.5});return true}
+ const put=(x,z,big)=>{const [wood,sunl]=vlMask(x,z);if(r()>wood*1.15)return false;const y=vlH(x,z);if(y<VL_WATER+2)return false;const leaf=r()<(y<-120?.42:.12);if(y<VL_WATER+15||vn2js(x*.006+40,z*.006)>.66&&r()<.85||r()<.10){trees.push({x,y:y-.4,z,s:(9+r()*9)*big,k:7,sun:sunl,r:r(),w:.5});return true}trees.push({x,y:y-.4,z,s:(leaf?9+r()*6:11+r()*12)*big,k:leaf?4:Math.floor(r()*4),sun:sunl,r:r(),w:leaf?.62:.5});return true}
  for(let i=0,n=0;i<4e5&&n<VL.trees*.55;i++){const S=20+r()**1.4*1500,D=(r()<.62?-1:1)*(12+r()**1.6*430),p=vlRoad(S,D);if(put(p.x,p.z,1))n++}
  for(let i=0,n=0;i<4e5&&n<VL.trees*.45;i++){const a=(r()-.62)*2.1,D=700+r()**1.2*3600;if(put(sin(a)*D,-cos(a)*D,1.35))n++}
- for(const [S,D,h,k] of [[31,9.5,13,3],[66,11,19,0],[74,14.5,15,7],[126,10.5,15,7],[152,-13,12,4],[171,-17,15,7],[205,11,20,1],[236,-12,14,0],[262,-14.5,17,7],[300,12,18,0]]){const p=vlRoad(S,D);trees.push({x:p.x,y:vlH(p.x,p.z)-.3,z:p.z,s:h,k,sun:vlMask(p.x,p.z)[1],r:r(),w:k===3||k===4?.62:.5})}
+ for(const [S,D,h,k] of [[31,9.5,13,3],[66,11,19,0],[74,14.5,15,7],[126,10.5,15,7],[152,-13,12,4],[171,-17,15,7],[205,11,20,1],[236,-12,14,0],[262,-14.5,17,7],[300,12,18,0]]){const p=vlRoad(S,D);trees.push({x:p.x,y:vlH(p.x,p.z)-.3,z:p.z,s:h,k,sun:vlMask(p.x,p.z)[1],r:r(),w:k===4?.62:.5})}
  for(let i=0;i<VL.grass*3&&grass.length<VL.grass;i++){const S=1+r()**1.25*330,lay=S>34&&S<128,D=(r()<.68?-1:1)*(4.6+r()**2.1*46);if(lay&&D<0&&D>-15&&(r()>.42||D>-6.2||S>106&&S<119&&D>-11))continue;const low=lay&&D<0&&D>-15?.34:1;const p=vlRoad(S,D);if(Math.abs(p.x)<13.5&&p.z>-7)continue;const [wood,sunl]=vlMask(p.x,p.z),e=1.5,sl=Math.hypot(vlH(p.x+e,p.z)-vlH(p.x-e,p.z),vlH(p.x,p.z+e)-vlH(p.x,p.z-e))/(2*e);if(sl>1.05||r()<wood*.6||vn2js(p.x*.09,p.z*.09)<.30)continue;grass.push({x:p.x,y:vlH(p.x,p.z)-.06,z:p.z,s:(.55+.75*r())*(Math.abs(D)<6.5?.62:1)*low,k:r()<.42?5:6,sun:sunl,r:r(),w:.9+.5*r()})}
  for(let i=0;i<5200;i++){const S=1+r()*420,D=(r()-.5)*8.6,p=vlRoad(S,D);if(Math.abs(D-1.75)<1.25&&S<62||S>54&&S<104&&Math.abs(D-vlSide(S))<1.5)continue;if(S>104&&S<122&&D<-2)continue;const c=vn2js(p.x*.9,p.z*.9);if(c<.60&&Math.abs(D)<3.7&&Math.abs(D)>.18)continue;grass.push({x:p.x,y:p.y-.05,z:p.z,s:(.16+.42*r()**2)*(Math.abs(D+2)<1.3?1.7:1),k:r()<.25?5:6,sun:vlMask(p.x,p.z)[1],r:r(),w:1.3+r()*.7})}
  trees.sort((a,b)=>b.z-a.z);vlCards(g,trees,'tree');vlCards(g,grass,'grass');VL.count={trees:trees.length,grass:grass.length}
@@ -179,7 +193,7 @@ function vlFinish(){
   vec3 g=texture2D(b0,u).rgb*.30+texture2D(b1,u).rgb*.30+texture2D(b2,u).rgb*.28+texture2D(b3,u).rgb*.30;c+=g*.11;
   if(sunAt.z>0.){vec2 d=(sunAt.xy-u)/22.,p=u+d*h(gl_FragCoord.xy);vec3 r=vec3(0.);float w=1.;for(int i=0;i<22;i++){r+=texture2D(b0,clamp(p,.002,.998)).rgb*w;p+=d;w*=.93;}c+=r*rays*sunAt.z*vec3(1.,.78,.52);}
   c*=ex;vec2 v=(u-.5)*vec2(asp,1.)*.9;c*=1.-.30*smoothstep(.25,1.15,dot(v,v)*1.6);
-  c=film(c*.92);c=pow(c,vec3(1./2.2));float l=dot(c,vec3(.3,.59,.11));c=mix(vec3(l),c,1.12);c+=vec3(-.012,.0,.026)*(1.-smoothstep(0.,.5,l))+vec3(.012,.004,-.010)*smoothstep(.5,.95,l);
+  c=film(c*vec3(.90,.94,1.02));c=pow(c,vec3(1./2.2));float l=dot(c,vec3(.3,.59,.11));c=mix(vec3(l),c,.96);c=mix(c,c*c*(3.-2.*c),.16);c+=vec3(-.008,.0,.014)*(1.-smoothstep(0.,.5,l))+vec3(.006,.002,-.004)*smoothstep(.5,.95,l);
   c+=(h(gl_FragCoord.xy+fract(time)*61.)-.5)*.016;gl_FragColor=vec4(c,1.);}`,{t:{value:null},b0:{value:null},b1:{value:null},b2:{value:null},b3:{value:null},px:{value:new T.Vector2()},sunAt:{value:V()},ex:{value:1},asp:{value:1.7},time:{value:0},rays:{value:.022}})
 }
 function vlPass(m,to){VL.fx.quad.material=m;renderer.setRenderTarget(to);renderer.render(VL.fx.scene,VL.fx.cam)}
@@ -194,11 +208,11 @@ function vlRender(){
 }
 /* ---------- build, enter, play ---------- */
 async function vlLoad(){
- const D=VALLEY_ART,[sky,far,near,fh,nh,fm,nm,cards]=await Promise.all(['sky','far','near','farH','nearH','farM','nearM','cards'].map(k=>vlImg(D[k])))
+ const D=VALLEY_ART,[sky,far,near,fh,nh,fm,nm,cards,soil,asph,rock]=await Promise.all(['sky','far','near','farH','nearH','farM','nearM','cards','soil','asphalt','rock'].map(k=>vlImg(D[k])))
  for(const [k,i] of [['far',fh],['near',nh]]){const p=vlPixels(i),[lo,hi]=D.info[k],h=VL[k+'H']=new Float32Array(1024*1024);for(let j=0;j<h.length;j++)h[j]=lo+(p[j*4]*256+p[j*4+1])/65535*(hi-lo)}
   {const c=document.createElement('canvas'),q=scene.userData.clouds;c.width=2048;c.height=1024;const x=c.getContext('2d');x.fillStyle='#4a5a78';x.fillRect(0,0,2048,1024);x.globalCompositeOperation='source-over';x.drawImage(sky,0,0,6144,960,0,0,2048,1024);x.globalCompositeOperation='lighter';x.globalAlpha=.75;x.drawImage(sky,0,0,6144,960,0,0,2048,1024);VL.reflect=[q,c]} // glass and paint mirror the new sky
  VL.farM=vlPixels(fm);VL.nearM=vlPixels(nm);let si=sky;if(renderer.capabilities.maxTextureSize<6144){si=document.createElement('canvas');si.width=4096;si.height=683;si.getContext('2d').drawImage(sky,0,0,4096,683)}
- vlU.vlSky.value=vlTex(si,{wrapS:T.RepeatWrapping,generateMipmaps:false,minFilter:T.LinearFilter,flipY:true});VL.farT=vlTex(far);VL.nearT=vlTex(near);VL.cardT=vlTex(cards)
+ vlU.vlSky.value=vlTex(si,{wrapS:T.RepeatWrapping,generateMipmaps:false,minFilter:T.LinearFilter,flipY:true});{const o={wrapS:T.RepeatWrapping,wrapT:T.RepeatWrapping};vlU.soilT.value=vlTex(soil,o);vlU.asphT.value=vlTex(asph,o);vlU.rockT.value=vlTex(rock,o)}VL.farT=vlTex(far);VL.nearT=vlTex(near);VL.cardT=vlTex(cards)
  const g=VL.group=new T.Group();g.name='VL_World';vlGround(g);vlRoadMesh(g);vlTunnel(g);const b=vlBuilder();vlViaduct(b);vlTown(b);vlRoadside(b);vlJam(b);vlPylons(b);vlTraces(g,b);const st=new T.Mesh(b.done(),vlSolid());st.frustumCulled=false;g.add(st);vlPlant(g);vlBirds(g);vlLamps(g);vlGirl(g)
  VL.dome=new T.Mesh(new T.SphereGeometry(9000,64,32),vlShader('varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*viewMatrix*modelMatrix*vec4(position,1.);}','varying vec3 d;void main(){vec3 n=normalize(d);vec3 c=skyAt(n);float m=max(dot(n,SUN),0.);if(vlPix>.5){c/=1.+dot(c,vec3(.3,.5,.2))*.42;c+=vec3(1.5,1.15,.55)*smoothstep(.99945,.99958,m);}else c+=vec3(30.,19.,9.)*smoothstep(.99985,.99994,m)+vec3(1.5,.9,.45)*pow(m,900.)*(1.-vlPix);vec3 fd=normalize(vec3(.27,.13,-.95));float fl=pow(max(dot(n,fd),0.),160.)+.5*pow(max(dot(n,normalize(vec3(.40,.20,-.89))),0.),90.),ft=mod(vlTime,11.);c+=vec3(1.1,1.25,1.9)*fl*(exp(-pow((ft-2.45)*9.,2.))+.7*exp(-pow((ft-2.75)*7.,2.)));gl_FragColor=vec4(c,1.);}',{},{side:T.BackSide,depthWrite:false}));VL.dome.renderOrder=-10;g.add(VL.dome);vlFinish();VL.ok=true
 }
