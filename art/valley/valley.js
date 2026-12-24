@@ -15,6 +15,9 @@ float h21(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return f
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y);}
 float fb(vec2 p){float v=0.,a=.5;for(int i=0;i<4;i++){v+=a*vn(p);p=p*2.03+7.1;a*=.5;}return v;}
 vec3 skyAt(vec3 d){float az=atan(d.x,-d.z),el=degrees(asin(clamp(d.y,-1.,1.)));return dec(texture2D(vlSky,vec2(az*.1591549+.5,clamp((el+4.)/60.,.004,.996))).rgb,6.)*.80;}
+// rain-water standing in the hollows; it carries the sky
+vec3 puddle(vec3 c,vec3 w,float amt){float D=length(w-vlEye);if(D>140.)return c;float n=fb(w.xz*vec2(.30,.24)+3.7)+.10*vn(w.xz*2.2);float k=smoothstep(.640,.655,n)*amt*(1.-smoothstep(90.,140.,D));float rim=smoothstep(.600,.640,n)*amt;c*=1.-.38*rim*(1.-k);if(k<=0.)return c;
+ vec3 d=normalize(w-vlEye),o=normalize(vec3(d.x+.02*(vn(w.xz*3.+vlTime)-.5),abs(d.y)+.03,d.z));vec3 s=skyAt(o);s/=1.+dot(s,vec3(.3,.5,.2))*.42;float F=.18+.82*pow(1.-abs(d.y),4.);return mix(c,mix(c*.35,s*.92,F),k);}
 // air: thin blue haze, warm towards the sun, plus a mist that lies on the valley floor
 vec3 air(vec3 c,vec3 w){
  vec3 r=w-vlEye;float L=length(r);vec3 d=r/L;float mu=max(dot(d,SUN),0.);
@@ -57,6 +60,7 @@ function vlGround(g){
   float st=1.-smoothstep(.55,.86,abs(N.y));if(f>0.&&st>0.)c*=1.+f*st*(fb(vec2(w.y*1.5+.4*fb(w.xz*.4),(w.x+w.z)*.13))*1.5-.72);
   float g2=1.-smoothstep(8.,60.,D);if(g2>0.){vec2 p=w.xz*7.;float pb=vn(p)*vn(p*2.3+4.);c*=1.+g2*(pb-.25)*1.1*(1.-.7*vlPix);float tf=smoothstep(.45,.62,fb(w.xz*1.3));c=mix(c,c*vec3(.55,.72,.45),g2*tf*.55);}
   {float hf=w.y+233.+2.2*(fb(w.xz*.05)-.5);c=mix(c,vec3(dot(c,vec3(.3,.5,.2)))*vec3(.80,.60,.42),.78*smoothstep(9.4,8.4,hf));c*=1.-.35*smoothstep(1.4,.2,abs(hf-9.));}
+  if(vlPix>.5){float flatk=smoothstep(.955,.985,abs(N.y))*step(-30.,w.y);vec2 q=w.xz;float tr=0.;c=mix(c,c*vec3(.70,.66,.62),flatk*smoothstep(.50,.62,fb(q*.55+9.))*.55);c=puddle(c,w,flatk*.95);}
   c*=carShade(w);
   gl_FragColor=vec4(air(c,w),1.);}`,{farT:{value:VL.farT},nearT:{value:VL.nearT}},{side:T.DoubleSide})
  const inner=(x,z)=>x>-200&&x<260&&z>-470&&z<20
@@ -75,8 +79,8 @@ function vlBuilder(){
  return {box,quad,done(){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('normal',new T.Float32BufferAttribute(N,3));g.setAttribute('color',new T.Float32BufferAttribute(C,3));return g}}
 }
 const vlSolid=()=>vlShader('attribute vec3 color;varying vec3 w,n,c;void main(){w=position;n=normal;c=color;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}',`
- varying vec3 w,n,c;void main(){vec3 N=normalize(n);if(dot(N,vlEye-w)<0.)N=-N;float l=max(dot(N,SUN),0.),g=fb(vec2(w.x+w.z,w.y)*vec2(.55,.18))+.45*fb((w.xz+w.y)*2.3);
-  float foot=.62+.38*smoothstep(-1.,1.,N.y+.6);vec3 a=c*(.62+.62*g);vec3 e=vec3(5.0,3.0,1.4)*l+mix(vec3(.30,.26,.27),vec3(.42,.52,.78),.5+.5*N.y)*foot;if(w.z>-1.&&abs(w.x)<5.6&&w.y<7.){float z=max(w.z,0.);e=(vec3(1.5,1.05,.7)*exp(-z/4.)+vec3(.075,.07,.075)*exp(-z/30.)+.004)*(.35+.65*max(-N.z,0.)+.25*max(N.y,0.));}float hf=w.y+233.;if(hf<9.5)a=mix(a,vec3(.16,.125,.09)*(.7+.6*g),.80*smoothstep(9.3,8.7,hf)*step(w.y,-180.));gl_FragColor=vec4(air(a*e,w),1.);}`,{},{side:T.DoubleSide})
+ varying vec3 w,n,c;void main(){vec3 N=normalize(n);if(dot(N,vlEye-w)<0.)N=-N;float l=max(dot(N,SUN),0.),nearS=1.-smoothstep(20.,90.,length(w-vlEye)),g=mix(.62,fb(vec2(w.x+w.z,w.y)*vec2(.55,.18))+.45*fb((w.xz+w.y)*2.3),mix(1.,.45,vlPix*nearS));
+  float foot=.62+.38*smoothstep(-1.,1.,N.y+.6);vec3 a=c*(.62+.62*g);vec3 e=vec3(5.0,3.0,1.4)*l+mix(vec3(.30,.26,.27),vec3(.42,.52,.78),.5+.5*N.y)*foot;if(w.z>-1.&&abs(w.x)<5.6&&w.y<7.){float z=max(w.z,0.);e=(vec3(1.5,1.05,.7)*exp(-z/4.)+vec3(.075,.07,.075)*exp(-z/30.)+.004)*(.35+.65*max(-N.z,0.)+.25*max(N.y,0.));}float hf=w.y+233.;if(hf<9.5)a=mix(a,vec3(.16,.125,.09)*(.7+.6*g),.80*smoothstep(9.3,8.7,hf)*step(w.y,-180.));vec3 fin=a*e;float gl=step(c.r*1.6,c.b)*step(c.b,.13);if(gl>.5&&w.z<0.){vec3 d=normalize(w-vlEye),o=reflect(d,N);o.y=abs(o.y)+.02;vec3 s=skyAt(normalize(o));s/=1.+dot(s,vec3(.3,.5,.2))*.42;fin=mix(vec3(.030,.040,.055),s*.75,.22+.6*pow(1.-abs(dot(d,N)),3.))*(.8+.3*g);}gl_FragColor=vec4(air(fin,w),1.);}`,{},{side:T.DoubleSide})
 const vlAt=(x,y,z,yaw=0,rx=0,rz=0)=>new T.Matrix4().compose(V(x,y,z),new T.Quaternion().setFromEuler(new T.Euler(rx,yaw,rz,'YXZ')),V(1,1,1))
 function vlViaduct(b){ // the old railway viaduct, its middle carried away by the river
  const p0=vlRoad(960,-60),p1=vlRoad(1180,-1500),A=V(p0.x,-26,p0.z),B=V(p1.x,-26,p1.z),dir=B.clone().sub(A),L=dir.length();dir.normalize();const yaw=Math.atan2(-dir.z,dir.x),n=26,sp=L/n,stone='#8d7c72',dark='#6d605c'
@@ -109,10 +113,10 @@ function vlRoadMesh(g){
   vec2 p=vec2(u.y,u.x);float n=fb(p*vec2(1.6,.5)),gr=vn(p*38.),fl=1.-vlPix,a=.150+.075*(n-.5)*(1.-.75*vlPix)+.05*k*(gr-.5)*fl;
   a*=1.-.18*exp(-pow((abs(abs(u.y)-1.9)-.75)*3.,2.)); // wheel tracks
   float cr=abs(vn(p*vec2(.9,.35)+3.*fb(p*.7))-.5);a*=mix(1.,.45,k*(1.-smoothstep(.0,.018+.012*vlPix,cr))*(1.-.35*vlPix));float pa=smoothstep(.62,.64,vn(floor(p*vec2(.45,.16)+.3*fb(p))*3.7));a*=1.-.22*pa*(1.-.6*vlPix);
-  vec3 c=mix(vec3(1.05,1.,.98),vec3(.86,.86,1.22),vlPix)*a;float wear=smoothstep(.28,.62,fb(p*vec2(5.,1.7)));float dash=smoothstep(.075,.055,abs(u.y))*step(fract(u.x/9.),.5),edge=smoothstep(.07,.05,abs(abs(u.y)-3.55));c=mix(c,vec3(.62,.54,.38),(dash*.75+edge*.45)*wear*.8);
+  vec3 c=mix(vec3(1.05,1.,.98),vec3(.90,.98,1.10),vlPix)*a;float wear=smoothstep(.28,.62,fb(p*vec2(5.,1.7)));float dash=smoothstep(.075,.055,abs(u.y))*step(fract(u.x/9.),.5),edge=smoothstep(.07,.05,abs(abs(u.y)-3.55));c=mix(c,vec3(.62,.54,.38),(dash*.75+edge*.45)*wear*.8);
   c=mix(c,vec3(.26,.20,.12),smoothstep(3.4,4.1,abs(u.y)+.8*(n-.5))*.8);
   vec3 d=normalize(w-vlEye);float F=pow(1.-max(-d.y,0.),6.);vec3 o=vec3(d.x,abs(d.y)+.05,d.z);c=c*lit*1.12;c+=lit*vec3(.5,.42,.34)*F*.20*(.6+.8*n);
-  float t=clamp(-u.x,0.,200.);vec3 tun=vec3(.115,.10,.09)*(.4+n)*(vec3(1.2,.85,.6)*exp(-t/5.)+vec3(.075,.065,.06)*exp(-t/28.)+.0015);c*=carShade(w);if(u.x<0.)c=tun*2.2+vec3(1.2,.9,.65)*exp(-t/20.)*F*.30;
+  float t=clamp(-u.x,0.,200.);vec3 tun=vec3(.115,.10,.09)*(.4+n)*(vec3(1.2,.85,.6)*exp(-t/5.)+vec3(.075,.065,.06)*exp(-t/28.)+.0015);if(vlPix>.5&&u.x>0.)c=puddle(c,w,.9);c*=carShade(w);if(u.x<0.)c=tun*2.2+vec3(1.2,.9,.65)*exp(-t/20.)*F*.30;
   gl_FragColor=vec4(air(c,w),1.);}`,{nearT:{value:VL.nearT}},{side:T.DoubleSide}));m.renderOrder=1;m.frustumCulled=false;g.add(m)
 }
 function vlTunnel(g){
@@ -196,7 +200,7 @@ async function vlLoad(){
  VL.farM=vlPixels(fm);VL.nearM=vlPixels(nm);let si=sky;if(renderer.capabilities.maxTextureSize<6144){si=document.createElement('canvas');si.width=4096;si.height=683;si.getContext('2d').drawImage(sky,0,0,4096,683)}
  vlU.vlSky.value=vlTex(si,{wrapS:T.RepeatWrapping,generateMipmaps:false,minFilter:T.LinearFilter,flipY:true});VL.farT=vlTex(far);VL.nearT=vlTex(near);VL.cardT=vlTex(cards)
  const g=VL.group=new T.Group();g.name='VL_World';vlGround(g);vlRoadMesh(g);vlTunnel(g);const b=vlBuilder();vlViaduct(b);vlTown(b);vlRoadside(b);vlJam(b);vlPylons(b);vlTraces(g,b);const st=new T.Mesh(b.done(),vlSolid());st.frustumCulled=false;g.add(st);vlPlant(g);vlBirds(g);vlLamps(g);vlGirl(g)
- VL.dome=new T.Mesh(new T.SphereGeometry(9000,64,32),vlShader('varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*viewMatrix*modelMatrix*vec4(position,1.);}','varying vec3 d;void main(){vec3 n=normalize(d);vec3 c=skyAt(n);float m=max(dot(n,SUN),0.);if(vlPix>.5){c/=1.+dot(c,vec3(.3,.5,.2))*.42;c+=vec3(5.,3.9,2.3)*smoothstep(.99905,.99925,m);}else c+=vec3(30.,19.,9.)*smoothstep(.99985,.99994,m)+vec3(1.5,.9,.45)*pow(m,900.)*(1.-vlPix);vec3 fd=normalize(vec3(.27,.13,-.95));float fl=pow(max(dot(n,fd),0.),160.)+.5*pow(max(dot(n,normalize(vec3(.40,.20,-.89))),0.),90.),ft=mod(vlTime,11.);c+=vec3(1.1,1.25,1.9)*fl*(exp(-pow((ft-2.45)*9.,2.))+.7*exp(-pow((ft-2.75)*7.,2.)));gl_FragColor=vec4(c,1.);}',{},{side:T.BackSide,depthWrite:false}));VL.dome.renderOrder=-10;g.add(VL.dome);vlFinish();VL.ok=true
+ VL.dome=new T.Mesh(new T.SphereGeometry(9000,64,32),vlShader('varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*viewMatrix*modelMatrix*vec4(position,1.);}','varying vec3 d;void main(){vec3 n=normalize(d);vec3 c=skyAt(n);float m=max(dot(n,SUN),0.);if(vlPix>.5){c/=1.+dot(c,vec3(.3,.5,.2))*.42;c+=vec3(1.5,1.15,.55)*smoothstep(.99945,.99958,m);}else c+=vec3(30.,19.,9.)*smoothstep(.99985,.99994,m)+vec3(1.5,.9,.45)*pow(m,900.)*(1.-vlPix);vec3 fd=normalize(vec3(.27,.13,-.95));float fl=pow(max(dot(n,fd),0.),160.)+.5*pow(max(dot(n,normalize(vec3(.40,.20,-.89))),0.),90.),ft=mod(vlTime,11.);c+=vec3(1.1,1.25,1.9)*fl*(exp(-pow((ft-2.45)*9.,2.))+.7*exp(-pow((ft-2.75)*7.,2.)));gl_FragColor=vec4(c,1.);}',{},{side:T.BackSide,depthWrite:false}));VL.dome.renderOrder=-10;g.add(VL.dome);vlFinish();VL.ok=true
 }
 const VL_LEN=30,VL_CUT=20.5
 /* along the road (m) over the shot: a steady 10 m/s out of the tunnel, then it rolls into the lay-by over the valley and stops */
