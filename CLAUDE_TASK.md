@@ -1,3 +1,7 @@
+# v0.19 新同步：三版沉浸式 HUD / FM 设计
+
+独立任务 #13：https://github.com/MeteorMerchant/Where-the-wind-goes/issues/13 。先完成 #9 空间安全修复，再以 art/immersive-hud-concepts 提交 A 墨水屏、B 机械＋墨水屏、C 克制抬头显示三版，含白天、夜间、下雨的手机可读性对比。范围 art/hud-concepts/、drive3/hud-art*.js。Codex 在 preview/roadlife-0.19 做运行时，避免覆盖 instruments/home/game/cabin/life/workshop/roadlife/cargo。现有默认墨水屏是可运行基线，不是已收到 Claude 的三版设计。
+
 # 当前紧急任务：实测空间修复（v0.18）
 
 用户报告交互严重穿模、后排无法走回驾驶位、安装运镜异常。最新具体安排在 #9：https://github.com/MeteorMerchant/Where-the-wind-goes/issues/9#issuecomment-8036498589 。Claude 优先独立 `art/cabin-clearance-fix`，补家具刚性碰撞代理、过道接近姿态与杯子/手/工具通路，先修床垫与灯罩干涉；Codex 在 `preview/cabin-clearance-0.18` 处理通道、动作、镜头和特殊物资提示。不要覆盖 cabin/game/home/life/workshop/assembly/driver 运行时代码。第二批电源/柜子/灯升级保留在后续，不用旧 v0.16 或 main 重新开始。

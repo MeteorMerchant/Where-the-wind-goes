@@ -52,8 +52,8 @@ function cabinMoveTo(eye,yaw,pitch,seconds=.8){
 }
 function cabinLie(){
  if(!cabinAllowed()||lifeJob||!built.bed)return false
- const p=FA.ok?FA.anchor('bed','Pillow').add(V(0,.10,-.035)):V(.31,1.045,1.74).add(homeParts.bedInstalled.position)
- const fromYaw=head-PI,fromPitch=tilt-.12;cabinResting=true;cabinMoveTo(p,0,.12,1.2);cabinTween.fromYaw=fromYaw;cabinTween.fromPitch=fromPitch
+ const p=FA.ok?FA.anchor('bed','Pillow').add(V(0,.205,.035)):V(.31,1.15,1.81).add(homeParts.bedInstalled.position)
+ const fromYaw=head-PI,fromPitch=tilt-.12;cabinResting=true;cabinMoveTo(p,0,-.18,1.2);cabinTween.fromYaw=fromYaw;cabinTween.fromPitch=fromPitch
  head=tilt=0;startLifeAction('rest');return true
 }
 function cabinGetUp(){
@@ -110,9 +110,9 @@ function cabinWalk(dt){
  const tx=cabinEye.x+move.x,tz=cabinEye.z+move.z,check=cabinCanMove(tx,tz)
  if(check===true)cabinEye.set(tx,1.27,tz)
  else{if(cabinCanMove(tx,cabinEye.z)===true)cabinEye.x=tx;if(cabinCanMove(cabinEye.x,tz)===true)cabinEye.z=tz}
- cabinBedContact=check==='bed'&&move.lengthSq()>.00001?cabinBedContact+dt:0
+ cabinBedContact=0 // Movement against furniture never activates a bed.
  if(cabinSeatNear()&&cabinEye.z<.56&&move.z<-.001){seat();return}
- if(cabinBedContact>.55){cabinBedContact=0;cabinLie()}
+
 }
 function cabinCamera(){
  cabinEnter();cam.fov=64;cam.updateProjectionMatrix()
@@ -148,7 +148,7 @@ function cabinHandsAt(left,right,eye,q,{tool=false,twist=0,curl=.7}={}){
 function cabinAnimate(dt){
  if(!cabinHero)return
  if(FA.tool)FA.tool.visible=false
- const live=cabinAllowed();cabinHero.armRig.visible=false;cabinHero.rig.visible=false;cabinTool.visible=false
+ const live=cabinAllowed();if(restQuilt){restQuiltMat.color.setHex(homeColors.linen[homeLayout.linen][1]);restQuilt.visible=live&&cabinResting&&!cabinTween;restQuilt.position.copy(homeParts.bedInstalled.position).add(V(.31,(FA.ok?.906:.85)+.22,1.06));restQuilt.position.y+=.0025*sin(clock*1.3)};cabinHero.armRig.visible=false;cabinHero.rig.visible=false;cabinTool.visible=false
  document.body.classList.toggle('incabin',live);$('cabinStand').hidden=!(live&&cabinResting)
  if(!live){if(mode!=='rear'&&!workshopOpen){cabinActive=false;cabinResting=false;cabinTween=null;cabinAction=null;cabinPress=null}cabinTargets.forEach(t=>t.b.hidden=true);return}
  if(cabinValve&&!FA.ok)cabinValve.rotation.y=lifeJob?.id==='pour'?-.9*Math.sin(clamp(lifeJob.age/lifeJob.seconds)*PI):0
@@ -156,7 +156,7 @@ function cabinAnimate(dt){
  cabinDrawer=mix(cabinDrawer,cabinDrawerTarget,min(1,dt*6));for(const a of cabinDrawerParts)a.g.position.z=a.p.z-cabinDrawer*.18
  cabinFoodTin.visible=!!built.locker&&cabinDrawer>.5;cabinFoodTin.position.copy(wagon.worldToLocal(homeParts.lockerInstalled.localToWorld(V(-.55,.75,1.08-cabinDrawer*.3))))
  const eye=cabinEye.clone(),q=wagon.getWorldQuaternion(new T.Quaternion()).invert().multiply(cam.getWorldQuaternion(new T.Quaternion()))
- if(cabinResting){cabinHero.reset();cabinHero.rig.visible=!cabinTween;cabinHero.rig.position.copy(homeParts.bedInstalled.position).add(V(.31,(FA.ok?.906:.85)+.065,.35));cabinHero.rig.rotation.set(PI/2,0,0)}
+ if(cabinResting){cabinHero.reset();cabinHero.rig.visible=!cabinTween;cabinHero.rig.position.copy(homeParts.bedInstalled.position).add(V(.31,(FA.ok?.906:.85)+.065,.30));cabinHero.rig.rotation.set(PI/2,0,0);cabinHero.bone.spine.rotation.x=.025*sin(clock*1.3)}
  if(cabinTween){cabinLabels();return}
  if(cabinAction&&lifeJob){
   const id=lifeJob.id,u=clamp(lifeJob.age/lifeJob.seconds),reach=ease(u/.22)*ease((1-u)/.18),tap=cabinLocal('water'),cupBase=cabinCupBase()
@@ -186,6 +186,7 @@ function cabinLabels(){
  const checkOcclusion=clock<cabinLabelsAt||clock-cabinLabelsAt>.12;if(checkOcclusion)cabinLabelsAt=clock
  for(const t of cabinTargets){
   const p=cabinAvailable(t.id)&&!(t.id==='driver'&&!cabinSeatNear())?cabinWorld(t.id):null
+  if(p&&t.id==='bed'&&!cabinResting)p.add(V(0,.14,.14))
   if(!p||lifeJob||cabinPress||cabinTween||cabinResting&&t.id!=='bed'||t.id==='water'&&life.cup>0){t.b.hidden=true;continue}
   const d=p.distanceTo(cam.position),ndc=p.clone().project(cam)
   const direction=p.clone().sub(cam.position).normalize();cabinRay.set(cam.position,direction)

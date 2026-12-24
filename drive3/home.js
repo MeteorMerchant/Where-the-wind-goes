@@ -10,7 +10,7 @@ const supplyPlans=[
  {id:'meal',name:'密封干粮',detail:'饱食 +35 · 体力 +12',x:15.8,z:-208.8,color:0xb39b65},
  {id:'wrap',name:'保温袋',detail:'恢复 20% 保暖',x:13.85,z:-204.3,color:0xbb9a64}
 ]
-function supplyCapacity(){return built.locker?5:2}
+function supplyCapacity(){const d=cargoDimensions('car');return d.w*d.h}
 function supplyCount(){return supplyPlans.reduce((n,p)=>n+(supplies[p.id]?1:0),0)}
 function cleanLayout(c={}){
  c=c||{};return {side:c.side==='left'?'left':'right',lampSide:c.lampSide==='right'?'right':'left',linen:[0,1,2].includes(c.linen)?c.linen:0,cabinet:[0,1,2].includes(c.cabinet)?c.cabinet:0,light:[0,1,2].includes(c.light)?c.light:0}
@@ -53,18 +53,18 @@ function supplyAction(dist){
  if(!seen)return false
  let p=supplyPlans.find(p=>!pickedSupplies[p.id]&&dist(p.x,p.z)<1.25)
  if(!p)return false
- if(supplyCount()>=supplyCapacity()){action('E　储物空间不足',()=>say('随身袋满了。回车里使用物资，或安装储物柜。',4));return true}
- action('E　回收'+p.name,()=>{if(pickedSupplies[p.id]||supplyCount()>=supplyCapacity())return;pickedSupplies[p.id]=true;supplies[p.id]=true;supplyMeshes[p.id].visible=false;say(p.name+'已放入储物袋。停车后在工坊使用。',4);saveCamp()});return true
+ if(!cargoCanCollect(p.id)){action('E　储物空间不足',()=>say('随身袋满了。回车里使用物资，或安装储物柜。',4));return true}
+ action('E　回收'+p.name,()=>{if(pickedSupplies[p.id]||!cargoCanCollect(p.id))return;pickedSupplies[p.id]=true;supplies[p.id]=true;supplyMeshes[p.id].visible=false;say(p.name+'已放入随身袋。点储物袋可整理，回车边可存入车载箱。',4);saveCamp()});return true
 }
 const HOME_KEY='wind-road-whitegrass-v09'
 const plans=[
  {id:'bed',name:'折叠睡铺',material:'木板和旧毯',cost:'1 组木板和旧毯',desc:'拆下后座，铺出睡铺。封窗后主动休息，恢复体温、体力和健康。',x:8.4,z:-207.5},
- {id:'locker',name:'储物柜',material:'旧收纳箱和绑带',cost:'1 组旧收纳箱和绑带',desc:'工具收进柜里，携带容量从 2 格增至 5 格；杯具固定在柜顶。',x:18,z:-207.4},
+ {id:'locker',name:'储物柜',material:'旧收纳箱和绑带',cost:'1 组旧收纳箱和绑带',desc:'工具收进柜里，车载箱由 6×5 扩至 6×8 格，杯具固定在柜顶。',x:18,z:-207.4},
  {id:'lamp',name:'暖光灯',material:'12V 灯和备用电池',cost:'1 组灯和备用电池',desc:'独立电池照明，手动开关；点亮后提高车厢舒适度。',x:21.4,z:-207.4},
  ...utilityPlans
 ]
 function underRoof(x,z){
- return (abs(x)<5.65&&z>-5.25&&z<12.1)||(x>5.15&&x<21.1&&z>-195.1&&z< -184.9)||(x>6.52&&x<23.48&&z< -199.3&&z> -210.15)||extraRoof(x,z)
+ return (abs(x)<5.65&&z>-5.25&&z<12.1)||(x>4.9&&x<10.2&&z> -184.6&&z< -177.3)||(x>5.15&&x<21.1&&z>-195.1&&z< -184.9)||(x>6.52&&x<23.48&&z< -199.3&&z> -210.15)||extraRoof(x,z)
 }
 function shelterState(){
  const inCar=mode!=='walk',p=inCar?wagon.position:walkPos,covered=underRoof(p.x,p.z)
@@ -189,15 +189,15 @@ function updateHomeUI(){
 }
 function updateWeather(dt){
  if(weatherAge<0&&d>6)weatherAge=0
- if(weatherAge>=0)weatherAge+=dt*(homeJobs?.id==='rest'?5:1)
+ if(weatherAge>=0)weatherAge+=dt
  const w=forecast(weatherAge),s=shelterState(),old=wetness
  wetness=w.rain;hail=w.hail
  if(lastFrontKey!==w.key){if(w.key==='clearing')say('雨势小了，云层开始松开。',4);if(w.key==='hail')say('冰雹来了。棚下比车内更安全。',4);lastFrontKey=w.key||''}
- if(old<.01&&wetness>=.01)say('西面飘来雨线。先找棚顶，冰雹可能马上回来。',5)
- if(!s.covered&&hail>.1&&s.inCar)integrity=max(25,integrity-dt*hail*(fixed?.15:.46)*(speed>5?1.4:1))
- let loss=s.covered?.0:s.inCar?(fixed?.045:.45):1.75
+ if(old<.12&&wetness>=.12)say('雨线靠近了。车载终端会指向最近的避雨棚，封窗能挡住风雨。',6)
+ if(!s.covered&&hail>.1&&s.inCar)integrity=max(25,integrity-dt*hail*(fixed?.006:.018)*(speed>5?1.4:1))
+ let loss=s.covered?.0:s.inCar?(fixed?.006:.045):.12
  if(wetness>.02)warmth=clamp(warmth-wetness*loss*dt,0,100)
- if(s.covered||s.inCar&&fixed)warmth=min(100,warmth+dt*(built.bed?.55:.12))
+ if(s.covered||s.inCar&&fixed)warmth=min(100,warmth+dt*(built.bed?.045:.012))
  if(homeJobs?.id==='rest')warmth=min(100,warmth+dt*6)
  updateUtilities(dt,w,s);updateLife(dt,w,s)
  // A low condition floor keeps the short prototype recoverable.
@@ -206,7 +206,7 @@ function updateWeather(dt){
  sun.intensity=mix(2.28,.48,gloom);hemi.intensity=mix(1.42,.98,gloom)
  scene.fog.density=mix(.0054,.028,gloom)
  scene.fog.color.set(0x94b3d7).lerp(new T.Color(0x667986),gloom)
- paintWeatherSky(w)
+ paintWeatherSky(w);advanceJourney(dt,w)
  if(hail>.1&&Math.floor(weatherAge*6)%73===5){sun.intensity+=1.8}
  document.body.classList.toggle('raining',wetness>.04)
  for(let wiper of frontWipers)wiper.rotation.z=wetness>.12&&mode==='drive'&&!s.covered?(.90-.90*cos(clock*(4.0+wetness*4))):0
@@ -247,7 +247,7 @@ function renderHome(){
   b.onclick=()=>{if(p.id==='lamp'&&built.lamp){lampOn=!lampOn;homeLight.intensity=lampOn?3.2:0;saveCamp();renderHome()}else startHomeJob(p.id)};row.append(title,desc,cost,b);$('homeList').append(row)
  }
  $('restHome').disabled=!fixed||!built.bed
- $('restHint').textContent=rested?'可以继续休息，等待天气转好。':fixed&&built.bed?'盖上毯子休息，恢复体温并推进天气。':'封窗并安装睡铺后，可以休息。'
+ $('restHint').textContent=rested?'可以继续休息，等待天气转好。':fixed&&built.bed?'盖上毯子休息，恢复体温，天气按实际游玩时间变化。':'封窗并安装睡铺后，可以休息。'
 }
 function startHomeJob(id){
  if(mode!=='rear'||busy||speed>.18)return
@@ -274,12 +274,12 @@ function focusHome(){
 }
 function saveCamp(){
  if(campSample||routeSample||d<180.85||!seen)return
- let c={v:2,d,leg,branch,discovered:{...discovered},notes:{...notes},x:workshopOpen?shopSaved.p.x:wagon.position.x,yaw:workshopOpen?new T.Euler().setFromQuaternion(shopSaved.q).y:wagon.rotation.y,weatherAge,weatherSeed,warmth,fuel,integrity,fixed,filmFound,tapeFound,stash:{...stash},built:{...built},rested,lampOn,layout:{...homeLayout},supplies:{...supplies},pickedSupplies:{...pickedSupplies},utilities:{...utilities},life:{...life}}
+ let c={v:2,d,leg,branch,discovered:{...discovered},notes:{...notes},x:workshopOpen?shopSaved.p.x:wagon.position.x,yaw:workshopOpen?new T.Euler().setFromQuaternion(shopSaved.q).y:wagon.rotation.y,weatherAge,weatherSeed,journeyMinutes,radio:{...radioState},cargo:{...cargo},warmth,fuel,integrity,fixed,filmFound,tapeFound,stash:{...stash},built:{...built},rested,lampOn,layout:{...homeLayout},supplies:{...supplies},pickedSupplies:{...pickedSupplies},utilities:{...utilities},life:{...life}}
  try{localStorage.setItem(HOME_KEY,JSON.stringify(c));checkpoint=c}catch{}
 }
 function resumeCamp(){
  if(!validCheckpoint(checkpoint))return
- let c=checkpoint;life=cleanLife(c.life);lifeJob=null;homeLayout=cleanLayout(c.layout);supplies={};pickedSupplies={};for(let p of supplyPlans){pickedSupplies[p.id]=!!(c.pickedSupplies?.[p.id]||c.supplies?.[p.id]);supplies[p.id]=!!c.supplies?.[p.id];supplyMeshes[p.id].visible=!pickedSupplies[p.id]}applyHomeLayout();begin();life=cleanLife(c.life);leg=c.v===2?clamp(Number(c.leg)||0,0,2):0;branch=['north','water'].includes(c.branch)?c.branch:'';if(leg===2&&!branch)leg=1;d=c.v===2?clamp(Number(c.d)||181,181,nextStop()):181;discovered={west:true,white:true,...(c.discovered||{})};notes={...(c.notes||{})};wagon.position.set(Number.isFinite(c.x)?c.x:7.05,.012,-d);wagon.rotation.y=Number.isFinite(c.yaw)?c.yaw:0;seen=true;stopped=true;clock=7;weatherAge=c.weatherAge;resetWeather(Number.isFinite(c.weatherSeed)?c.weatherSeed:weatherSeed);warmth=clamp(c.warmth,0,100);fuel=clamp(c.fuel,0,45);integrity=clamp(c.integrity,1,100)
+ let c=checkpoint;journeyMinutes=Number.isFinite(c.journeyMinutes)?max(0,c.journeyMinutes):8*60;cargo=cleanCargo(c.cargo);radioState=cleanRadio(c.radio);life=cleanLife(c.life);lifeJob=null;homeLayout=cleanLayout(c.layout);supplies={};pickedSupplies={};for(let p of supplyPlans){pickedSupplies[p.id]=!!(c.pickedSupplies?.[p.id]||c.supplies?.[p.id]);supplies[p.id]=!!c.supplies?.[p.id];supplyMeshes[p.id].visible=!pickedSupplies[p.id]}applyHomeLayout();begin();journeyMinutes=Number.isFinite(c.journeyMinutes)?max(0,c.journeyMinutes):480;cargo=cleanCargo(c.cargo);radioState=cleanRadio(c.radio);life=cleanLife(c.life);leg=c.v===2?clamp(Number(c.leg)||0,0,2):0;branch=['north','water'].includes(c.branch)?c.branch:'';if(leg===2&&!branch)leg=1;d=c.v===2?clamp(Number(c.d)||181,181,nextStop()):181;discovered={west:true,white:true,...(c.discovered||{})};notes={...(c.notes||{})};wagon.position.set(Number.isFinite(c.x)?c.x:7.05,.012,-d);wagon.rotation.y=Number.isFinite(c.yaw)?c.yaw:0;seen=true;stopped=true;clock=7;weatherAge=c.weatherAge;resetWeather(Number.isFinite(c.weatherSeed)?c.weatherSeed:weatherSeed);warmth=clamp(c.warmth,0,100);fuel=clamp(c.fuel,0,45);integrity=clamp(c.integrity,1,100)
  filmFound=!!c.filmFound;tapeFound=!!c.tapeFound;spare.visible=!filmFound;tape.visible=!tapeFound
  if(c.fixed){fixed=complete=true;broken.visible=false;repaired.visible=true;film.scale.z=1;film.position.z=0;repairRoll.visible=false;for(let g of seal)g.visible=true}
  for(let p of plans){if(c.built[p.id])setFurnishing(p.id);else if(c.stash[p.id])stash[p.id]=true;homeParts[p.id].visible=!stash[p.id]&&!built[p.id]}
@@ -291,7 +291,7 @@ $('restHome').onclick=()=>startHomeJob('rest')
 $('continueHome').onclick=resumeCamp
 function sampleCamp(){
  life=cleanLife({hunger:48,hydration:38,stamina:45,health:90});lifeJob=null;lifeNotice='';campSample=true;begin();d=181;wagon.position.set(7.05,.012,-181);wagon.rotation.y=0;seen=true;stopped=true;clock=7
- resetWeather();weatherAge=0;while(forecast(weatherAge).rain<.42&&weatherAge<160)weatherAge++;warmth=46;mode='rear';head=tilt=0;transfer=null
+ resetWeather();weatherAge=0;while(forecast(weatherAge).rain<.42&&weatherAge<10000)weatherAge++;warmth=46;mode='rear';head=tilt=0;transfer=null
  filmFound=tapeFound=true;spare.visible=tape.visible=false
  for(let p of plans){stash[p.id]=true;homeParts[p.id].visible=false}
  supplies={fuel:true,wrap:true};pickedSupplies={fuel:true,wrap:true};for(let p of supplyPlans)supplyMeshes[p.id].visible=!pickedSupplies[p.id];

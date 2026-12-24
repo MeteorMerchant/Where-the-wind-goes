@@ -94,14 +94,14 @@ function utilityToggle(id){
 }
 function updateUtilities(dt,w,s){
  if(!built.battery&&!built.water)return
- if(speed>.18){utilities.heat=false;utilities.collect=false;if(built.battery)utilities.charge=min(100,utilities.charge+dt*.52)}
+ if(speed>.18){utilities.heat=false;utilities.collect=false;if(built.battery)utilities.charge=min(100,utilities.charge+dt*.08)}
  if(utilities.heat&&built.heater&&fixed&&utilities.charge>0&&speed<.18){
-  const used=min(utilities.charge,dt*.72);utilities.charge-=used
-  if(s.inCar)warmth=min(100,warmth+used*2.7)
+  const used=min(utilities.charge,dt*.035);utilities.charge-=used
+  if(s.inCar)warmth=min(100,warmth+dt*.12)
  }
  // Rain collection requires the actual parked vehicle, not the walking avatar's roof.
  if(built.water&&utilities.collect&&speed<.18&&!underRoof(wagon.position.x,wagon.position.z))
-  utilities.water=min(8,utilities.water+dt*w.rain*.13)
+  utilities.water=min(8,utilities.water+dt*w.rain*.004)
  syncUtilities()
  if(speed<.18&&!busy&&!transfer&&clock-utilitySaveClock>=10){utilitySaveClock=clock;saveCamp()}
 }
