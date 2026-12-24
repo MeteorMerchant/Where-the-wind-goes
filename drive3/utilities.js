@@ -65,6 +65,13 @@ function utilityScene(){
    box(gaugeHost,darkGauge(),0,y,.045,.30,.009,.038)
    utilityGauges[p.id]=box(gaugeHost,bar,0,y+.007,.045,.29,.007,.026)
   }else utilityGauges.heater=box(gaugeHost,new T.MeshBasicMaterial({color:0x4c5d54}),-.12,.231,.05,.024,.009,.024)
+  if(p.id==='water'){
+   // The fallback tank sits on a real stand above the battery, clear of the locker.
+   for(const child of mount.children)child.position.add(V(0,.47,-.40))
+   const stand=assemblyPart(mount,'固定高位水罐支架','tighten');box(stand,trim,0,.46,-.40,.46,.025,.35)
+   for(const x of [-.22,.22])for(const z of [-.54,-.26])box(stand,chrome,x,.235,z,.025,.46,.025)
+   mount.children.unshift(mount.children.pop())
+  }
  }
  // The removable rear gutter appears only when the collector is deployed outdoors.
  rainCollector=group(wagon,0,1.12,2.17);rounded(rainCollector,paint(0,0x6a8b86),0,.0,.15,.83,.035,.34,.016)
