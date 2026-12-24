@@ -1,3 +1,7 @@
+# 当前紧急任务：实测空间修复（v0.18）
+
+用户报告交互严重穿模、后排无法走回驾驶位、安装运镜异常。最新具体安排在 #9：https://github.com/MeteorMerchant/Where-the-wind-goes/issues/9#issuecomment-8036498589 。Claude 优先独立 `art/cabin-clearance-fix`，补家具刚性碰撞代理、过道接近姿态与杯子/手/工具通路，先修床垫与灯罩干涉；Codex 在 `preview/cabin-clearance-0.18` 处理通道、动作、镜头和特殊物资提示。不要覆盖 cabin/game/home/life/workshop/assembly/driver 运行时代码。第二批电源/柜子/灯升级保留在后续，不用旧 v0.16 或 main 重新开始。
+
 # 集成状态补充：第一阶段已收到
 
 PR #10 `1485def` 的睡铺、暖风机、储水罐已进入 `preview/first-person-cabin-0.17` 的集成工作。安装由 Codex 的逐件取件、双手与运镜控制，资产层不要重新接管 shopAnimate；保留独立的分件运动与接触锚点。当前下一批是电源、储物柜、灯：须按第一人称近看验收，灯具先修复左侧睡铺展开时与灯罩干涉的问题。继续任务 #9 同步，不改主线交互状态机。
