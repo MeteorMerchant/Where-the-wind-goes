@@ -44,11 +44,11 @@ function initRoadlife(){
  for(const x of [-1.1,1.1])box(g,0xe5d49a,x,.006,0,.07,.008,6.9)
  batch(g)
  // A tailored quilt has stitched channels, a folded edge and a raised knee profile.
- restQuilt=group(wagon);restQuilt.name='第一视角绗缝毯';const geo=new T.PlaneGeometry(.79,1.06,20,28),pos=geo.attributes.position
+ restQuilt=group(wagon);restQuilt.name='第一视角绗缝毯';const geo=new T.PlaneGeometry(.79,1.32,20,32),pos=geo.attributes.position
  for(let i=0;i<pos.count;i++){const x=pos.getX(i),z=pos.getY(i);const ridge=.035*cos(x*12)+.013*sin(z*38+x*5)+.025*Math.exp(-(((z+.17)/.18)**2));pos.setXYZ(i,x,ridge,-z)}
  geo.computeVertexNormals();restQuiltMat=paint(3,homeColors.linen[homeLayout.linen][1],2,3).clone();restQuiltMat.name='IndependentQuiltCloth';mesh(restQuilt,geo,restQuiltMat,0,0,0)
- for(let x of [-.35,-.18,0,.18,.35]){const pts=[];for(let j=0;j<20;j++){const z=-.5+j/19;pts.push(x,.035*cos(x*12)+.013*sin(-z*38+x*5)+.025*Math.exp(-(((-z+.17)/.18)**2))+.004,z)}const geom=new T.BufferGeometry();geom.setAttribute('position',new T.Float32BufferAttribute(pts,3));restQuilt.add(new T.Line(geom,new T.LineBasicMaterial({color:0xdfb89a})))}
- rounded(restQuilt,restQuiltMat,0,.018,.51,.78,.035,.085,.015);restQuilt.visible=false
+ for(let x of [-.35,-.18,0,.18,.35]){const pts=[];for(let j=0;j<20;j++){const z=-.63+j/19*1.26;pts.push(x,.035*cos(x*12)+.013*sin(-z*38+x*5)+.025*Math.exp(-(((-z+.17)/.18)**2))+.004,z)}const geom=new T.BufferGeometry();geom.setAttribute('position',new T.Float32BufferAttribute(pts,3));restQuilt.add(new T.Line(geom,new T.LineBasicMaterial({color:0xdfb89a})))}
+ cylinder(restQuilt,restQuiltMat,0,.01,.65,.008,.77,12).rotation.z=PI/2;restQuilt.visible=false
  const lamps=group(wagon);for(const x of [-.68,.68]){const l=new T.SpotLight(0xffdfad,0,50,.43,.7,1.2);l.position.set(x,.66,-1.92);l.target.position.set(x,.18,-35);lamps.add(l,l.target);roadHeadlights.push(l)}
  radioBody=group(wagon,.12,.94,-.70);radioBody.name='开局车载FM应急接收机';rounded(radioBody,paint(0,0x40574e),0,0,0,.32,.11,.05,.014)
  radioCanvas=document.createElement('canvas');radioCanvas.width=512;radioCanvas.height=128;radioMap=new T.CanvasTexture(radioCanvas);radioMap.colorSpace=T.SRGBColorSpace
