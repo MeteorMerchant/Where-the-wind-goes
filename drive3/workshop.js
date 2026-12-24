@@ -33,15 +33,10 @@ function setShopTab(tab){
  else shopSelect(shopId,'whole')
 }
 function shopInventory(){
- $('shopStock').textContent=supplyCount()+' / '+supplyCapacity()+' 格'
- $('shopStorageHint').textContent=built.locker?'储物柜已固定 · 额外 3 格':'随身袋 · 安装储物柜可增加 3 格'
+ cargoSync();$('shopStock').textContent='随身 4×3 / 车载 6×'+(built.locker?8:5)
+ $('shopStorageHint').textContent='按物件尺寸占格，随身袋与车载箱可分别整理。'
  $('shopResources').textContent='燃料 '+fuel.toFixed(1)+' L　车况 '+Math.round(integrity)+'%　保暖 '+Math.round(warmth)+'%'
- $('shopStockList').replaceChildren()
- for(let p of supplyPlans){
-  const row=document.createElement('div');row.className='stockRow'
-  const txt=document.createElement('div'),name=document.createElement('strong'),note=document.createElement('small'),b=document.createElement('button')
-  name.textContent=p.name;note.textContent=p.detail+' · '+(supplies[p.id]?'已收纳':pickedSupplies[p.id]?'已用完':'未回收');txt.append(name,note);b.textContent=supplies[p.id]?(supplyUseful(p.id)?'使用':'已充足'):'—';b.disabled=!supplies[p.id]||!supplyUseful(p.id)||!!shopJob;b.onclick=()=>{if(useSupply(p.id))shopUI()};row.append(txt,b);$('shopStockList').append(row)
- }
+ $('shopStockList').replaceChildren();const b=document.createElement('button');b.textContent='打开储物格';b.onclick=openCargo;$('shopStockList').append(b)
 }
 function shopCustomize(){
  $('shopCustomize').hidden=isUtility(shopId);if(isUtility(shopId))return

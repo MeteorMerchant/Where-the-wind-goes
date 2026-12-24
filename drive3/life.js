@@ -71,7 +71,7 @@ function updateLifeUI(force=false){
  $('lifeStores').textContent='电量 '+Math.round(utilities.charge)+'% · 储水 '+utilities.water.toFixed(2)+' L · 干粮 '+(life.rations+(supplies.meal?1:0))+' 份'
  $('lifeNotice').textContent=lifeJob?lifeNotice+' · '+Math.floor(lifeJob.age/lifeJob.seconds*100)+'%':lifeNotice||'点家具名称查看用途，使用下方按钮操作。'
  for(const id of ['pour','drink','eat','rest']){const why=lifeRequirement(id);$('life-'+id).disabled=!!why;$('life-'+id).title=why;$('life-'+id+'Hint').textContent=why||{pour:'从水罐接 0.25 L 到杯中',drink:'水分 +30 · 体力 +5',eat:'饱食 +35 · 体力 +12',rest:'睡铺恢复体力与健康'}[id]}
- $('life-heat').disabled=!!lifeJob||!built.heater||!!utilityUseRequirement('heater');$('life-heat').textContent=utilities.heat?'关闭暖风':'开启暖风';$('lifeHeatHint').textContent=!built.heater?'先安装暖风机':utilityUseRequirement('heater')|| (utilities.heat?'每秒耗电 0.72% · 回暖并恢复体力':'独立开关 · 停车保暖与提高舒适度')
+ $('life-heat').disabled=!!lifeJob||!built.heater||!!utilityUseRequirement('heater');$('life-heat').textContent=utilities.heat?'关闭暖风':'开启暖风';$('lifeHeatHint').textContent=!built.heater?'先安装暖风机':utilityUseRequirement('heater')|| (utilities.heat?'每分钟耗电约 2.1% · 回暖并恢复体力':'独立开关 · 停车保暖与提高舒适度')
  $('life-collect').disabled=!!lifeJob||!built.water;$('life-collect').textContent=utilities.collect?'收起接水槽':'展开接水槽';$('lifeCollectHint').textContent=!built.water?'先安装雨水储存器':utilityStatus()
  $('life-lamp').disabled=!!lifeJob||!built.lamp;$('life-lamp').textContent=lampOn?'关灯':'开灯'
 }
