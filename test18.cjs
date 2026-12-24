@@ -140,7 +140,7 @@ const THREE={...T,WebGLRenderer:class{constructor(){this.shadowMap={};this.domEl
  ok(cabinUse('water')&&!workshopOpen&&lifeJob.id==='pour'&&utilities.water===.75,'tap physical water tank without menu')
  cabinTick(25);ok(lifeCup.position.y>.474,'cup remains above cabin floor');ok(cabinHero.armRig.visible&&(FA.ok?FA.nodes.water.water_Stream.visible:lifeWater.visible)&&abs(cabinValve.rotation.y)>.2,'hands, valve and water stream during pour')
  for(let a=0;a<2;a++){const arm=cabinHero.arms[a],palm=V(-arm.dir*.035,-.075,.004).applyQuaternion(arm.hand.quaternion).add(arm.hand.position);ok(palm.distanceTo(cabinLastGrips[a])<.04,'hand reaches physical grip '+a)}
- cabinTick(60);ok(!lifeJob&&!cabinTween&&life.cup===.25&&life.hydration<31,'filled physical cup does not automatically hydrate')
+ cabinTick(60);ok(!lifeJob&&!cabinTween&&life.cup===.25&&life.hydration<31,'filled physical cup does not automatically hydrate');ok(!cabinTargets.find(t=>t.id==='cup').b.hidden,'filled cup stays visible and directly drinkable after pouring')
  ok(cabinUse('cup'),'tap physical cup to drink');cabinTick(22);ok(lifeCup.visible&&cabinHero.armRig.visible&&lifeCup.position.y>.7,'cup raised toward first-person mouth');cabinTick(60);ok(!lifeJob&&!cabinTween&&life.hydration>58&&!lifeCup.visible,'physical drink finishes once')
  const oldLamp=lampOn;ok(cabinUse('lamp'),'tap lamp switch');cabinTick(6);ok(lampOn===oldLamp,'switch waits for hand contact');cabinTick(45);ok(lampOn!==oldLamp&&!cabinPress&&!cabinTween,'lamp physical toggle completes')
  ok(cabinUse('heater'),'tap heater switch');cabinTick(52);ok(utilities.heat&&utilities.charge<55&&!cabinPress&&!cabinTween,'heater operates directly')

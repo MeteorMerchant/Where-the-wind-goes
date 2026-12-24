@@ -4031,7 +4031,7 @@ FA.anchor=(id,n)=>faAt(FA.info.modules[id].anchors[n]).add(homeParts[id+'Install
 /* First-person cabin: real-object targets, local aisle movement and shared hero IK.
    No duplicate room, detached inventory furniture, or change to vehicle coordinates. */
 let cabinActive=false,cabinResting=false,cabinEye=V(-.27,1.27,.64),cabinTween=null,cabinAction=null,cabinPress=null,cabinFocus=null,cabinBedContact=0,cabinDrawer=0,cabinDrawerTarget=0
-let cabinTray=null
+let cabinTray=null,cabinWaterReturn=null
 let cabinHero,cabinActorRoot,cabinTool,cabinValve,cabinHeatSwitch,cabinLampSwitch,cabinFoodTin,cabinDrawerParts=[],cabinPointer=null,cabinRelease=null,cabinLastGrips=null
 let cabinLabelsAt=-1,cabinBoundsKey='',cabinBounds=[]
 function cabinVisible(o){for(let p=o;p;p=p.parent)if(p.visible===false)return false;return true}
@@ -4149,6 +4149,8 @@ function cabinBeginAction(id){
  if(!cabinAllowed())return
  cabinAction={id,returnEye:cabinEye.clone(),returnYaw:head+(cabinResting?0:-PI),returnPitch:tilt+(cabinResting?.12:-.12)}
  if(id==='rest')return
+ if(id==='pour')cabinWaterReturn={eye:cabinAction.returnEye.clone(),yaw:cabinAction.returnYaw,pitch:cabinAction.returnPitch}
+ if(id==='drink'&&cabinWaterReturn){cabinAction.returnEye.copy(cabinWaterReturn.eye);cabinAction.returnYaw=cabinWaterReturn.yaw;cabinAction.returnPitch=cabinWaterReturn.pitch;cabinWaterReturn=null}
  const target=cabinLocal(id==='eat'?'food':id==='drink'?'cup':id==='pour'?'water':id)
  const eye=target.clone().add(V(target.x<0?.28:-.28,.42,id==='eat'?-.29:.05));eye.x=clamp(eye.x,-.32,.32);eye.y=clamp(eye.y,1.02,1.34)
  const look=target.clone().sub(eye).normalize(),yaw=Math.atan2(-look.x,-look.z),pitch=Math.asin(look.y)
@@ -4225,7 +4227,9 @@ function cabinLabels(){
 // Hooks keep all resource checks and checkpoint writes in life.js.
 const cabinStartLife=startLifeAction,cabinFinishLife=finishLifeAction
 startLifeAction=id=>{const ok=cabinStartLife(id);if(ok&&!workshopOpen)cabinBeginAction(id);return ok}
-finishLifeAction=()=>{const a=cabinAction;if(a&&cabinLastGrips)cabinRelease={grips:cabinLastGrips.map(p=>p.clone()),age:0};cabinFinishLife();lifeCup.quaternion.identity();lifeFood.quaternion.identity();lifeFood.scale.setScalar(1);if(a&&a.id!=='rest'){cabinMoveTo(a.returnEye,a.returnYaw,a.returnPitch,.75)}cabinAction=null}
+finishLifeAction=()=>{const a=cabinAction;if(a&&cabinLastGrips)cabinRelease={grips:cabinLastGrips.map(p=>p.clone()),age:0};cabinFinishLife();lifeCup.quaternion.identity();lifeFood.quaternion.identity();lifeFood.scale.setScalar(1);if(a?.id==='pour'){
+ const cup=V().copy(cabinCupBase()).add(V(0,.06,0)),look=cup.sub(cabinEye).normalize();cabinMoveTo(cabinEye.clone(),Math.atan2(-look.x,-look.z),Math.asin(look.y),.55)
+ }else if(a&&a.id!=='rest'){cabinMoveTo(a.returnEye,a.returnYaw,a.returnPitch,.75)}cabinAction=null}
 /* Installation direction is chosen per real part. Exterior is cut below the
    work surface; the camera also avoids seats and already installed furniture. */
 function installationShot(job,part){
@@ -4269,7 +4273,7 @@ function cabinPreparePress(id){
  const look=target.clone().sub(eye).normalize();cabinMoveTo(eye,Math.atan2(-look.x,-look.z),Math.asin(look.y),.6)
 }
 function sampleCabin(){
- cabinActive=false;cabinResting=false;cabinTween=null;cabinPress=null;sampleCamp()
+ cabinActive=false;cabinResting=false;cabinTween=null;cabinPress=null;cabinWaterReturn=null;sampleCamp()
  startRepair();clock+=6.1;if(repair)animateSeal()
  for(const p of plans){setFurnishing(p.id);stash[p.id]=false;homeParts[p.id].visible=false}
  utilities.charge=65;utilities.water=2;life=cleanLife({hunger:40,hydration:35,stamina:48,health:90});lifeJob=null;cabinAction=null;cabinRelease=null
