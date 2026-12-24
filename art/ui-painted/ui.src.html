@@ -1,0 +1,67 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>风过旷野 · 手绘界面</title>
+<style>
+@FONTS@
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{--ink:#2b2d3b;--pap:#f6eedb;--red:#a83a30;--och:#8a5a24;--dim:#6d6a68}
+html,body{height:100%;overflow:hidden;background:#1a1d27}
+body{font:14px/21px Kai,"Kaiti SC",STKaiti,serif;color:var(--pap);user-select:none;-webkit-user-select:none}
+#bg{position:fixed;inset:0;background:#222 center/cover;transition:filter .35s}#bg.dim{filter:brightness(.55) saturate(.85) blur(2px)}
+#ui{position:absolute;left:0;top:0;transform-origin:0 0}
+.scr{position:absolute;inset:0;display:none}.scr.on{display:block}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-align:left}button:focus-visible{outline:2px solid #e9b75a;outline-offset:2px;border-radius:4px}
+.sheet{background:url(@sheet@) 0 0/100% 100%;color:var(--ink);filter:drop-shadow(0 5px 9px #0d101a80)}
+.slip{background:url(@slip@) 0 0/100% 100%;color:var(--ink);filter:drop-shadow(0 2px 4px #0d101a66)}
+.btn{background:url(@sw_ink@) 0 0/100% 100%;min-height:36px;padding:7px 22px 8px;color:var(--pap)}.btn:hover,.btn.hot{background-image:url(@sw_red@)}
+.ic{display:inline-block;width:32px;height:32px;background:url(@icons@) 0 0/800%;flex:none}
+.brush{font-family:Ma,Kai,serif}.h{font:30px/38px Ma,Kai,serif}
+.sh{text-shadow:0 0 5px #141826,0 1px 3px #141826,0 0 14px #141826b0}
+#title::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#141a28b8,#141a2860 28%,#141a2800 50%)}
+#title .name{position:absolute;left:40px;top:22px}#title .name b{display:block;font:400 86px/92px Ma,Kai,serif;letter-spacing:2px;color:#fbf3dc;text-shadow:0 2px 0 #2b2d3b66,0 0 18px #141826a0}#title .name span{display:block;margin-top:2px;font-size:16px;letter-spacing:2px}
+#title .menu{position:absolute;left:34px;bottom:20px;display:flex;flex-direction:column}
+#title .menu button{height:40px;padding:0 30px 0 16px;font-size:19px;letter-spacing:1px;background:0 0/100% 100% no-repeat}#title .menu button.sel,#title .menu button:hover{background-image:url(@sw_red@)}
+#title .foot{position:absolute;right:20px;bottom:16px;text-align:right}
+.plate{position:absolute;left:10px;bottom:8px;display:flex;align-items:center;gap:14px;padding:9px 24px 10px 20px}
+.spd{text-align:center;min-width:52px;font:46px/40px Ma,Kai,serif}.spd small{display:block;font:12px/14px Kai,serif;color:var(--dim)}
+.row{display:flex;align-items:center;gap:6px;height:30px}.row .ic{width:28px;height:28px}.bar{position:relative;width:68px;height:12px}.bar::before,.bar i{content:"";position:absolute;inset:0;background:url(@sw_ochre@) 0 0/68px 100%}.bar::before{filter:grayscale(1) opacity(.28)}.bar i{right:auto}
+.warn{position:absolute;left:10px;top:8px;display:flex;align-items:center;gap:8px;padding:11px 26px 12px 16px}.warn b{font-weight:400;color:var(--red);font-size:16px}
+.sub{position:absolute;left:50%;bottom:92px;transform:translateX(-50%);width:max-content;max-width:60%;font-size:18px;text-align:center}
+.keys{position:absolute;right:12px;bottom:8px;display:flex;gap:6px}.keys button{width:56px;height:56px;display:grid;place-items:center;background:url(@slip@) 0 0/100% 100%;filter:drop-shadow(0 2px 4px #0d101a66)}.keys .ic{width:38px;height:38px}
+.box{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:600px;height:328px}
+.box>.h{position:absolute;left:32px;top:16px}.box>.btn{position:absolute;right:26px;top:16px}
+.grid{position:absolute;left:26px;top:62px;display:grid;grid-template-columns:repeat(6,50px);grid-auto-rows:50px;gap:3px}
+.cell{position:relative;width:50px;height:50px;display:grid;place-items:center;background:url(@cells@) 0 0/400% 100%}.cell:nth-child(3n+1){background-position:33.33% 0}.cell:nth-child(5n+2){background-position:66.66% 0}.cell.sel{background-position:100% 0}.cell .ic{width:38px;height:38px}.cell em{position:absolute;right:6px;bottom:1px;font-style:normal;color:var(--ink);font-size:14px;line-height:18px;text-shadow:0 0 2px #f6eedb,0 0 2px #f6eedb,0 0 3px #f6eedb}
+.det{position:absolute;right:30px;top:62px;width:206px;height:236px}.det .big{position:absolute;right:0;top:0;width:76px;height:76px}.det .brush{font-size:27px;line-height:34px;width:130px}.det p{margin-top:34px;font-size:15px;line-height:24px}.det .act{position:absolute;left:-6px;bottom:0;display:flex;gap:2px}.det .btn{padding:7px 18px 8px}
+.wt{position:absolute;left:32px;bottom:22px;color:var(--dim)}
+#map{position:absolute;left:30px;top:62px;width:352px;height:240px;border-radius:3px;background:url(@atlas@) 0 0/100% 100%;box-shadow:0 0 0 1px #6d553a55}
+#map i{position:absolute;width:15px;height:15px;margin:-8px;border-radius:50% 46% 52% 48%;background:#b8402f;box-shadow:inset 1px 1px 0 #e98a6a,0 0 0 1.5px #3a2b2b}#map i.no{background:#9b978f;box-shadow:inset 1px 1px 0 #c9c5ba,0 0 0 1.5px #5a5650}#map i.sel{outline:2px dashed #8f2f26;outline-offset:4px}
+#map .me{position:absolute;width:30px;height:30px;margin:-25px 0 0 2px}
+.leg{position:absolute;right:24px;top:62px;width:180px;color:var(--ink)}.leg button{display:flex;gap:6px;align-items:center;width:100%;min-height:40px;padding:0 6px;background:0 0/100% 100% no-repeat}.leg button.sel{background-image:url(@sw_ochre@)}.leg p{margin:8px 6px;line-height:22px}
+#rot{position:fixed;inset:0;background:#1a1d27;display:none;place-items:center;font-size:24px;z-index:9}
+@media (orientation:portrait) and (max-width:620px){#rot{display:grid}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<div id="bg"></div>
+<div id="ui">
+ <section class="scr" id="title"><div class="name sh"><b>风过旷野</b><span>大停电后的第三个夏天</span></div>
+  <div class="menu sh"><button data-go="drive" class="sel">继续旅程</button><button data-go="drive">重新出发</button><button data-go="atlas">公路图册</button><button data-go="store">车上的家</button></div>
+  <div class="foot sh">第十二日　傍晚<br>白草坡以南，云墙将至</div></section>
+ <section class="scr" id="drive"><div class="slip warn"><span class="ic" data-i="storm"></span><div><b>云墙约十二分钟后到</b><br>前方 1.4 公里有避雨棚</div></div>
+  <div class="slip plate"><div class="spd">41<small>公里/时</small></div><div><div class="row"><span class="ic" data-i="fuel"></span><span class="bar"><i style="width:60%"></i></span></div><div class="row"><span class="ic" data-i="car"></span><span class="bar"><i style="width:80%"></i></span></div></div><div><div class="row"><span class="ic" data-i="temp"></span>14 度</div><div class="row"><span class="ic" data-i="shelter"></span>1.4 公里</div></div></div>
+  <div class="sub sh">路上全是车，一个人也没有。</div>
+  <div class="keys"><button data-go="store" aria-label="车上的家"><span class="ic" data-i="blanket"></span></button><button data-go="atlas" aria-label="公路图册"><span class="ic" data-i="atlas"></span></button></div></section>
+ <section class="scr" id="store"><div class="sheet box"><span class="h">车上的家</span><button class="btn" data-go="drive">合上箱子</button><div class="grid" id="grid"></div><div class="det" id="det"></div><div class="wt" id="cnt"></div></div></section>
+ <section class="scr" id="atlas"><div class="sheet box"><span class="h">公路图册</span><button class="btn" data-go="drive">收起图册</button><div id="map"></div><div class="leg" id="leg"></div></div></section>
+</div><div id="rot">请把手机横过来</div>
+<script>
+const S=@SPR@,ROWS=@ROWS@,BG={title:'@T@',drive:'@V@',store:'@H@'};BG.atlas=BG.store
+const $=q=>document.querySelector(q),$$=q=>[...document.querySelectorAll(q)],ic=(e,k)=>{const [x,y]=S[k];e.style.backgroundPosition=x/7*100+'% '+y/(ROWS-1)*100+'%'};$$('[data-i]').forEach(e=>ic(e,e.dataset.i))
+function fit(){const s=Math.max(.6,Math.min(innerWidth/660,innerHeight/352)),u=$('#ui');u.style.transform='scale('+s+')';u.style.width=innerWidth/s+'px';u.style.height=innerHeight/s+'px'}addEventListener('resize',fit);fit()
+let now='title';function go(k){now=k;$$('.scr').forEach(e=>e.classList.toggle('on',e.id===k));$('#bg').style.backgroundImage='url('+BG[k]+')';$('#bg').classList.toggle('dim',k==='store'||k==='atlas')}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)go(b.dataset.go)});addEventListener('keydown',e=>{if(e.key==='Escape')go(now==='drive'?'title':'drive');const m=$$('#title .menu button');if(now==='title'&&/Arrow(Up|Down)/.test(e.key)){let i=m.findIndex(b=>b.classList.contains('sel'));m[i].classList.remove('sel');i=(i+(e.key==='ArrowUp'?3:1))%4;m[i].classList.add('sel');m[i].focus()}})
+const IT=[['water','瓶装水',3,'密封的。还没到开雨水罐的时候。','喝一瓶'],['can','豆子罐头',4,'标签掉了一半，摇起来还有声音。','打开吃'],['blanket','旧毛毯',1,'红的那条。夜里降到十度以下时要用。','铺上'],['fuelcan','汽油',2,'从弃车里抽的，每桶大约十升。','加油'],['tape','防水胶带',1,'封右后窗剩下的小半卷。','拿上'],['film','棚膜',1,'白草坡大棚上裁下来的，能挡雨，挡不住冰雹。','拿上'],['wrench','活动扳手',1,'修车铺里带出来的。手柄缠过两次布。','拿上'],['battery','蓄电池',1,'还有四成电。行车时会慢慢补回来。','接上'],['rope','麻绳',2,'十五米一捆。','拿上'],['plank','旧木板',5,'路牌和围栏拆下来的，够再做一层架子。','去工坊'],['lamp','营地灯',1,'灯芯是新的。','点亮'],['aid','急救盒',1,'纱布、碘酒、两片止痛片。','打开'],['note','路边字条',3,'“桥断了，水还在涨，别下山。”没有署名。','读一读'],['hand','劳保手套',1,'左手的指头磨破了。','戴上']]
+let sel=12;function store(){const g=$('#grid');g.innerHTML='';for(let i=0;i<24;i++){const b=document.createElement('button'),t=IT[i];b.className='cell'+(i===sel?' sel':'');b.setAttribute('aria-label',t?t[1]+' '+t[2]:'空格');if(t){b.innerHTML='<span class="ic"></span>'+(t[2]>1?'<em>'+t[2]+'</em>':'');ic(b.firstChild,t[0]);b.onclick=()=>{sel=i;store()}}g.append(b)}
+ const t=IT[sel];$('#det').innerHTML=`<div class="brush">${t[1]}</div><div style="color:var(--och)">有 ${t[2]} 件</div><span class="ic big"></span><p>${t[3]}</p><div class="act"><button class="btn hot">${t[4]}</button><button class="btn">放回</button></div>`;ic($('#det .big'),t[0]);$('#cnt').textContent='储物柜　'+IT.length+' / 24 格'}store()
+const PL=[['西原落石棚',180,576,'出发的地方。冰雹砸坏了右后窗。','shelter',1],['白草坡维修间',372,420,'有应急灯，还有半墙工具。','wrench',1],['断桥观景台',624,288,'能看见整条河。桥断了，过不去。','atlas',1],['没去过的地方',900,180,'图册这一页被水泡糊了。','note',0]];let pl=2
+function atlas(){$('#map').innerHTML=PL.map((p,i)=>`<i class="${p[5]?'':'no'}${i===pl?' sel':''}" style="left:${p[1]/10.56}%;top:${p[2]/7.2}%"></i>`).join('')+`<span class="ic me" data-i="car" style="left:${624/10.56}%;top:${288/7.2}%"></span>`;$('#leg').innerHTML=PL.map((p,i)=>`<button class="${i===pl?'sel':''}" data-p="${i}"><span class="ic" data-i="${p[4]}"></span>${p[0]}</button>`).join('')+`<p>${PL[pl][3]}</p>`;$$('#atlas [data-i]').forEach(e=>ic(e,e.dataset.i));$$('#leg [data-p]').forEach(b=>b.onclick=()=>{pl=+b.dataset.p;atlas()})}
+atlas();go('title')
+</script></html>
