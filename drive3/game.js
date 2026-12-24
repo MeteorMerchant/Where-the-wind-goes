@@ -62,7 +62,7 @@ function updateAudio(){
  wind.gain.setTargetAtTime(on?(mode==='walk'?.21:fixed?.045:.13)+speed*.003+wetness*(shelterState().covered?.03:.18):0,t,.25)
 }
 function say(text,seconds=4){$('msg').textContent=text;$('msg').hidden=false;messageEnd=clock+seconds}
-function action(text,fn){task=fn;$('prompt').hidden=!text;if(text)$('prompt').textContent=touch?text.replace(/^E　/,''):text}
+function action(text,fn){task=fn;$('prompt').hidden=!text;if(text){const label=touch?text.replace(/^E　/,''):text;if($('prompt').textContent!==label)$('prompt').textContent=label}}
 function buttons(){
  releasePad()
  $('action').innerHTML=mode==='drive'?'<button id="pov">'+(chase?'车内':'跟车')+' V</button><button id="rear">走进车厢 R</button><button id="auto">'+(cruise?'退出巡航':'巡航 C')+'</button><button id="park">停车 P</button><button id="home">改装 B</button><button id="door">下车 E</button>':mode==='rear'?'<button id="home">改装 B</button><button id="frontSeat">驾驶位 R</button>':''
@@ -127,7 +127,7 @@ $('world').ondblclick=()=>{head=tilt=0}
 onblur=()=>{drag=null;keys={}}
 onkeydown=e=>{
  if(mode==='cover'||$('dialog').open||$('homeDialog').open||e.ctrlKey||e.altKey||e.metaKey)return
- let k=e.key.toLowerCase();if(busy||lifeJob)return;keys[k]=true
+ let k=e.key.toLowerCase();if(e.target?.closest?.('button,input,select,textarea')&&(k==='enter'||k===' '||k==='tab'))return;if(busy||lifeJob)return;keys[k]=true
  if(k===' '||k.startsWith('arrow'))e.preventDefault()
  if(e.repeat)return
  if(k==='escape')popup()

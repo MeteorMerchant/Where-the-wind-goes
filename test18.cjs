@@ -149,6 +149,11 @@ const THREE={...T,WebGLRenderer:class{constructor(){this.shadowMap={};this.domEl
  ok(cabinUse('bed')&&cabinResting&&lifeJob?.id==='rest','tap bed starts lying and rest');cabinTick(32);ok(cabinEye.y<1.1&&cabinHero.rig.visible&&wagon.parent===scene&&!workshopOpen,'lying camera and body stay on real bed');ok(cabinGetUp(),'can get up before rest timer finishes');cabinTick(30);ok(!cabinResting&&!cabinTween&&cabinEye.y>1.2&&!cabinHero.rig.visible,'stand up restores first-person eye')
  const ce=cabinEye.clone();keys={w:true};cabinTick(5);keys={};ok(cabinEye.distanceTo(ce)>.001,'first-person aisle movement')
  ok(cabinTargets.length===9&&cabinTargets.every(t=>t.b.onclick),'all furniture and supplies have direct object controls')
+ // Hidden source meshes must not enter the expensive raycast, including hidden parents.
+ const rayRoots=group(scene),ghostRoot=group(rayRoots),hiddenMesh=new T.Mesh(new T.BoxGeometry(1,1,1),new T.MeshBasicMaterial());ghostRoot.add(hiddenMesh);ghostRoot.visible=false
+ const visibleMesh=new T.Mesh(new T.BoxGeometry(1,1,1),new T.MeshBasicMaterial());rayRoots.add(visibleMesh);let rayInput=null
+ cabinHits([rayRoots],{intersectObjects:meshes=>{rayInput=meshes;return []}});ok(rayInput.length===1&&rayInput[0]===visibleMesh,'hidden assembly meshes excluded before triangle tests');scene.remove(rayRoots)
+
  // Installation has two establishing camera phases before any named part moves.
  openWorkshop();shopSelect('battery','cut');const savedBattery=built.battery;built.battery=false;stash.battery=true;homeParts.batteryInstalled.visible=false;shopInstall();
  ok(shopJob&&shopJob.phase==='locate','installation establishes location');for(let k=0;k<16;k++)paintWorkshop(.1);ok(shopJob.phase==='front'&&cabinTray.visible&&shopJob.parts[0].m.visible,'front camera shows real parts trolley before installation');for(let k=0;k<14;k++)paintWorkshop(.1);ok(shopJob.phase==='work'&&cabinHero.armRig.visible,'hero participates in installation');

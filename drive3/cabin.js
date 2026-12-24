@@ -81,10 +81,10 @@ function cabinPick(x,y,activate=false){
  for(const t of cabinTargets){
   if(!cabinAvailable(t.id)||t.id==='collect'||t.id==='food')continue
   const root=t.id==='cup'?lifeCup:homeParts[t.id+'Installed']
-  for(const hit of cabinRay.intersectObject(root,true))if(hit.distance<1.85&&cabinVisible(hit.object))hits.push({...hit,id:t.id})
+  for(const hit of cabinHits([root]))if(hit.distance<1.85&&cabinVisible(hit.object))hits.push({...hit,id:t.id})
  }
  hits.sort((a,b)=>a.distance-b.distance);if(!hits.length)return null
- const best=hits[0],block=cabinRay.intersectObjects([shell,inside,...(!built.bed?[rearBench]:[])],true).find(h=>h.distance<best.distance-.025&&cabinVisible(h.object)&&!h.object.material?.transparent)
+ const best=hits[0],block=cabinHits([shell,inside,...(!built.bed?[rearBench]:[])]).find(h=>h.distance<best.distance-.025&&cabinVisible(h.object)&&!h.object.material?.transparent)
  if(block)return null
  if(activate)cabinUse(best.id)
  return best.id
@@ -181,10 +181,13 @@ function cabinLabels(){
   if(!p||lifeJob||cabinPress||cabinTween||cabinResting&&t.id!=='bed'||t.id==='water'&&life.cup>0){t.b.hidden=true;continue}
   const d=p.distanceTo(cam.position),ndc=p.clone().project(cam)
   const direction=p.clone().sub(cam.position).normalize();cabinRay.set(cam.position,direction)
-  const base=t.id==='collect'?'water':t.id==='food'?'locker':t.id,occluders=[shell,inside,...(!built.bed?[rearBench]:[]),...plans.filter(p=>built[p.id]&&p.id!==base).map(p=>homeParts[p.id+'Installed'])];if(checkOcclusion)t.occluded=cabinRay.intersectObjects(occluders,true).some(h=>h.distance<d-.05&&cabinVisible(h.object)&&!h.object.material?.transparent);const blocked=t.occluded
+  const base=t.id==='collect'?'water':t.id==='food'?'locker':t.id,occluders=[shell,inside,...(!built.bed?[rearBench]:[]),...plans.filter(p=>built[p.id]&&p.id!==base).map(p=>homeParts[p.id+'Installed'])];if(checkOcclusion)t.occluded=cabinHits(occluders).some(h=>h.distance<d-.05&&cabinVisible(h.object)&&!h.object.material?.transparent);const blocked=t.occluded
   t.b.hidden=blocked||d>1.85||ndc.z>1||abs(ndc.x)>.96||abs(ndc.y)>.88
   if(t.b.hidden)continue
-  t.b.style.left=((ndc.x*.5+.5)*100)+'%';t.b.style.top=((.5-ndc.y*.5)*100)+'%';t.b.style.marginTop=(t.id==='collect'?-34:t.id==='food'?28:0)+'px';t.b.textContent=cabinText(t.id);t.b.setAttribute?.('aria-label',cabinText(t.id))
+  const x=Math.round((ndc.x*.5+.5)*innerWidth*2)/2,y=Math.round((.5-ndc.y*.5)*innerHeight*2)/2
+  if(t.x!==x){t.b.style.left=x+'px';t.x=x}if(t.y!==y){t.b.style.top=y+'px';t.y=y}
+  const text=cabinText(t.id);if(t.text!==text){t.b.textContent=text;t.b.setAttribute?.('aria-label',text);t.text=text}
+  if(t.margin===undefined){t.margin=t.id==='collect'?-34:t.id==='food'?28:0;t.b.style.marginTop=t.margin+'px'}
  }
  if(checkOcclusion)cabinFocus=cabinPick(innerWidth/2,innerHeight/2)
  if(cabinFocus&&!lifeJob)action('E　'+cabinText(cabinFocus),()=>cabinUse(cabinFocus));else if(!lifeJob)action(null,null)
@@ -208,7 +211,7 @@ function installationShot(job,part){
  const blockers=[inside,...plans.filter(p=>built[p.id]&&p.id!==job.id).map(p=>homeParts[p.id+'Installed'])]
  if(job.id!=='bed'&&!built.bed)blockers.push(rearBench)
  let eye=null
- for(const n of candidates){const p=at.clone().addScaledVector(n.normalize(),distance),ray=new T.Raycaster(p,at.clone().sub(p).normalize(),.035,distance-.04);if(!ray.intersectObjects(blockers,true).some(h=>cabinVisible(h.object))){eye=p;break}}
+ for(const n of candidates){const p=at.clone().addScaledVector(n.normalize(),distance),ray=new T.Raycaster(p,at.clone().sub(p).normalize(),.035,distance-.04);if(!cabinHits(blockers,ray).some(h=>cabinVisible(h.object))){eye=p;break}}
  if(!eye)eye=at.clone().add(V(sign*.36,.42,.32))
  return {eye:eye.toArray(),at:at.toArray()}
 }
@@ -260,4 +263,10 @@ function cabinCupBase(){return FA.ok?FA.anchor('water','CupRest'):V(homeParts.wa
 function cabinCollisionBox(id){
  if(FA.ok&&id==='water')return new T.Box3().setFromObject(FA.merged.water[0].mesh).union(new T.Box3().setFromObject(FA.nodes.water.water_Tank))
  return new T.Box3().setFromObject(homeParts[id+'Installed'])
+}
+
+// Raycaster ignores Object3D.visible itself. Exclude hidden merged source meshes before triangle tests.
+function cabinHits(roots,ray=cabinRay){
+ const meshes=[];for(const root of roots)if(root&&cabinVisible(root))root.traverseVisible(o=>{if(o.isMesh)meshes.push(o)})
+ return ray.intersectObjects(meshes,false)
 }
