@@ -21,19 +21,25 @@ def pine(kind):
                     lit=np.clip(.55-side*.35*u+.10*R.normal(),0,1);ao=np.clip(.25+.75*u-.18*(1-layer)+.12*(1-t),0,1);stroke(im,(a,b),e,6.5+2.5*t,lit,ao*(.65 if not layer else 1),u**2)
     return im
 def broad(kind):
-    im=new();cx=W/2;base=H-8;s=.44+.03*R.random()
-    def br(x,y,a,l,w,d):
-        x1,y1=x+l*math.sin(a),y-l*math.cos(a);cv2.line(im,(int(x),int(y)),(int(x1),int(y1)),(.4,.4,.1,1),max(1,int(w)),cv2.LINE_AA)
-        if d==0:tips.append((x1,y1));return
-        for _ in range(3 if d>2 else 2):br(x1,y1,a*.8+R.normal()*.42,l*(.66+.16*R.random()),w*.62,d-1)
-        if d<3:tips.append((x1,y1))
-    tips=[];br(cx,base,R.normal()*.06,300*s,26,5);tips=np.array(tips);c=tips.mean(0);ext=np.abs(tips-c).max(0)+30
-    ls=[]
-    for (x,y) in tips:
-        for _ in range(26):ls.append((x+R.normal()*30,y+R.normal()*26,R.random()))
-    ls=[q for q in ls if 24<q[0]<W-24 and q[1]>24];ls.sort(key=lambda q:q[2]);n=len(ls)
-    for i,(x,y,z) in enumerate(ls):
-        u=(x-c[0])/ext[0];v=(y-c[1])/ext[1];r=min(1,math.hypot(u,v));lit=np.clip(.52-.42*u-.18*v+.10*R.normal(),0,1);ao=np.clip(.30+.45*r-.30*v+.25*i/n,0,1);a=R.random()*6.28;cv2.ellipse(im,(int(x),int(y)),(int(9+5*R.random()),int(5+3*R.random())),math.degrees(a),0,360,(lit,ao,r*r,1),-1,cv2.LINE_AA)
+    """round crown built from leaf clumps, dark gaps between them"""
+    im=new();cx=W/2;cv2.line(im,(int(cx),H-6),(int(cx+R.normal()*12),int(H*.56)),(.4,.4,.1,1),24,cv2.LINE_AA)
+    for a in (-.6,-.2,.35,.7):cv2.line(im,(int(cx),int(H*.72)),(int(cx+math.sin(a)*230),int(H*.72-math.cos(a)*230)),(.4,.35,.1,1),11,cv2.LINE_AA)
+    rx,ry=[(185,250),(205,215)][kind];cy=H*.40;C=[]
+    for _ in range(34):
+        a=R.random()*6.283;q=math.sqrt(R.random())*.80;C.append((cx+math.cos(a)*q*rx,cy+math.sin(a)*q*ry,55+30*R.random()))
+    C.sort(key=lambda c:c[1]+R.normal()*60,reverse=True)
+    for x,y,r in C:
+        for _ in range(95):
+            a=R.random()*6.283;q=math.sqrt(R.random());u,v=math.cos(a)*q,math.sin(a)*q;X,Y=x+u*r,y+v*r*.82;g=(X-cx)/rx
+            if not(20<X<W-20 and Y>20):continue
+            lit=np.clip(.55-.30*u-.25*v-.22*g+.08*R.normal(),0,1);ao=np.clip(.62-.42*v+.08*R.normal(),.12,1);cv2.ellipse(im,(int(X),int(Y)),(int(11+6*R.random()),int(7+3*R.random())),R.random()*180,0,360,(lit,ao,max(0,-v)*.8+.1,1),-1,cv2.LINE_AA)
+    return im
+def dead():
+    """a spruce that drowned or dried: grey spar, broken arms"""
+    im=new();cx=W/2;cv2.line(im,(int(cx),H-2),(int(cx+16),70),(.5,.7,.3,1),15,cv2.LINE_AA);cv2.line(im,(int(cx+2),H-2),(int(cx+15),110),(.75,.9,.4,1),6,cv2.LINE_AA)
+    for k in range(46):
+        t=(k+R.random())/46;y=100+t*(H-330);x=cx+16*(1-t);s=1 if R.random()<.5 else -1;l=(30+150*t**.8)*(.25+.75*R.random());a=.15+.5*R.random();x1,y1=x+s*l*math.cos(a),y+l*math.sin(a)*.9;cv2.line(im,(int(x),int(y)),(int(x1),int(y1)),(.55-.2*s,.65,.4,1),max(2,int(7-3*R.random())),cv2.LINE_AA)
+        for _ in range(3):u=.3+.7*R.random();p=(x+(x1-x)*u,y+(y1-y)*u);cv2.line(im,(int(p[0]),int(p[1])),(int(p[0]+s*14+R.normal()*8),int(p[1]+18+R.random()*22)),(.5,.55,.4,1),2,cv2.LINE_AA)
     return im
 def grass(kind):
     im=new()
@@ -43,7 +49,7 @@ def grass(kind):
         if i%2==0 and kind==0:
             for k in range(11):t=1-k*.018;q=(x+b*t*t+(6 if k%2 else -6),H-2-h*t);cv2.ellipse(im,(int(q[0]),int(q[1])),(5,12),(-28 if k%2 else 28)+b*.1,0,360,(.6,sh,1,1),-1,cv2.LINE_AA)
     return im
-S=[pine(0),pine(1),pine(2),broad(0),broad(1),grass(0),grass(1),pine(4)]
+S=[pine(0),pine(1),pine(2),broad(0),broad(1),grass(0),grass(1),dead()]
 out=np.zeros((1024,2048,4),np.float32)
 for i,s in enumerate(S):
     a=s[...,3:4];rgb=np.where(a>.02,s[...,:3]/np.maximum(a,.02),0);k=(a>.5).astype(np.float32)[...,0];f=rgb.copy()
