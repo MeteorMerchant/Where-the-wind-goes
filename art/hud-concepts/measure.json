@@ -1,0 +1,216 @@
+{
+ "fits": {
+  "checked": 72096,
+  "missing": [],
+  "omitted": 360
+ },
+ "textPx": {
+  "A": {
+   "A.speed": 38.2,
+   "A.unit": 12.9,
+   "A.day": 12.9,
+   "A.clock": 13.9,
+   "A.weather": 13.9,
+   "A.fuel": 13.9,
+   "A.car": 13.9,
+   "A.cold": 13.9,
+   "A.distance": 14.4,
+   "A.alert": 14.4
+  },
+  "FM": {
+   "FM.station": 12.1,
+   "FM.subtitle": 12.1
+  },
+  "B": {
+   "B.clock": 13.8,
+   "B.weather": 12.3,
+   "B.day": 11.6,
+   "B.cold": 11.6,
+   "B.distance": 11.6,
+   "B.alert": 11.6
+  },
+  "C": {
+   "C.speed": 26.8,
+   "C.unit": 10.4,
+   "C.distance": 15,
+   "C.alert": 11.7
+  },
+  "strip": {
+   "strip.day": 14,
+   "strip.clock": 15.9,
+   "strip.weather": 14,
+   "strip.fuel": 14,
+   "strip.car": 14,
+   "strip.cold": 14
+  }
+ },
+ "contrast": {
+  "A": {
+   "day": 7.9,
+   "night": 4.9,
+   "rain": 8.3
+  },
+  "FM": {
+   "day": 6.7,
+   "night": 5.3,
+   "rain": 6.7
+  },
+  "B": {
+   "day": 7.8,
+   "night": 4.7,
+   "rain": 8.3
+  },
+  "C": {
+   "day": 8.5,
+   "night": 7.6,
+   "rain": 10.2
+  },
+  "strip": {
+   "day": 7.8,
+   "night": 4.7,
+   "rain": 7.8
+  }
+ },
+ "view": {
+  "previous": 6.1,
+  "A": {
+   "opaque": 0.1,
+   "seeThrough": 0
+  },
+  "B": {
+   "opaque": 0,
+   "seeThrough": 0
+  },
+  "C": {
+   "opaque": 0,
+   "seeThrough": 2.8
+  }
+ },
+ "cost": {
+  "previous": [
+   239,
+   338253
+  ],
+  "A": {
+   "frame": [
+    225,
+    339993
+   ],
+   "paintMs": 0.89
+  },
+  "B": {
+   "frame": [
+    228,
+    340997
+   ],
+   "paintMs": 0.67
+  },
+  "C": {
+   "frame": [
+    230,
+    340055
+   ],
+   "paintMs": 0.76
+  },
+  "screenPixels": {
+   "A": 201280,
+   "B": 120000,
+   "C": 186592,
+   "strip": 110880,
+   "FM": 91008
+  },
+  "repaintsIn10s": 35
+ },
+ "hiddenPercentLandscape": {
+  "A.all": [
+   2.3,
+   [
+    -1.15,
+    0
+   ]
+  ],
+  "A.lowest": [
+   0.3,
+   [
+    -1.15,
+    0
+   ]
+  ],
+  "B.all": [
+   0.6,
+   [
+    -1.15,
+    0
+   ]
+  ],
+  "B.lowest": [
+   0.5,
+   [
+    -1.15,
+    0
+   ]
+  ],
+  "C.all": [
+   0,
+   0
+  ],
+  "C.lowest": [
+   0,
+   0
+  ],
+  "strip.all": [
+   0.1,
+   [
+    -1.15,
+    0
+   ]
+  ],
+  "strip.lowest": [
+   0.1,
+   [
+    -1.15,
+    0
+   ]
+  ]
+ },
+ "hiddenPercentPortrait": {
+  "A.all": [
+   2,
+   [
+    -0.8,
+    0
+   ]
+  ],
+  "A.lowest": [
+   0.3,
+   [
+    -0.8,
+    0
+   ]
+  ],
+  "B.all": [
+   0,
+   0
+  ],
+  "B.lowest": [
+   0,
+   0
+  ],
+  "C.all": [
+   0,
+   0
+  ],
+  "C.lowest": [
+   0,
+   0
+  ],
+  "strip.all": [
+   0,
+   0
+  ],
+  "strip.lowest": [
+   0,
+   0
+  ]
+ }
+}
