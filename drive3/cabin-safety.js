@@ -58,8 +58,22 @@ function cabinLocalBounds(roots){
  return box
 }
 
-function installationWorkCamera(job,part){
+function installationWorkCamera(job,part,contact=null){
  const shot=installationShot(job,part),at=V(...shot.at),side=homeLayout.side==='left'?-1:1
+ if(contact){at.set(0,0,0);for(const p of contact.at)at.add(installationToolPoint(job.id,part,p));at.multiplyScalar(1/contact.at.length);wagon.localToWorld(at)}
  const eye=at.clone().add(job.id==='lamp'?V(side*.32,-.12,.40):V(side*.32,.36,.40));eye.y=max(.65,eye.y)
  return {eye:eye.toArray(),at:at.toArray()}
+}
+
+function installationContact(part,u){
+ const f=part.m.userData.fa;if(!f||u<.28)return null
+ const t=f.s.at[0]+clamp((u-.28)/.70)*(f.s.at[1]-f.s.at[0]),index=(f.s.tools||[]).findIndex(k=>t>=k.t[0]&&t<k.t[1])
+ return index<0?null:{index,tool:f.s.tools[index]}
+}
+
+// The artist's car-wide contacts only override X; Y/Z remain relative to the module mount (same convention as faTool).
+function installationToolPoint(id,part,v){
+ const root=homeParts[id+'Installed'],p=V(...v).add(root.position)
+ if(part.m.userData.fa?.s.car)p.x-=root.position.x+.55
+ return p
 }

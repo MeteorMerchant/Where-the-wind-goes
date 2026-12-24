@@ -215,7 +215,7 @@ function installationShot(job,part){
  else at.z=b.max.z+.008
  // Aim at this part's actual fastener or support when the artist supplied one.
  const f=part.m.userData.fa,tool=f?.s.tools?.find(t=>t.type!=='hand')||f?.s.tools?.[0]
- if(tool){at.set(0,0,0);for(const p of tool.at)at.add(f.s.car?V(...p):V(...p).add(homeParts[job.id+'Installed'].position));at.multiplyScalar(1/tool.at.length);wagon.localToWorld(at)}
+ if(tool){at.set(0,0,0);for(const p of tool.at)at.add(installationToolPoint(job.id,part,p));at.multiplyScalar(1/tool.at.length);wagon.localToWorld(at)}
  const distance=clamp(Math.max(extent.x,extent.y,extent.z)*.68,.44,.92)
  const candidates=job.id==='bed'?[V(.2,.8,1),V(-.4,.9,1)]:job.id==='lamp'?[V(sign*.9,-.1,.6),V(sign,.15,0)]:job.id==='locker'?[V(sign*.7,.35,-1),V(sign*.9,.5,-.6)]:[V(sign*.9,.55,.75),V(sign*1.1,.6,.3),V(sign*.9,1,.5)]
  const blockers=[inside,...plans.filter(p=>built[p.id]&&p.id!==job.id).map(p=>homeParts[p.id+'Installed'])]
@@ -227,16 +227,16 @@ function installationShot(job,part){
 }
 function cabinInstallPose(job){
  const w=job.work;cabinHero.armRig.visible=false;cabinHero.rig.visible=false;cabinTool.visible=false
- if(!w?.active||w.u<.52)return
+ if(!w?.active||w.u<.15)return
  const shot=installationShot(job,w.part),point=wagon.worldToLocal(w.grip?w.grip.clone():V(...shot.at)),eye=wagon.worldToLocal(shopCam.position.clone()),q=wagon.getWorldQuaternion(new T.Quaternion()).invert().multiply(shopCam.quaternion),size=w.part.box.getSize(V())
  const contact=clamp(Math.min(size.x,size.z)*.35,.025,.15),gripL=point.clone().add(V(-contact,0,0)),gripR=point.clone().add(V(contact,0,0))
  const tool=/锁|紧|接|固定|端子|检查|旋|扣/.test(w.part.m.name),k=Math.sin(w.u*PI)
  const idleL=eye.clone().add(V(-.16,-.25,-.1).applyQuaternion(q)),idleR=eye.clone().add(V(.16,-.25,-.1).applyQuaternion(q))
  if(FA.tool)FA.tool.visible=false
- const f=w.part.m.userData.fa,localTime=f?f.s.at[0]+clamp((w.u-.65)/.32)*(f.s.at[1]-f.s.at[0]):0
- const toolContact=f&&w.u>=.65?(f.s.tools||[]).find(t=>localTime>=t.t[0]&&localTime<=t.t[1]):null
+ const f=w.part.m.userData.fa,localTime=f?f.s.at[0]+clamp((w.u-.28)/.70)*(f.s.at[1]-f.s.at[0]):0
+ const toolContact=f&&w.u>=.28?(f.s.tools||[]).find(t=>localTime>=t.t[0]&&localTime<=t.t[1]):null
  if(toolContact){
-  const at=v=>{if(f.s.car)return faAt(v);const x=faAt(v).sub(faAt(f.s.final.position));return wagon.worldToLocal(w.part.m.localToWorld(x))}
+  const at=v=>{if(f.s.car)return installationToolPoint(job.id,w.part,v);const x=faAt(v).sub(faAt(f.s.final.position));return wagon.worldToLocal(w.part.m.localToWorld(x))}
   if(toolContact.type==='hand'){gripL.copy(at(toolContact.at[0]));gripR.copy(at(toolContact.at[1]||toolContact.at[0]))}
   else{faTool(job.id,toolContact,localTime,f.s.car);gripR.copy(FA.tool.position).addScaledVector(faAt(toolContact.axis),.12);gripL.copy(at(toolContact.at[0])).add(V(-.07,.025,0))}
   cabinHandsAt(gripL,gripR,eye,q,{curl:.8})

@@ -69,7 +69,7 @@ const THREE={...T,WebGLRenderer:class{constructor(){this.shadowMap={};this.domEl
  shopSelect('heater');shopInstall();ok(!shopJob&&$('shopInstall').disabled,'heater prerequisite')
  setShopTab('parts');
  for(let p of plans){
- shopSelect(p.id,'cut');shopInstall();ok(!!shopJob,'build started '+p.id);for(let i=0;i<500&&shopJob;i++)paintWorkshop(.08);ok(built[p.id]&&homeParts[p.id+'Installed'].visible,'build complete '+p.id)
+ shopSelect(p.id,'cut');shopInstall();ok(!!shopJob,'build started '+p.id);for(let i=0;i<700&&shopJob;i++)paintWorkshop(.08);ok(built[p.id]&&homeParts[p.id+'Installed'].visible,'build complete '+p.id)
  }
  ok(shopMats.length>0,'cutaway material');ok(supplyCapacity()===5,'locker capacity');ok(linenMat.color.getHex()===homeColors.linen[2][1],'linen persisted on install');closeWorkshop();ok(wagon.position.distanceTo(before)<.001&&wagon.parent===scene,'stage restore');console.log('workshop install and restoration OK')
  ok(!rearBench.visible,'rear seat not removed')
@@ -155,6 +155,7 @@ const THREE={...T,WebGLRenderer:class{constructor(){this.shadowMap={};this.domEl
  for(const side of ['right','left']){homeLayout.side=side;applyHomeLayout();cabinBoundsKey='';cabinEye.set(cabinAisle(),1.27,.64);head=PI;tilt=0;keys={w:true};cabinTick(30);keys={};ok(mode==='drive','walk from rear to driver seat '+side);transfer=null;mode='rear';cabinActive=false;camera()}
 
  const parkYaw=wagon.rotation.y;for(const yaw of [0,.4,-.6]){wagon.rotation.y=yaw;cabinBoundsKey='';ok(cabinCanMove(cabinAisle(),1.4)===true,'local aisle clearance is invariant under parking yaw '+yaw)}wagon.rotation.y=parkYaw;cabinBoundsKey=''
+ if(FA.ok){const r=homeParts.heaterInstalled,p={m:{userData:{fa:{s:{car:true}}}}},v=[-.135,.3045,.27],actual=installationToolPoint('heater',p,v);ok(abs(actual.y-(r.position.y+v[1]))<.001&&abs(actual.z-(r.position.z+v[2]))<.001,'car-wide tool points preserve module mount height and depth')}
  ok(cabinTargets.length===10&&cabinTargets.every(t=>t.b.onclick),'all furniture and supplies have direct object controls')
  // Hidden source meshes must not enter the expensive raycast, including hidden parents.
  const rayRoots=group(scene),ghostRoot=group(rayRoots),hiddenMesh=new T.Mesh(new T.BoxGeometry(1,1,1),new T.MeshBasicMaterial());ghostRoot.add(hiddenMesh);ghostRoot.visible=false
@@ -164,7 +165,7 @@ const THREE={...T,WebGLRenderer:class{constructor(){this.shadowMap={};this.domEl
  // Installation has two establishing camera phases before any named part moves.
  openWorkshop();shopSelect('battery','cut');const savedBattery=built.battery;built.battery=false;stash.battery=true;homeParts.batteryInstalled.visible=false;shopInstall();
  ok(shopJob&&shopJob.phase==='locate','installation establishes location');for(let k=0;k<16;k++)paintWorkshop(.1);ok(shopJob.phase==='front'&&cabinTray.visible&&shopJob.parts[0].m.visible,'front camera shows real parts trolley before installation');for(let k=0;k<14;k++)paintWorkshop(.1);const stableCamera=shopCam.position.clone();for(let k=0;k<2;k++)paintWorkshop(.1);ok(shopCam.position.distanceTo(stableCamera)<.001,'installation camera remains still while parts change');for(let k=0;k<5;k++)paintWorkshop(.1);ok(shopJob.phase==='work'&&cabinHero.armRig.visible,'hero participates in installation');const actorEye=wagon.worldToLocal(shopCam.position.clone());ok(cabinHandStatus.every(s=>s.shoulder.distanceTo(actorEye)<.3),'installation shoulders stay behind first-person work camera');
- for(let k=0;k<500&&shopJob;k++)paintWorkshop(.08);ok(!shopJob&&built.battery&&!cabinHero.armRig.visible&&!cabinTool.visible,'installation completes and clears actor');closeWorkshop();cabinTween=null;cabinPress=null
+ for(let k=0;k<700&&shopJob;k++)paintWorkshop(.08);ok(!shopJob&&built.battery&&!cabinHero.armRig.visible&&!cabinTool.visible,'installation completes and clears actor');closeWorkshop();cabinTween=null;cabinPress=null
  for(const side of ['right','left']){
   homeLayout.side=side;applyHomeLayout();cabinTween=null;cabinPress=null;cabinResting=false
   const p=cabinLocal('water');cabinEye.set(side==='right'?-.14:.14,1.05,p.z+.05);const dir=p.clone().sub(cabinEye).normalize();head=Math.atan2(-dir.x,-dir.z)+PI;tilt=Math.asin(dir.y)+.12;camera();cam.updateMatrixWorld(true)
