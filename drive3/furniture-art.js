@@ -55,20 +55,44 @@ function faMerge(list,host){ // [mesh, offset] of one material -> one draw call 
  let b=0;for(let [m] of list){let q=m.geometry;for(let i=0;i<q.index.count;i++)ix.push(q.index.getX(i)+b);b+=q.attributes.position.count}
  g.setIndex(ix);const m=new T.Mesh(g,list[0][0].material);m.name='FA_finished';m.receiveShadow=true;m.userData.solid=true;host.add(m);return m
 }
+/* The right-hand layout is modelled. For the left one every part goes over as its `side` says: mirror = own mirrored mesh,
+   turn = lettering moved over and turned round, keep = symmetric or tied to the car. Tracks, tool contacts and pivots go with
+   it, so the runtime reads plain coordinates of the current layout and never a negative scale. */
+const faFlip=v=>[-v[0],v[1],v[2]],faSpin=v=>[v[0],-v[1],-v[2]]
+function faOther(s){
+ if(s.side==='keep')return s
+ const o={...s,final:{...s.final,position:faFlip(s.final.position)}}
+ if(s.tools)o.tools=s.tools.map(k=>({...k,at:k.at.map(faFlip),axis:faFlip(k.axis)}))
+ if(s.tracks)o.tracks=s.tracks.map(k=>k.type==='move'?{...k,from:faFlip(k.from)}:k.type==='turn'?{...k,axis:faSpin(k.axis)}:k.type==='screw'?{...k,axis:faFlip(k.axis)}:k)
+ if(s.open)o.open=[faSpin(s.open[0]),s.open[1]]
+ if(s.spin)o.spin=faSpin(s.spin)
+ return o
+}
+function faOtherMesh(g,side){
+ if(side==='keep')return g
+ const o=g.clone(),P=o.attributes.position,N=o.attributes.normal,turned=side==='turn'
+ for(let i=0;i<P.count;i++){P.setX(i,-P.getX(i));N.setX(i,-N.getX(i));if(turned){P.setZ(i,-P.getZ(i));N.setZ(i,-N.getZ(i))}}
+ if(!turned){const I=o.index;for(let i=0;i<I.count;i+=3){const a=I.getX(i);I.setX(i,I.getX(i+2));I.setX(i+2,a)}}
+ o.computeBoundingBox();o.computeBoundingSphere();return o
+}
 const faAt=(v,w=V())=>w.set(v[0],v[1],v[2])
 function faBuild(id){
  const I=FA.info.modules[id],root=homeParts[id+'Installed'],N=FA.nodes[id]={},tops=[];root.clear()
  const make=n=>{
   if(N[n])return N[n]
   const s=I.parts[n],P=s.parent?make(s.parent):root,at=faAt(s.final.position);if(s.parent)at.sub(faAt(I.parts[s.parent].final.position))
-  const g=group(P,at.x,at.y,at.z),m=faMesh(n,s);g.name=s.label||n;g.add(m);g.userData.fa={id,n,s,mesh:m,home:at.clone()}
+  const g=group(P,at.x,at.y,at.z),m=faMesh(n,s);g.name=s.label||n;g.add(m);g.userData.fa={id,n,s,mesh:m,home:at.clone(),sides:{right:[s,m.geometry],left:[faOther(s),faOtherMesh(m.geometry,s.side)]}}
   if(!s.parent){tops.push(g);if(s.label)g.userData.assembly={name:s.label,motion:'fa'}}
   return N[n]=g
  }
  for(let n in I.parts)make(n)
  const all=Object.values(N),still=g=>!g.userData.fa.s.live&&FA_SLOT[g.userData.fa.s.material]==='body'
  const under=(g,n)=>{for(let q=g;q&&q!==root;q=q.parent)if(q===N[n])return true;return false}
- const pack=(filter,host,base)=>{let L=all.filter(g=>still(g)&&filter(g)).map(g=>[g.userData.fa.mesh,faAt(g.userData.fa.s.final.position).sub(base)]);return {mesh:faMerge(L,host),parts:L.map(q=>q[0])}}
+ const pack=(filter,host,base)=>{
+  const G=all.filter(g=>still(g)&&filter(g)),of=side=>G.map(g=>{const [s,geometry]=g.userData.fa.sides[side];return [{geometry,material:g.userData.fa.mesh.material},faAt(s.final.position).sub(base)]})
+  const mesh=faMerge(of('right'),host),left=G.some(g=>g.userData.fa.s.side!=='keep')?faMerge(of('left'),host):null;if(left)left.removeFromParent()
+  return {mesh,parts:G.map(g=>g.userData.fa.mesh),sides:{right:mesh.geometry,left:(left||mesh).geometry}}
+ }
  FA.merged[id]=id==='water'?[pack(g=>!under(g,'water_Rack')&&!under(g,'water_Hose'),root,V()),pack(g=>under(g,'water_Rack'),N.water_Rack,V())]:[pack(()=>true,root,V())]
  FA.mod[id]={root,tops,seconds:I.seconds,labels:Object.values(I.parts).filter(s=>s.label).sort((a,b)=>a.at[0]-b.at[0])}
  Object.assign(assemblyRecipes[id],{seconds:I.seconds,steps:I.steps})
@@ -85,12 +109,29 @@ function faTrack(g,s,base){
   else if(k.type==='turn')g.quaternion.multiply(faQ.setFromAxisAngle(faAt(k.axis,faV),k.from*left))
   else if(k.type==='screw'){g.position.addScaledVector(faAt(k.axis,faV),k.lift*(1-u));g.quaternion.multiply(faQ.setFromAxisAngle(faAt(k.axis,faV),k.turns*2*PI*(1-u)))}
   else if(k.type==='unroll')faUnroll(g.userData.fa.mesh,ease(u),k.radius)
+  else if(k.type==='roll')faRoll(g.userData.fa.mesh,mix(k.out[0],k.out[1],ease(u)),k)
  }
- if(q.rides){const o=FA.info.modules[g.userData.fa.id].parts[q.rides];for(let k of o.tracks)if(k.type==='move')g.position.addScaledVector(faAt(k.from,faV),1-ease((s-k.t[0])/(k.t[1]-k.t[0])))}
+ if(q.rides){const o=FA.nodes[g.userData.fa.id][q.rides].userData.fa.s;for(let k of o.tracks)if(k.type==='move')g.position.addScaledVector(faAt(k.from,faV),1-ease((s-k.t[0])/(k.t[1]-k.t[0])))}
 }
 function faNested(g,s){for(let c of g.children)if(c.userData.fa){if(c.userData.fa.s.tracks||c.userData.fa.s.at)faTrack(c,s,c.userData.fa.home);faNested(c,s)}}
+function faFlat(mesh){ // keeps the finished shape; normals become floats so that they can be turned
+ if(mesh.userData.flat)return mesh.userData.flat
+ const g=mesh.geometry,a=g.attributes.normal,o=new Float32Array(a.count*3);for(let i=0;i<a.count;i++){o[i*3]=a.getX(i);o[i*3+1]=a.getY(i);o[i*3+2]=a.getZ(i)}
+ g.setAttribute('normal',new T.BufferAttribute(o,3));return mesh.userData.flat={p:g.attributes.position.array.slice(),n:o.slice(),u:null}
+}
+// A thick sheet on an Archimedean roll: its underside is the outside of the roll. out = length that already lies flat.
+function faRoll(mesh,out,k){
+ const W=faFlat(mesh),P=mesh.geometry.attributes.position,N=mesh.geometry.attributes.normal,L=k.out[1];if(W.u===out)return;W.u=out;P.needsUpdate=N.needsUpdate=true
+ if(out>=L-1e-6){P.array.set(W.p);N.array.set(W.n);return}
+ const R0=Math.sqrt(k.inner**2+(L-out)*k.thick/PI)
+ for(let i=0;i<P.count;i++){
+  const j=i*3,rem=-W.p[j+2]-out,h=W.p[j+1];if(rem<=0){for(let q=0;q<3;q++){P.array[j+q]=W.p[j+q];N.array[j+q]=W.n[j+q]}continue}
+  const R=Math.sqrt(max(k.inner**2,R0*R0-rem*k.thick/PI)),a=(R0-R)*2*PI/k.thick,c=cos(a),s=sin(a),r=R-h,ny=W.n[j+1],nz=W.n[j+2]
+  P.array[j]=W.p[j];P.array[j+1]=R0-r*c;P.array[j+2]=-out-r*s;N.array[j]=W.n[j];N.array[j+1]=ny*c-nz*s;N.array[j+2]=ny*s+nz*c
+ }
+}
 function faUnroll(mesh,u,r){
- const g=mesh.geometry,P=g.attributes.position,W=mesh.userData.flat||(g.setAttribute('normal',(a=>{let o=new Float32Array(a.count*3);for(let i=0;i<a.count;i++){o[i*3]=a.getX(i);o[i*3+1]=a.getY(i);o[i*3+2]=a.getZ(i)}return new T.BufferAttribute(o,3)})(g.attributes.normal)),mesh.userData.flat={p:P.array.slice(),n:g.attributes.normal.array.slice(),u:1})
+ const W=faFlat(mesh),g=mesh.geometry,P=g.attributes.position
  if(W.u===u)return;W.u=u;const N=g.attributes.normal;P.needsUpdate=N.needsUpdate=true;if(u>=1){P.array.set(W.p);N.array.set(W.n);return}
  let L=0;for(let i=2;i<W.p.length;i+=3)L=max(L,-W.p[i]);const out=L*u,R0=Math.sqrt(r*r+(L-out)*.009/PI)
  for(let i=0;i<P.count;i++){
@@ -103,7 +144,7 @@ function faAssemble(id,s){
  if(id==='water'){const N=FA.nodes.water;N.water_Water.visible=N.water_Cup.visible=N.water_Stream.visible=false;faCollector()}
  if(id==='heater'){const N=FA.nodes.heater;N.heater_Coil.visible=N.heater_Fan.visible=N.heater_Lamp.visible=true}
  // the wrench that is turning at this moment
- let hit=null;for(let q of Object.values(FA.info.modules[id].parts))for(let k of q.tools||[])if((k.type==='wrench'||k.type==='spanner')&&s>=k.t[0]&&s<k.t[1])hit=[k,q]
+ let hit=null;for(let {userData:{fa:{s:q}}} of Object.values(FA.nodes[id]))for(let k of q.tools||[])if((k.type==='wrench'||k.type==='spanner')&&s>=k.t[0]&&s<k.t[1])hit=[k,q]
  faTool(id,hit&&hit[0],s,hit&&hit[1].car)
 }
 function faTool(id,k,s,car){
@@ -111,12 +152,22 @@ function faTool(id,k,s,car){
  FA.tool.visible=!!k;if(!k)return
  const root=homeParts[id+'Installed'],u=(s-k.t[0])/(k.t[1]-k.t[0]),axis=faAt(k.axis);FA.tool.children[0].visible=k.type==='wrench';FA.tool.children[1].visible=k.type==='spanner'
  FA.tool.position.copy(faAt(k.at[0])).add(root.position).addScaledVector(axis,.012*(1-ease(u)));if(car)FA.tool.position.x-=root.position.x+.55
- FA.tool.quaternion.setFromUnitVectors(V(0,1,0),axis).multiply(faQ.setFromAxisAngle(V(0,1,0),k.type==='spanner'?.9-1.5*((u*3)%1):-u*2*PI*1.5))
+ FA.tool.quaternion.setFromUnitVectors(V(0,1,0),axis).multiply(faQ.setFromAxisAngle(V(0,1,0),k.type==='spanner'?PI+.5-1.1*((u*3)%1):-u*2*PI*1.5))
 }
 /* ---- finished furniture follows the live state ---- */
 function faLayout(){
- const left=homeLayout.side==='left',N=FA.nodes.water,rack=N.water_Rack,hose=N.water_Hose
- hose.scale.x=left?-1:1;rack.position.x=-homeParts.waterInstalled.position.x-.55;rack.userData.fa.base=rack.position.clone()
+ const side=homeLayout.side==='left'?'left':'right',N=FA.nodes.water
+ if(FA.side!==side){
+  FA.side=side
+  for(let id of FA_IDS){
+   for(let g of Object.values(FA.nodes[id])){const f=g.userData.fa,up=g.parent.userData.fa;[f.s,f.mesh.geometry]=f.sides[side];f.home=faAt(f.s.final.position);if(up)f.home.sub(faAt(up.sides[side][0].final.position))}
+   for(let q of FA.merged[id])q.mesh.geometry=q.sides[side]
+   for(let g of Object.values(FA.nodes[id])){g.position.copy(g.userData.fa.home);g.quaternion.identity()}
+  }
+  lifeCup.children[0].geometry=N.water_Cup.userData.fa.mesh.geometry
+ }
+ const rack=N.water_Rack;rack.position.x=-homeParts.waterInstalled.position.x-.55;rack.userData.fa.base=rack.position.clone()
+ FA.boxCache=null
 }
 function faCollector(){ // tray, its two braces and the collars that slide on the posts
  const N=FA.nodes.water,S=FA.info.modules.water.parts,t=S.water_Tray.final.position,b=S.water_Brace.brace,a=mix(S.water_Tray.stow[1],0,ease(FA.tray)),lift=N.water_Tray.position.clone().sub(N.water_Tray.userData.fa.home)
@@ -129,8 +180,8 @@ function faTick(dt){
  if(!FA.ok)return
  const job=shopJob&&FA.mod[shopJob.id]?shopJob.id:null,near=(v,to,s)=>v+clamp(to-v,-dt*s,dt*s)
  FA.heat+=((utilities.heat?1:0)-FA.heat)*(1-Math.exp(-dt*(utilities.heat?1.6:.9)));FA.knob=near(FA.knob,utilities.heat?1:0,5);FA.tray=near(FA.tray,rainCollector.visible?1:0,.75);FA.spin+=dt*FA.heat*24
- {const N=FA.nodes.heater;N.heater_Fan.quaternion.setFromAxisAngle(faAt(FA.info.modules.heater.parts.heater_Fan.spin),FA.spin);FA.mats.glow.color.setHex(0x5a504a).lerp(new T.Color(0xff7d2a),FA.heat*(.93+.07*sin(clock*31)))
-  if(job!=='heater')N.heater_Knob.quaternion.setFromAxisAngle(V(0,1,0),FA.info.modules.heater.parts.heater_Knob.open[1]*-1*ease(FA.knob))}
+ {const N=FA.nodes.heater;N.heater_Fan.quaternion.setFromAxisAngle(faAt(N.heater_Fan.userData.fa.s.spin),FA.spin);FA.mats.glow.color.setHex(0x5a504a).lerp(new T.Color(0xff7d2a),FA.heat*(.93+.07*sin(clock*31)))
+  if(job!=='heater')faOpen(N.heater_Knob,ease(FA.knob))}
  if(job!=='water'){faCollector();FA.nodes.water.water_Rack.visible=shopExplode<.02;faCup()}
  for(let id of FA_IDS)if(homeParts[id+'Installed'].visible)for(let q of FA.merged[id])q.mesh.castShadow=workshopOpen
  FA.nodes.bed.bed_Blanket.userData.fa.mesh.castShadow=FA.nodes.water.water_Hose.userData.fa.mesh.castShadow=workshopOpen
@@ -138,15 +189,24 @@ function faTick(dt){
 /* The game counts: 0.25 l leaves the tank when pouring starts, reaches the cup when it ends, and is only drunk on demand.
    Here the same numbers are shown: cup under the spout, valve, stream, two water levels, valve, cup in hand. */
 const FA_POUR={carry:[0,.22],open:[.22,.30],run:[.29,.82],shut:[.82,.90]}
+const faOpen=(g,u)=>g.quaternion.setFromAxisAngle(faAt(g.userData.fa.s.open[0]),g.userData.fa.s.open[1]*u)
+// Points of a cup's way, in mount space of the current layout. The spout is shut, i.e. swung aside, whenever the cup moves.
+function faCupWay(name){
+ const A=FA.info.modules.water.anchors,dir=homeLayout.side==='left'?-1:1,at=v=>V(v[0]*dir,v[1],v[2]),stored=at(A.CupStored),rest=at(A.CupRest),over=.66
+ const fetch=[stored,V(stored.x,over,stored.z),V(rest.x+.03*dir,over,rest.z),V(rest.x+.03*dir,rest.y+.03,rest.z),rest] // off the tank, over the shut spout, down on the aisle side
+ const lift=[rest,V(rest.x+.03*dir,rest.y+.03,rest.z),V(rest.x+.07*dir,.60,rest.z)] // straight up into the aisle, then the mouth decides
+ return name==='fetch'?fetch:name==='lift'?lift:name==='store'?[lift[2],V(rest.x+.03*dir,over,rest.z),V(stored.x,over,stored.z),stored]:null
+}
+function faAlong(P,u){const L=P.slice(1).map((p,i)=>p.distanceTo(P[i])),sum=L.reduce((a,b)=>a+b,0);let d=clamp(u)*sum;for(let i=0;i<L.length;i++){if(d<=L[i]||i===L.length-1)return P[i].clone().lerp(P[i+1],L[i]?min(1,d/L[i]):1);d-=L[i]}}
 function faCupPose(){
- const A=FA.info.modules.water.anchors,rest=faAt(A.CupStored),spot=faAt(A.CupRest),dir=homeLayout.side==='left'?-1:1;rest.x*=dir
- let p=life.cup>0?spot.clone():rest.clone(),tilt=0,fill=life.cup>0?1:0,lever=0,run=0
+ const A=FA.info.modules.water.anchors,dir=homeLayout.side==='left'?-1:1,at=v=>V(v[0]*dir,v[1],v[2])
+ let p=at(life.cup>0?A.CupRest:A.CupStored),tilt=0,fill=life.cup>0?1:0,lever=0,run=0
  if(lifeJob?.id==='pour'){
-  const u=clamp(lifeJob.age/lifeJob.seconds),K=FA_POUR,part=k=>clamp((u-K[k][0])/(K[k][1]-K[k][0])),c=ease(part('carry'))
-  p.copy(rest).lerp(spot,c);p.z+=sin(c*PI)*.12;p.x+=sin(c*PI)*.05*dir;p.y+=sin(min(1,c*2)*PI)*.03;fill=part('run');lever=ease(part('open'))-ease(part('shut'));run=u>K.run[0]&&u<K.run[1]?min(1,(u-K.run[0])*40):0
+  const u=clamp(lifeJob.age/lifeJob.seconds),K=FA_POUR,part=k=>clamp((u-K[k][0])/(K[k][1]-K[k][0]))
+  p=faAlong(faCupWay('fetch'),ease(part('carry')));fill=part('run');lever=ease(part('open'))-ease(part('shut'));run=u>K.run[0]&&u<K.run[1]?min(1,(u-K.run[0])*40):0
  }else if(lifeJob?.id==='drink'){
-  const u=clamp(lifeJob.age/lifeJob.seconds),lift=ease(u/.30),down=ease((u-.80)/.20),sip=ease((u-.28)/.10)*(1-ease((u-.74)/.08)),hand=V(.30*dir,.80,-.05)
-  p.copy(spot).lerp(hand,lift);p.z+=sin(lift*PI)*.10;p.lerp(rest,down);p.y+=sin(down*PI)*.06;tilt=sip*(.35+.85*clamp((u-.3)/.44));fill=1-ease((u-.32)/.42)
+  const u=clamp(lifeJob.age/lifeJob.seconds),lift=ease(u/.30),down=ease((u-.80)/.20),sip=ease((u-.28)/.10)*(1-ease((u-.74)/.08)),mouth=V(.30*dir,.80,.05)
+  p=down>0?faAlong([mouth,...faCupWay('store')],down):faAlong([...faCupWay('lift'),mouth],lift);tilt=sip*(.35+.85*clamp((u-.3)/.44));fill=1-ease((u-.32)/.42)
  }
  return {p,tilt,fill,lever,run,dir}
 }
@@ -154,10 +214,10 @@ function faWaterDisc(g,fill,tilt=0){const w=g.userData.disc,A=FA.info.modules.wa
 function faCup(){
  const N=FA.nodes.water,A=FA.info.modules.water.anchors,c=faCupPose(),root=homeParts.waterInstalled,S=FA.info.modules.water.parts.water_Water.surface
  const inTank=utilities.water+(lifeJob?.id==='pour'?.25*(1-c.fill):0);N.water_Water.visible=inTank>.02;N.water_Water.scale.y=max(.0005,(S[1]-S[0])*clamp(inTank/8))
- N.water_Lever.quaternion.setFromAxisAngle(V(0,1,0),-c.lever*PI/2)
- lifeCup.position.copy(c.p).add(root.position);lifeCup.rotation.set(0,c.dir<0?PI:0,0);if(c.tilt)lifeCup.rotation.z=(c.dir<0?-1:1)*-c.tilt*c.dir
+ faOpen(N.water_Lever,c.lever)
+ lifeCup.position.copy(c.p).add(root.position);lifeCup.rotation.set(0,0,-c.tilt*c.dir)
  faWaterDisc(lifeCup,c.fill,lifeCup.rotation.z)
- const idle=N.water_Cup;idle.visible=!lifeCup.visible;idle.position.copy(faAt(A.CupStored));idle.position.x*=c.dir;idle.rotation.y=c.dir<0?PI:0
+ const idle=N.water_Cup;idle.visible=!lifeCup.visible;idle.position.copy(faAt(A.CupStored));idle.position.x*=c.dir
  const st=N.water_Stream;st.visible=c.run>0;if(st.visible){const top=A.Spout[1],low=mix(A.CupWaterEmpty[1],A.CupWaterFull[1],c.fill);st.scale.set(.9+.12*sin(clock*37),(top-low)*c.run,.9+.12*sin(clock*41+1))}
 }
 function faInstall(){
@@ -170,17 +230,35 @@ function faInstall(){
  utilityGauges.heater=FA.nodes.heater.heater_Lamp.userData.fa.mesh
  faAssemble('water',1e3);faAssemble('heater',1e3);faAssemble('bed',1e3)
  // the same objects wait on the workshop floor until they are collected
- for(let [id,skip] of [['heater',/Terminal/],['water',/Rack|Tray|Brace|Collar|Hose|Stream|CupWater|Cup$|_Water$/]]){
+ for(let [id,skip] of [['heater',/Terminal/],['water',/Rack|Tray|Brace|Collar|Hose|Stream|CupWater|Cup$|_Water$|Scale/]]){
   const g=homeParts[id],plate=g.children.filter(m=>m.geometry?.type==='PlaneGeometry'&&m.position.y>.38);g.clear();g.add(...plate);if(id==='water')for(let m of plate)m.position.set(0,.70,.05)
   const P=FA.info.modules[id].parts,L=Object.keys(P).filter(n=>!skip.test(n)&&P[n].material==='FA_Body').map(n=>[{geometry:FA.geo[n],material:faMaterial('store')},faAt(P[n].final.position)]);const m=faMerge(L,g);m.name='FA_store';m.castShadow=!touch
   if(id==='water'){const t=faMesh('water_Tank',P.water_Tank);t.position.copy(faAt(P.water_Tank.final.position));g.add(t)}
  }
  applyHomeLayout();faLayout();syncUtilities();faTick(9)
 }
+/* ---- space ----
+   FA.boxes(): rigid stand-ins for everything a hand, forearm or cup could run into, in wagon space, for the current layout,
+   for what is installed now and for the drawers as they stand. One box per solid body instead of one per piece of furniture,
+   so that the air under the tank, over the battery and between lamp and bed stays usable. Soft bedding is included at rest. */
+const FA_CAR=[['seatL',[-.70,.52,.10],[-.115,1.10,.405]],['seatR',[.115,.52,.10],[.70,1.10,.405]],['headrestL',[-.55,1.08,.22],[-.27,1.33,.43]],['headrestR',[.27,1.08,.22],[.55,1.33,.43]],['archL',[-.836,.474,1.05],[-.688,.747,1.72]],['archR',[.688,.474,1.05],[.836,.747,1.72]],['sideL',[-.95,.47,.2],[-.836,.935,2.1]],['sideR',[.836,.47,.2],[.95,.935,2.1]],['loadFloor',[-.836,.40,1.63],[.836,.568,2.06]],['floor',[-.836,.35,.2],[.836,.474,1.63]],['ridge',[-.10,.47,.65],[.10,.530,1.20]]]
+const FA_SOLID={bed:['bed_Mattress','bed_Blanket','bed_Pillow','bed_FrameRear','bed_FrameFront'],heater:[],water:['water_Tank','water_FilterCap','water_CupShelf']}
+FA.boxes=()=>{
+ const key=homeLayout.side+homeLayout.lampSide+plans.map(p=>+!!built[p.id]).join('')+cabinDrawer.toFixed(2);if(FA.boxCache?.key===key)return FA.boxCache.list
+ const list=FA_CAR.map(([name,a,b])=>({id:'car',name,b:new T.Box3(V(...a),V(...b))})),add=(id,name,node)=>{const b=cabinLocalBounds([node]);if(!b.isEmpty())list.push({id,name,b})}
+ for(const {id} of plans)if(built[id]){
+  if(FA_SOLID[id])for(const n of FA_SOLID[id]){const g=FA.nodes[id][n],m=g.userData.fa.mesh,was=m.visible;m.visible=true;add(id,n,m);m.visible=was}
+  else for(const g of homeParts[id+'Installed'].children)if(g.userData.assembly&&g!==cabinLampSwitch&&!/线缆/.test(g.name))add(id,g.name,g)
+ }
+ if(built.heater){const o=homeParts.heaterInstalled.position;for(const [n,y0,y1,z1] of [['foot',.004,.135,.125],['slope',.135,.190,.080],['top',.190,.236,.034]])list.push({id:'heater',name:'heater_'+n,b:new T.Box3(V(o.x-.172,o.y+y0,o.z-.072),V(o.x+.172,o.y+y1,o.z+z1))})} // the space in front of the sloping face is free: that is where the switch is
+ if(built.water){const x=homeParts.waterInstalled.position.x,m=homeLayout.side==='left'?-1:1,b=new T.Box3(V(x-.135*m,.474,1.10),V(x+.085*m,.765,1.34));list.push({id:'water',name:'water_Stand',b:new T.Box3().setFromPoints([b.min,b.max])})}
+ FA.boxCache={key,list};return list
+}
+FA.cupWay=name=>faCupWay(name).map(p=>p.add(homeParts.waterInstalled.position)) // wagon space: 'fetch' tank -> under the spout, 'lift' shelf -> aisle, 'store' aisle -> tank
 /* For the inspection page and for later work: FA.pose('bed',3.2) shows any second of an assembly, FA.pose('bed') the finished
    piece; FA.anchor('water','Spout') returns a point on the wagon. */
 FA.pose=(id,s)=>{if(s===undefined){faAssemble(id,1e3);faSettle(id,true)}else{faSettle(id,false);faAssemble(id,s)}}
-FA.anchor=(id,n)=>faAt(FA.info.modules[id].anchors[n]).add(homeParts[id+'Installed'].position)
+FA.anchor=(id,n)=>{const I=FA.info.modules[id],p=faAt(I.anchors[n]);if(homeLayout.side==='left'&&!I.anchorsFixed.includes(n))p.x*=-1;return p.add(homeParts[id+'Installed'].position)}
 { // hook in without editing home.js, utilities.js, life.js, workshop.js or assembly.js
  const station=prepareStation,home=homeScene
  prepareStation=async()=>{await Promise.all([station(),faLoad().catch(e=>{FA.error=e})])}
@@ -203,6 +281,7 @@ FA.anchor=(id,n)=>faAt(FA.info.modules[id].anchors[n]).add(homeParts[id+'Install
  }
  const paint=paintWorkshop;paintWorkshop=dt=>{if(FA.ok)faTick(min(dt,.25));paint(dt)}
  const weather=updateWeather;updateWeather=dt=>{weather(dt);if(FA.ok&&!workshopOpen)faTick(min(dt,.25))}
+ const proxies=cabinBodyBoxes;cabinBodyBoxes=()=>FA.ok?FA.boxes():proxies() // the asset layer supplies the solids (issue 9, 24 Dec); the solver in cabin-safety.js is unchanged
  const layout=utilityLayout;utilityLayout=()=>{layout();if(FA.ok){faLayout();faCup()}}
  const cups=updateLifeUI;updateLifeUI=force=>{cups(force);if(FA.ok)faCup()}
  const lives=updateLife;updateLife=(...q)=>{lives(...q);if(FA.ok)faCup()}

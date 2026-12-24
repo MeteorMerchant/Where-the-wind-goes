@@ -1,0 +1,4 @@
+// node views.cjs page.html : writes views.json (wagon space, metres). Run pack.mjs afterwards.
+const {chromium}=require(process.env.PLAYWRIGHT||'playwright'),fs=require('fs'),path=require('path')
+;(async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']}),p=await b.newPage();p.on('pageerror',e=>console.log('page error',e.message));await p.addInitScript(()=>{window.requestAnimationFrame=()=>1})
+ await p.goto('file://'+path.resolve(process.argv[2]));await p.waitForSelector('#start:not([disabled])',{state:'attached',timeout:180000});const {out,log}=await require('./views.js')(p);fs.writeFileSync(__dirname+'/views.json',JSON.stringify(out,null,1));console.log(log.join('\n'));await b.close()})().catch(e=>{console.error(e);process.exit(1)})

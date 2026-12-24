@@ -68,7 +68,7 @@ kid={}
 for n in ORDER:
     q=META[n];p=PT[n];v=(np.array(p.v)-np.array(q['pivot'])).astype(np.float32);nn=unit(np.array(p.n)).astype(np.float32);uv=np.array(p.uv,np.float32);uv[:,1]=1-uv[:,1];cs=np.array(p.c);cl=np.where(cs<=.04045,cs/12.92,((cs+.055)/1.055)**2.4);c=(np.clip(np.concatenate([cl,np.sqrt(np.clip(sky[n],0,1))[:,None]],1),0,1)*255+.5).astype(np.uint8)
     t=np.array([(f[0],f[i],f[i+1]) for f in p.f for i in range(1,len(f)-1)],np.int64);e=np.linalg.norm(np.cross(v[t[:,1]]-v[t[:,0]],v[t[:,2]]-v[t[:,0]]),axis=1);t=t[e>1e-10]
-    if n=='bed_Blanket': used=np.arange(len(v));ix=t # the runtime unrolls this grid row by row
+    if n in('bed_Blanket',): used=np.arange(len(v));ix=t # the runtime unrolls this grid row by row
     else: used,ix=np.unique(t,return_inverse=True)
     meshes.append({'name':n,'primitives':[{'attributes':{'POSITION':view(v[used],34962,5126,'VEC3',mm=True),'NORMAL':view(nn[used],34962,5126,'VEC3'),'TEXCOORD_0':view(uv[used],34962,5126,'VEC2'),'COLOR_0':view(c[used],34962,5121,'VEC4',True)},'indices':view(ix.reshape(-1).astype(np.uint32),34963,5125,'SCALAR'),'material':list(KINDS).index(q['kind'])}]})
 def emit(n):
@@ -88,11 +88,11 @@ def clean(x):
     if isinstance(x,(list,tuple)):return [clean(v) for v in x]
     if isinstance(x,(float,np.floating)):return round(float(x),5)
     return x
-out={'units':'metres, Y up, -Z forward, radians, seconds','note':'Coordinates are those of the mount node homeParts[id+"Installed"]. final = translation(pivot), no rotation, scale 1; every track is relative to final and ends in it.','modules':{}}
+out={'units':'metres, Y up, -Z forward, radians, seconds','note':'Coordinates are those of the mount node homeParts[id+"Installed"]. final = translation(pivot), no rotation, scale 1; every track is relative to final and ends in it. Coordinates are the right-hand layout; side says how a part goes over: mirror x->-x, turn = moved over and turned round, keep.','modules':{}}
 for m in MOUNT:
     P={}
     for n in M(m):
         q=dict(META[n]);q.pop('module');q['mesh']=n;q['final']={'position':q.pop('pivot'),'quaternion':[0,0,0,1],'scale':[1,1,1]};q['material']=KINDS[q.pop('kind')];P[n]=q
-    out['modules'][m]={'mount':'homeParts.%sInstalled'%m if m!='tool' else None,'mountOnWagon':list(MOUNT[m]),**STEPS[m],'anchors':ANCHORS[m],'parts':P}
+    out['modules'][m]={'mount':'homeParts.%sInstalled'%m if m!='tool' else None,'mountOnWagon':list(MOUNT[m]),**STEPS[m],'anchors':ANCHORS[m],'anchorsFixed':FIXED[m],'parts':P}
 out['materialSlots']={'FA_Linen':'homeColors.linen, set through linenMat.color; texture alpha is the dye mask','FA_Body':'shared painted atlas','FA_Clear':'frosted tank','FA_Water':'water','FA_Glow':'heating wire, driven by utilities.heat','FA_Lamp':'heater indicator, driven by utilityGauges.heater'}
 json.dump(clean(out),open(here+'/assembly.json','w'),ensure_ascii=False,indent=1);print('done %.0fs'%(time.time()-t0),sum(sum(len(f)-2 for f in p.f) for p in Part.all),'triangles')

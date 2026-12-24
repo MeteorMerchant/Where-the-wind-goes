@@ -7,7 +7,8 @@ from mathutils.bvhtree import BVHTree
 D=json.load(open(sys.argv[1]));tol=.004
 def tree(v,i): return BVHTree.FromPolygons([tuple(map(float,q)) for q in v],[tuple(map(int,q)) for q in i],epsilon=0.)
 def arr(o): return np.array(o['p'],float).reshape(-1,3),np.array(o['i']).reshape(-1,3)
-car={n:arr(o) for n,o in D['car'].items() if o['i']}; carT={n:tree(*o) for n,o in car.items()}
+# the underbody lies below the cabin floor mesh and is left out
+car={n:arr(o) for n,o in D['car'].items() if o['i'] and 'Underbody' not in n}; carT={n:tree(*o) for n,o in car.items()}
 def cut(v,t,i,o,ov,oi):
     """deepest point of part (v,i) below the surface of the obstacle, looking only at triangles that really cross it"""
     pairs=t.overlap(o)
