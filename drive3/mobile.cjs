@@ -11,6 +11,8 @@ async function main(){
  page=page.replace(m[1],'data:image/webp;base64,'+data.toString('base64'))
  }
  if(i!==4)throw Error('missing art')
+ // Compact preview shares the furniture touch mesh on desktop too; full export keeps both.
+ page=page.replace(/const FA_ART=\{glb:"[^"]*"/, 'const FA_ART={glb:""')
  page=page.trimEnd()+'\n'
  fs.writeFileSync(path.join(dest,'index.html'),page)
  fs.writeFileSync(path.join(__dirname,'../outputs/风过旷野-白草坡维修间轻量版.html'),page)

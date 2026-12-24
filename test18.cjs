@@ -14,7 +14,9 @@ const THREE={...T,WebGLRenderer:class{constructor(){this.shadowMap={};this.domEl
  for(let i=0;i<imgs.length;i++){let im=await loadImage(imgs[i]);im.decode=async()=>{};Object.defineProperty(im,'naturalWidth',{value:im.width});Object.defineProperty(im,'naturalHeight',{value:im.height});elements[['atlas','sky','tex'][i]]=im}
  let src=scripts[2].replace(/init\(\)\.catch\(e=>\{\$\('start'\)\.textContent='无法载入场景';console\.error\(e\)\}\)/,'')
  await eval('(async()=>{'+src+`
- if(process.env.W07_FAIL)w7Tick=()=>{throw Error('forced replacement failure')};if(process.env.WG_FAIL)wgMeshes=async()=>{throw Error('forced decode failure')};if(process.env.LANDSCAPE_FAIL)rlLoad=async()=>{throw Error('forced landscape decode failure')};await init();if($('start').disabled)throw Error('init');
+ if(process.env.FURNITURE_FAIL==='decode')faLoad=async()=>{throw Error('forced furniture decode failure')};if(process.env.FURNITURE_FAIL==='install')faInstall=()=>{throw Error('forced furniture install failure')};if(process.env.W07_FAIL)w7Tick=()=>{throw Error('forced replacement failure')};if(process.env.WG_FAIL)wgMeshes=async()=>{throw Error('forced decode failure')};if(process.env.LANDSCAPE_FAIL)rlLoad=async()=>{throw Error('forced landscape decode failure')};await init();if($('start').disabled)throw Error('init');
+ if(process.env.LANDSCAPE_ART&&!process.env.WG_FAIL&&!process.env.FURNITURE_FAIL)okFA();function okFA(){if(!FA.ok)throw Error('furniture art '+FA.error)}
+ if(process.env.FURNITURE_FAIL) {if(FA.ok||!FA.error||!homeParts.waterInstalled.children.length)throw Error('furniture fallback')}
  console.log('initialized',scene.children.length);if(!process.env.WG_FAIL){if(WG.error)throw WG.error;if(Object.keys(WG.objects).length<20)throw Error('WG mesh count');console.log('art loaded',Object.keys(WG.objects).length,'meshes')}else{if(!WG.error||WG.root.parent)throw Error('fallback failed');console.log('fallback active')}
  function ok(x,m){if(!x)throw Error(m)}
  if(process.env.LANDSCAPE_FAIL)ok(!RL.ok&&RL.error&&land.children.length>0,'independent landscape fallback')
@@ -67,7 +69,7 @@ const THREE={...T,WebGLRenderer:class{constructor(){this.shadowMap={};this.domEl
  shopSelect('heater');shopInstall();ok(!shopJob&&$('shopInstall').disabled,'heater prerequisite')
  setShopTab('parts');
  for(let p of plans){
- shopSelect(p.id,'cut');shopInstall();ok(!!shopJob,'build started '+p.id);for(let i=0;i<250&&shopJob;i++)paintWorkshop(.08);ok(built[p.id]&&homeParts[p.id+'Installed'].visible,'build complete '+p.id)
+ shopSelect(p.id,'cut');shopInstall();ok(!!shopJob,'build started '+p.id);for(let i=0;i<500&&shopJob;i++)paintWorkshop(.08);ok(built[p.id]&&homeParts[p.id+'Installed'].visible,'build complete '+p.id)
  }
  ok(shopMats.length>0,'cutaway material');ok(supplyCapacity()===5,'locker capacity');ok(linenMat.color.getHex()===homeColors.linen[2][1],'linen persisted on install');closeWorkshop();ok(wagon.position.distanceTo(before)<.001&&wagon.parent===scene,'stage restore');console.log('workshop install and restoration OK')
  ok(!rearBench.visible,'rear seat not removed')
@@ -94,7 +96,7 @@ const THREE={...T,WebGLRenderer:class{constructor(){this.shadowMap={};this.domEl
  checkpoint=prior;built={};stash={};rearBench.visible=true;for(let p of plans)homeParts[p.id+'Installed'].visible=false;fixed=false;filmFound=tapeFound=false;mode='cover';resumeCamp();ok(mode==='rear'&&fixed&&built.bed&&built.locker&&built.lamp&&!rearBench.visible&&Math.abs(fuel-prior.fuel)<.001,'resume');ok(homeLayout.side==='left'&&homeParts.lampInstalled.scale.x===-1&&supplies.parts&&!supplies.fuel&&!supplyMeshes.fuel.visible&&utilities.water===prior.utilities.water&&utilities.charge===prior.utilities.charge,'restore layout, supplies and systems');console.log('full weather, shelter, salvage, seal, furnishings, rest and checkpoint restore OK',prior)
 
  // 0.16: full cabin framing, separate mechanical groups and explicit living actions.
- openHome();ok(shopTab==='living'&&shopCam.isOrthographicCamera&&$('shopPartPanel').hidden,'one-tap orthographic living view');
+ openCabin();ok(shopTab==='living'&&shopCam.isOrthographicCamera&&$('shopPartPanel').hidden,'one-tap orthographic living view');
  setShopTab('parts');ok(shopCam.isPerspectiveCamera&&shopView==='cut','living to assembly restores perspective camera');setShopTab('living');ok(shopCam.isOrthographicCamera,'return to full orthographic cabin');
  const parking=shopSaved.p.clone(),worldAge=weatherAge;paintWorkshop(.2);ok(weatherAge>worldAge&&shopSaved.p.equals(parking),'living view advances world without moving parked vehicle');
  for(const [w,h] of [[1280,800],[844,390],[390,844]]){
@@ -107,7 +109,7 @@ const THREE={...T,WebGLRenderer:class{constructor(){this.shadowMap={};this.domEl
  for(const id of ['bed','locker','lamp','battery','heater','water']){
   const g=homeParts[id+'Installed'],parts=g.children.filter(m=>m.userData.assembly)
   ok(parts.length>=4&&new Set(parts.map(m=>m.name)).size===parts.length,'named assemblies '+id)
-  for(const m of parts){const a={m,p:m.position.clone(),q:m.quaternion.clone(),s:m.scale.clone()};assemblyPose(a,.5);ok(m.position.distanceTo(a.p)<=.056,'bounded assembly motion '+id);assemblyPose(a,1);ok(m.position.equals(a.p)&&m.quaternion.equals(a.q)&&m.scale.equals(a.s),'assembly exact restoration '+id)}
+  for(const m of parts){const a={m,p:m.position.clone(),q:m.quaternion.clone(),s:m.scale.clone()};assemblyPose(a,.5);ok(m.position.distanceTo(a.p)<=(m.userData.fa?.s.tracks?.length ? .6 : .056),'bounded assembly motion '+id);assemblyPose(a,1);ok(m.position.equals(a.p)&&m.quaternion.equals(a.q)&&m.scale.equals(a.s),'assembly exact restoration '+id)}
  }
  life=cleanLife({hunger:35,hydration:30,stamina:40,health:70});utilities.water=1;utilities.heat=false;updateLifeUI(true)
  ok(!startLifeAction('drink'),'empty cup cannot hydrate');ok(startLifeAction('pour')&&utilities.water===.75&&life.hydration===30,'reserve exactly one cup, no automatic drinking')
@@ -130,6 +132,40 @@ const THREE={...T,WebGLRenderer:class{constructor(){this.shadowMap={};this.domEl
  ok(cleanLife({hunger:NaN,hydration:Infinity,rations:-6}).hydration===80&&cleanLife({}).health===100,'old and malformed saves get finite defaults')
  console.log('cabin framing, named assemblies, manual drinking, food, heater, rest, health and saves OK')
 
+ // 0.17: direct object interactions while the real vehicle stays in the world.
+ mode='rear';speed=0;transfer=null;lifeJob=null;cabinTween=null;cabinPress=null;cabinActive=false;camera();
+ function cabinTick(n,dt=.05){for(let k=0;k<n;k++){clock+=dt;cabinWalk(dt);updateWeather(dt);camera();cabinAnimate(dt)}}
+ ok(cabinActive&&!workshopOpen&&wagon.parent===scene&&!renderer.localClippingEnabled&&cam.fov===64,'first-person cabin, full exterior, ordinary lens')
+ life.cup=0;life.hydration=30;life.hunger=35;utilities.water=1;utilities.charge=55;utilities.heat=false
+ ok(cabinUse('water')&&!workshopOpen&&lifeJob.id==='pour'&&utilities.water===.75,'tap physical water tank without menu')
+ cabinTick(25);ok(lifeCup.position.y>.474,'cup remains above cabin floor');ok(cabinHero.armRig.visible&&(FA.ok?FA.nodes.water.water_Stream.visible:lifeWater.visible)&&abs(cabinValve.rotation.y)>.2,'hands, valve and water stream during pour')
+ for(let a=0;a<2;a++){const arm=cabinHero.arms[a],palm=V(-arm.dir*.035,-.075,.004).applyQuaternion(arm.hand.quaternion).add(arm.hand.position);ok(palm.distanceTo(cabinLastGrips[a])<.04,'hand reaches physical grip '+a)}
+ cabinTick(60);ok(!lifeJob&&!cabinTween&&life.cup===.25&&life.hydration<31,'filled physical cup does not automatically hydrate');ok(!cabinTargets.find(t=>t.id==='cup').b.hidden,'filled cup stays visible and directly drinkable after pouring')
+ ok(cabinUse('cup'),'tap physical cup to drink');cabinTick(22);ok(lifeCup.visible&&cabinHero.armRig.visible&&lifeCup.position.y>.7,'cup raised toward first-person mouth');cabinTick(60);ok(!lifeJob&&!cabinTween&&life.hydration>58&&!lifeCup.visible,'physical drink finishes once')
+ const oldLamp=lampOn;ok(cabinUse('lamp'),'tap lamp switch');cabinTick(6);ok(lampOn===oldLamp,'switch waits for hand contact');cabinTick(45);ok(lampOn!==oldLamp&&!cabinPress&&!cabinTween,'lamp physical toggle completes')
+ ok(cabinUse('heater'),'tap heater switch');cabinTick(52);ok(utilities.heat&&utilities.charge<55&&!cabinPress&&!cabinTween,'heater operates directly')
+ ok(cabinUse('locker'),'tap cabinet');cabinTick(52);ok(cabinDrawer>.9&&cabinFoodTin.visible&&cabinDrawerParts.every(a=>a.g.position.z<a.p.z-.16),'drawers and contents physically open')
+ ok(cabinUse('food'),'tap food on cabinet table');cabinTick(22);ok(cabinHero.armRig.visible&&lifeFood.visible,'hands hold actual food');cabinTick(80);ok(!lifeJob&&!cabinTween&&life.hunger>67,'eat without menu')
+ ok(cabinUse('bed')&&cabinResting&&lifeJob?.id==='rest','tap bed starts lying and rest');cabinTick(32);ok(cabinEye.y<1.1&&cabinHero.rig.visible&&wagon.parent===scene&&!workshopOpen,'lying camera and body stay on real bed');ok(cabinGetUp(),'can get up before rest timer finishes');cabinTick(30);ok(!cabinResting&&!cabinTween&&cabinEye.y>1.2&&!cabinHero.rig.visible,'stand up restores first-person eye')
+ const ce=cabinEye.clone();keys={w:true};cabinTick(5);keys={};ok(cabinEye.distanceTo(ce)>.001,'first-person aisle movement')
+ ok(cabinTargets.length===9&&cabinTargets.every(t=>t.b.onclick),'all furniture and supplies have direct object controls')
+ // Hidden source meshes must not enter the expensive raycast, including hidden parents.
+ const rayRoots=group(scene),ghostRoot=group(rayRoots),hiddenMesh=new T.Mesh(new T.BoxGeometry(1,1,1),new T.MeshBasicMaterial());ghostRoot.add(hiddenMesh);ghostRoot.visible=false
+ const visibleMesh=new T.Mesh(new T.BoxGeometry(1,1,1),new T.MeshBasicMaterial());rayRoots.add(visibleMesh);let rayInput=null
+ cabinHits([rayRoots],{intersectObjects:meshes=>{rayInput=meshes;return []}});ok(rayInput.length===1&&rayInput[0]===visibleMesh,'hidden assembly meshes excluded before triangle tests');scene.remove(rayRoots)
+
+ // Installation has two establishing camera phases before any named part moves.
+ openWorkshop();shopSelect('battery','cut');const savedBattery=built.battery;built.battery=false;stash.battery=true;homeParts.batteryInstalled.visible=false;shopInstall();
+ ok(shopJob&&shopJob.phase==='locate','installation establishes location');for(let k=0;k<16;k++)paintWorkshop(.1);ok(shopJob.phase==='front'&&cabinTray.visible&&shopJob.parts[0].m.visible,'front camera shows real parts trolley before installation');for(let k=0;k<14;k++)paintWorkshop(.1);ok(shopJob.phase==='work'&&cabinHero.armRig.visible,'hero participates in installation');
+ for(let k=0;k<500&&shopJob;k++)paintWorkshop(.08);ok(!shopJob&&built.battery&&!cabinHero.armRig.visible&&!cabinTool.visible,'installation completes and clears actor');closeWorkshop();cabinTween=null;cabinPress=null
+ for(const side of ['right','left']){
+  homeLayout.side=side;applyHomeLayout();cabinTween=null;cabinPress=null;cabinResting=false
+  const p=cabinLocal('water');cabinEye.set(side==='right'?-.14:.14,1.05,p.z+.05);const dir=p.clone().sub(cabinEye).normalize();head=Math.atan2(-dir.x,-dir.z)+PI;tilt=Math.asin(dir.y)+.12;camera();cam.updateMatrixWorld(true)
+  const hit=cabinPick(innerWidth/2,innerHeight/2);ok(hit==='water','physical ray hits actual water tank in '+side+' layout, got '+hit)
+ }
+ cabinEye.set(cabinAisle(),1.27,.8);head=tilt=0;camera()
+ console.log('first-person object taps, physical hands/cup/valve, drawers, lying/getting up, movement and installation camera phases OK')
+
  // Both branch drives and collision path to the actual notebook.
  function driveTo(stop){let n=0,maxError=0;while((d<stop||speed>.18)&&n++<5000){clock+=.033;drive(.033);monitor(.033);updateWeather(.033);let aim=leg===2?branchX(d):pathAim(d);maxError=Math.max(maxError,Math.abs(wagon.position.x-aim));if(d>184)ok(!obstacles.some(([l,h,a,b])=>wagon.position.x>l-.9&&wagon.position.x<h+.9&&-d>a-1.95&&-d<b+1.95),'car collision '+d+' '+wagon.position.x)}ok(d===stop&&speed<.18,'arrive '+stop+' got '+d);console.log('driven',stop,'branch',branch,'max lateral error',maxError)}
  ok(departNext(),'leave station');transfer=null;driveTo(junction);ok(discovered.fork,'fork revealed');let forkSave=checkpoint;ok(forkSave.leg===1&&forkSave.d===300,'fork checkpoint')
@@ -142,6 +178,7 @@ const THREE={...T,WebGLRenderer:class{constructor(){this.shadowMap={};this.domEl
   let c=JSON.parse(localStorage.getItem(HOME_KEY));ok(c.notes[b]&&c.branch===b&&c.d===438,'branch save '+b)
   console.log('branch walk and note OK',b)
  }
+ sampleCabin();camera();cabinAnimate(.2);ok(mode==='rear'&&cabinActive&&fixed&&plans.every(p=>built[p.id])&&utilities.water>0,'ready-to-use cabin practice');ok(cabinTargets.some(t=>!t.b.hidden),'visible physical controls are not blocked by hidden old seats');
  let real=JSON.stringify(checkpoint);mode='cover';sampleRoute();ok(routeSample&&leg===1&&d===300&&$('dialog').open,'route sample');saveCamp();ok(JSON.stringify(checkpoint)===real,'sample no overwrite')
  console.log('chapter regression OK')
 

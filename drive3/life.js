@@ -14,7 +14,7 @@ function updateLife(dt,w,s){
  const cozy=s.inCar&&fixed,heat=cozy&&utilities.heat
  const target=clamp(18+(s.safe?15:0)+(cozy?15:0)+(built.bed&&cozy?16:0)+(built.lamp&&lampOn&&cozy?8:0)+(heat?22:0)+(warmth>65?8:0)-(life.hydration<20?16:0)-(life.hunger<20?16:0),0,100)
  life.comfort=mix(life.comfort,target,1-Math.exp(-dt*.15))
- const resting=homeJobs?.id==='rest'||lifeJob?.id==='rest'
+ const resting=homeJobs?.id==='rest'||lifeJob?.id==='rest'||cabinResting
  if(moving)life.stamina=max(0,life.stamina-dt*(lifeCanRun()&&(keys.shift||Math.hypot(stickX,stickY)>.88)?.65:.28)*(fed?1:1.6))
  else if(fed&&cozy)life.stamina=min(100,life.stamina+dt*(resting?3.2:heat?.42:.06))
  else if(!fed)life.stamina=max(0,life.stamina-dt*.10)
@@ -25,8 +25,8 @@ function updateLife(dt,w,s){
  if(lifeJob){
   lifeJob.age+=dt
   const u=clamp(lifeJob.age/lifeJob.seconds)
-  if(lifeCup){lifeCup.position.y=.39+(lifeJob.id==='drink'?.64*sin(u*PI):0);lifeCup.rotation.z=lifeJob.id==='drink'?-.42*sin(u*PI):0}
-  if(lifeWater)lifeWater.visible=lifeJob.id==='pour'&&u>.15&&u<.85
+  if(lifeCup&&(workshopOpen||!cabinActive)){lifeCup.position.y=.50+(lifeJob.id==='drink'?.64*sin(u*PI):0);lifeCup.rotation.z=lifeJob.id==='drink'?-.42*sin(u*PI):0}
+  if(lifeWater&&(workshopOpen||!cabinActive))lifeWater.visible=lifeJob.id==='pour'&&u>.15&&u<.85
   if(lifeFood)lifeFood.visible=lifeJob.id==='eat'
   if(u>=1)finishLifeAction()
  }
@@ -38,7 +38,7 @@ function lifeRequirement(id){
  if(id==='pour')return !built.water?'先安装雨水储存器':life.cup>.001?'杯中已有水':utilities.water<.25?'储水不足 0.25 L':''
  if(id==='drink')return life.cup<.001?'先接一杯水':life.hydration>98?'暂时不渴':''
  if(id==='eat')return life.hunger>98?'暂时不饿':life.rations||supplies.meal?'':'没有干粮，去维修间找一找'
- if(id==='rest')return !built.bed?'先安装睡铺':!fixed?'先封好破窗':''
+ if(id==='rest')return !built.bed?'先安装睡铺':''
  return '未知动作'
 }
 function startLifeAction(id){
@@ -47,7 +47,7 @@ function startLifeAction(id){
  if(id==='eat'){if(life.rations>0)life.rations--;else supplies.meal=false}
  lifeJob={id,age:0,seconds:{pour:3,drink:2.8,eat:4,rest:9}[id]};keys={};drag=null;releasePad()
  lifeNotice={pour:'打开龙头，接入搪瓷杯 · 0.25 L',drink:'端起杯子，慢慢喝下',eat:'打开干粮，吃一点东西',rest:'在睡铺上盖好毯子'}[id]
- if(lifeCup){lifeCup.visible=id==='pour'||id==='drink'||life.cup>0;lifeCup.position.set(homeParts.waterInstalled.position.x+.13,.39,1.42)}
+ if(lifeCup){lifeCup.visible=id==='pour'||id==='drink'||life.cup>0;lifeCup.position.set(homeParts.waterInstalled.position.x+.13,.50,1.42)}
  syncUtilities();updateLifeUI(true);saveCamp();return true
 }
 function finishLifeAction(){
@@ -56,14 +56,14 @@ function finishLifeAction(){
  if(id==='drink'){life.cup=0;life.hydration=min(100,life.hydration+30);life.stamina=min(100,life.stamina+5);lifeNotice='喝了 0.25 L 水 · 水分 +30，体力 +5'}
  if(id==='eat'){life.hunger=min(100,life.hunger+35);life.stamina=min(100,life.stamina+12);lifeNotice='吃过干粮 · 饱食 +35，体力 +12'}
  if(id==='rest'){rested=true;lifeNotice='休息完成 · 体力和健康随休息恢复'}
- lifeJob=null;if(lifeCup){lifeCup.visible=life.cup>0;lifeCup.position.y=.39;lifeCup.rotation.z=0}if(lifeFood)lifeFood.visible=false;if(lifeWater)lifeWater.visible=false
+ lifeJob=null;if(lifeCup){lifeCup.visible=life.cup>0;lifeCup.position.y=.50;lifeCup.rotation.z=0}if(lifeFood)lifeFood.visible=false;if(lifeWater)lifeWater.visible=false
  syncUtilities();updateLifeUI(true);saveCamp()
 }
 function updateLifeUI(force=false){
  const sig=[...['hunger','hydration','stamina','health','comfort'].map(k=>Math.floor(life[k])),utilities.heat,utilities.collect,Math.floor(utilities.charge),utilities.water.toFixed(2),life.cup,life.rations,lifeJob?.id,Math.floor((lifeJob?.age||0)*5),shopTab,lifeNotice,built.water,built.heater,built.bed,fixed,life.exposure>45,!!supplies.meal].join('|')
  if(!force&&sig===lifeUiSig)return;lifeUiSig=sig
  $('traveller').hidden=mode==='cover';$('traveller').textContent='旅人 · 体力 '+Math.round(life.stamina)+'　水分 '+Math.round(life.hydration)+'　饱食 '+Math.round(life.hunger)
- if(lifeCup&&!lifeJob){lifeCup.visible=life.cup>0;lifeCup.position.set(homeParts.waterInstalled.position.x+.13,.39,1.42)}
+ if(lifeCup&&!lifeJob){lifeCup.visible=life.cup>0;lifeCup.position.set(homeParts.waterInstalled.position.x+.13,.50,1.42)}
  for(const k of ['hunger','hydration','stamina','health','comfort']){$('life-'+k).value=life[k];$('life-'+k+'N').textContent=Math.round(life[k])}
  $('lifeState').textContent=life.exposure>45?'身体不适 · 补水、进食并保暖休息':life.hydration<20?'口渴 · 水罐接水后主动喝下':life.hunger<20?'饥饿 · 进食后更容易恢复体力':'旅人状态'
  for(const id of ['shopExit','shopTabLiving','shopTabParts','shopTabSystems','shopTabSupplies'])$(id).disabled=!!lifeJob||!!shopJob;
@@ -76,7 +76,7 @@ function updateLifeUI(force=false){
  $('life-lamp').disabled=!!lifeJob||!built.lamp;$('life-lamp').textContent=lampOn?'关灯':'开灯'
 }
 function lifeProps(){
- lifeCup=group(wagon,-.42,.39,1.42);cylinder(lifeCup,cream,0,.03,0,.05,.09);cylinder(lifeCup,0x405e60,0,.078,0,.04,.003);ring(lifeCup,cream,.055,.03,0,.032,.006);lifeCup.visible=false
- lifeWater=group(wagon,homeParts.waterInstalled.position.x+.13,.505,1.42);cylinder(lifeWater,0xa9d3d5,0,0,0,.006,.10);lifeWater.visible=false
+ lifeCup=group(wagon,-.42,.50,1.42);cylinder(lifeCup,cream,0,.03,0,.05,.09);cylinder(lifeCup,0x405e60,0,.078,0,.04,.003);ring(lifeCup,cream,.055,.03,0,.032,.006);lifeCup.visible=false
+ lifeWater=group(wagon,homeParts.waterInstalled.position.x+.13,.615,1.42);cylinder(lifeWater,0xa9d3d5,0,0,0,.006,.10);lifeWater.visible=false
  lifeFood=group(wagon,0,.92,1.0);rounded(lifeFood,paint(1,0xcdb383),0,0,0,.17,.025,.10,.01);for(let x of [-.04,0,.04])box(lifeFood,0x997d52,x,.015,0,.004,.003,.08);lifeFood.visible=false
 }
