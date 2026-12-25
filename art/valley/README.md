@@ -50,3 +50,8 @@ node build-page.cjs <游戏目录> <输出.html>
 - 路牌、车牌等小字被笔触抹糊，要单独处理。
 
 全部几何、贴图和云都由本目录脚本生成，未使用照片、CG 或生成图片。
+
+## Windscreen projection (`glass-hud.js`)
+
+Per DESIGN.md §6 and the W-07 notes: driving information is a projection of the pre-collapse driving aid, on the glass. It sits in the windscreen's own plane at its foot, over the bonnet, under the road. It is fixed to the car, uses the depth buffer so nearer things cover it, dims in the dark, and turns amber and names a shelter only when a storm is coming. `GH.set({kmh,gear,litres,full,out,cabin,sky,storm,shelter})` takes readings, `GH.on` / key I switches it. Speed and gear in the shot follow the car; fuel, temperatures and storm time are sample values. `hud-fonts.py` regenerates `hud-fonts.js` after a wording change (Noto Sans SC, Xiaolai SC, OFL 1.1).
+The three driving layouts in `art/ui-directions` are superseded by this; its title and storage screens still stand.
