@@ -17,7 +17,9 @@ atlas=json.load(open(here+'/../ui-notebook/atlas.json'));atlas['img']=b64(open(h
 # the wreck modeller of art/valley, without the valley
 V1,V2=rd(here+'/../valley/valley.js'),rd(here+'/../valley/ruin.js');cut=lambda t,a,z:t[t.index(a):t.index(z,t.index(a))]
 ruin='const VL={dead:true}\n'+cut(V1,'function vlBuilder(){','const vlSolid')+cut(V1,'const vlAt=','\n')+'\n'+cut(V2,'function vlRnd','/* ').split('const VL_FLOOD')[0]+cut(V2,'const VL_BODY=','function vlJam(')
-skin=rd(here+'/skin.js')+'\n'+rd(here+'/motion.js')+'\n'+ruin+'\n'+rd(here+'/highway.js')+'\n'+rd(here+'/night.js')+'\n'+'\n'.join(rd(here+'/'+n+'.js')for n in('storm','prologue','radio','notebook','guide','quiet'))+'\n'+rd(here+'/opening.js');text=re.sub(r'"[A-Za-z0-9+/=]{400,}"','',game)+re.sub(r'base64,[A-Za-z0-9+/=]+','',page)+skin+gh
+vl=json.load(open(here+'/../voice/lines.json'));vl.update({k:v[1]for k,v in json.load(open(here+'/../voice/other.json')).items()})
+ruin='const VO_T='+json.dumps(vl,ensure_ascii=False)+',VO_D='+rd(here+'/../voice/durations.json')+'\n'+ruin
+skin=rd(here+'/skin.js')+'\n'+rd(here+'/motion.js')+'\n'+ruin+'\n'+rd(here+'/highway.js')+'\n'+rd(here+'/night.js')+'\n'+'\n'.join(rd(here+'/'+n+'.js')for n in('sound','storm','prologue','radio','wild','notebook','guide','quiet'))+'\n'+rd(here+'/opening.js');text=re.sub(r'"[A-Za-z0-9+/=]{400,}"','',game)+re.sub(r'base64,[A-Za-z0-9+/=]+','',page)+skin+gh
 C=set(c for c in text if '\u2e80'<=c<='\uffef' or c in '·…—“”‘’°×→←↑↓▶◀●┄↗')|set(map(chr,range(32,127)))
 def faces(pat,chars):
     left=set(chars);o=[]
@@ -27,7 +29,7 @@ def faces(pat,chars):
         q=subset.Subsetter(subset.Options());q.populate(text=''.join(hit));q.subset(t);t.flavor='woff2';b=io.BytesIO();t.save(b);left-=hit;o.append((','.join('U+%X'%ord(c)for c in sorted(hit)),base64.b64encode(b.getvalue()).decode()))
     print(pat[:24],len(chars),'missing',''.join(sorted(left)));return o
 css=''.join('@font-face{font-family:Hand;font-display:swap;src:url(data:font/woff2;base64,%s) format("woff2");unicode-range:%s}\n'%(b,u)for u,b in faces('f_xiaolai/package/files/*400-normal.woff2',C))
-hc=set(re.sub(r'\s','','云隙云墙接近阵雨持续降雨冰雹雨势减弱雨雹间歇滞留雨带约还有分钟车内况避棚下已前方公里米挡空时升白草坡风口岔路旧风塔水文站外°%翻倒的货车旧加油弃营有光路口身后云墙大雨找地方停放晴'))|set(c for c in gh if ord(c)>127)|set(map(chr,range(32,127)))|set('↑↓←→')
+hc=set(re.sub(r'\s','','云隙云墙接近阵雨持续降雨冰雹雨势减弱雨雹间歇滞留雨带约还有分钟车内况避棚下已前方公里米挡空时升白草坡风口岔路旧风塔水文站外°%翻倒的货车旧加油弃营有光路口身后云墙大雨找地方停放晴号自制辅助第年检正常电瓶伏件图谱种司机：孙女'))|set(c for c in gh if ord(c)>127)|set(map(chr,range(32,127)))|set('↑↓←→')
 gf=[['GlassHUD',w,u,b]for w in(500,700)for u,b in faces('f_noto-sans-sc/package/files/*%d-normal.woff2'%w,hc)]
 page=page.replace('/*CONTROL*/',rd(d+'controls.css')).replace('</style>',css+rd(here+'/skin.css')+'</style>',1).replace('/*THREE*/','/*'+rd(d+'LICENSE')+'*/\n'+rd(d+'three.min.js'))
 page=page.replace('<div id="cover">','<img id="skWall" alt="" style="display:none" src="'+b64(open(here+'/../storm-front/wall.webp','rb').read(),'image/webp')+'"><div id="cover">',1).replace("$('atlas').decode()","$('atlas').decode()")

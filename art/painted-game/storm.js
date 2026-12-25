@@ -20,12 +20,12 @@ function stInside(t){ // everything that says "inside": set for this one frame, 
  const H=ST.ice;H.visible=true;for(let i=0;i<H.count;i++){const h=i*.6180339,u=(h*7.1)%1,v=(h*3.7+t*(1.5+u*.5))%1,x=((h*11.3+t*.9)%1-.5)*26;E.set(0,0,-.72);const big=i%9===0?2.2:1;M.compose(V(p.x+x,p.y+7-v*9.5,p.z-1.5-((h*5.9)%1)*15),q.setFromEuler(E),V(.018*big,.26+.25*u,.018*big));H.setMatrixAt(i,M)}H.instanceMatrix.needsUpdate=true
 }
 function stReveal(){
- NI.cg=true;const c0=cruise,x0=route(62);cruise=true;stopped=false;chase=false;const end=()=>{ST.junk.visible=ST.ice.visible=false;if(ST.pole)ST.pole.visible=false;for(const b of ST.bolts)b.visible=false;NI.cg=false;NI.f=d-1500;NI.flash=0;cruise=true;buttons();niSay('front','雨先到了。沿路能拿的拿，天黑前赶到水文站。',6)}
+ NI.cg=true;const c0=cruise,x0=route(62);cruise=true;stopped=false;chase=false;const end=()=>{ST.junk.visible=ST.ice.visible=false;if(ST.pole)ST.pole.visible=false;for(const b of ST.bolts)b.visible=false;NI.cg=false;NI.f=d-1500;NI.flash=0;cruise=false;buttons();(NI.line.front||(NI.line.front=1,think('s4')))}
  const sky=w=>{frontSky.wall.value=w;scene.fog.density=.0062}
  let k=0;const strike=(t,at,x,z)=>{if(k<at.length&&t>at[k]){k++;NI.flash=1;stBolt(x,z);niThunder(.25)}}
  cgPlay([
-  {sec:5,say:'后视镜里，云墙又起来了。',start(){k=0},late:t=>{sky(.62);strike(t,[2.6])},cam:mv([[-1.5,.85,-6.4],[.5,2.1,6],40],[[-2.6,.62,-5.2],[.8,3.3,8],44])},
-  {sec:4.6,say:'它走过的地方，电线杆是一排一排倒的。',start(){k=0},late:t=>{sky(.80);strike(t,[.7,2.9],wagon.position.x+(k?-46:30),wagon.position.z+330)},cam:mv([[1.2,2.7,9],[1.5,13,120],25],[[1.2,2.9,9],[.5,15,120],21])},
-  {sec:6.2,say:'那里面，冰雹有拳头大，风能把铁皮屋顶掀走。',start(){k=0;ST.fell=0;if(ST.pole){ST.pole.visible=true;ST.pole.position.set(x0-5.4,0,-62);ST.pole.rotation.set(0,0,0)}},late(t){strike(t,[.5,2.3,4.4],x0+18,-150);stInside(t);if(ST.pole){const u=clamp((t-2.35)/1.5);ST.pole.rotation.z=-1.45*u*u*u-.03*sin(t*9)*(1-u)}},cam:u=>{const s=.05*sin(u*61)+.03*sin(u*143);return stW([x0+3.4+s,1.15+s*.6,-49],[x0-1.8+s*3,3.0+s*2,-66],58)}}
+  {sec:5,at:.7,vo:'s1',start(){k=0},late:t=>{sky(.62);strike(t,[2.6])},cam:mv([[-1.5,.85,-6.4],[.5,2.1,6],40],[[-2.6,.62,-5.2],[.8,3.3,8],44])},
+  {sec:4.6,at:.5,vo:'s2',start(){k=0},late:t=>{sky(.80);strike(t,[.7,2.9],wagon.position.x+(k?-46:30),wagon.position.z+330)},cam:mv([[1.2,2.7,9],[1.5,13,120],25],[[1.2,2.9,9],[.5,15,120],21])},
+  {sec:6.2,at:.9,vo:'s3',start(){k=0;ST.fell=0;if(ST.pole){ST.pole.visible=true;ST.pole.position.set(x0-5.4,0,-62);ST.pole.rotation.set(0,0,0)}},late(t){strike(t,[.5,2.3,4.4],x0+18,-150);stInside(t);if(ST.pole){const u=clamp((t-2.35)/1.5);ST.pole.rotation.z=-1.45*u*u*u-.03*sin(t*9)*(1-u)}},cam:u=>{const s=.05*sin(u*61)+.03*sin(u*143);return stW([x0+3.4+s,1.15+s*.6,-49],[x0-1.8+s*3,3.0+s*2,-66],58)}}
  ],end)
 }

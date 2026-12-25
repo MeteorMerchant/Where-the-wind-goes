@@ -73,3 +73,6 @@ body:not(.skquiet) :is(#tools,#action,#prompt,#resetLook,#zoom,#traveller,#pad b
 #skRoad{background:none!important;border-color:#fff8e566!important}
 .rrbg{position:absolute;inset:0;background:#f1ebd9 repeating-linear-gradient(#0000 0 45px,#9fb1b855 45px 46px)}
 .rron #gd{display:none}
+#pnList i{font-style:normal;font-size:.78em;color:#a83a34;margin-top:4px;line-height:1.2}
+#pnArt{position:fixed;inset:0;z-index:33;background:#0b0e16cc;display:grid;place-items:center;align-content:center;gap:12px;font-family:Hand;cursor:pointer}#pnArt[hidden]{display:none}#pnArt canvas{max-width:92vw;max-height:78dvh;box-shadow:0 16px 50px #000c;transform:rotate(-1.1deg);border-radius:2px}#pnArt p{margin:0;color:#fbf5e6;font-size:clamp(17px,1.7vw,26px);text-align:center;padding:0 5vw}
+@media(max-height:460px){#pnList i{margin-top:0;grid-column:1/3}}
