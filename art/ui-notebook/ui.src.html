@@ -1,0 +1,98 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>风过旷野 · 她的本子</title>
+<style>
+@FONTS@
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:#141821}
+section{touch-action:none}body{user-select:none;-webkit-user-select:none;color:#f4ecd9}
+#bg,#shade{position:fixed;inset:0;background:center/cover}#bg{transition:filter .3s}
+#ui{position:absolute;left:0;top:0;transform-origin:0 0}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-align:left}button:focus-visible{outline:2px solid #f0bd4d;outline-offset:3px}
+.ico{display:block;width:100%;height:100%;overflow:visible}.ico path{fill:none;stroke-linecap:round;stroke-linejoin:round}
+svg.def{position:absolute;width:0;height:0}
+.scr{position:absolute;inset:0}.det p,.dt p{text-wrap:pretty}
+/* ---------- A 她的工程本 ---------- */
+.A{font:17px/26px Hand,sans-serif}
+.A .chalk{color:#fbf5e6;text-shadow:0 0 4px #18202ecc,0 1px 2px #18202e,0 0 16px #18202e99}
+.A.title{background:radial-gradient(ellipse 330px 130px at 270px 90px,#121a2a90,#121a2a00),linear-gradient(90deg,#121a2aa8,#121a2a00 48%)}
+.A .name{position:absolute;left:54px;top:34px;transform:rotate(-2deg)}.A .name b{display:block;font:112px/112px Hand;letter-spacing:-6px;-webkit-text-stroke:2.6px #fbf5e6;filter:url(#w1)}
+.A .name svg{display:block;width:400px;height:14px;margin:2px 0 6px 6px;overflow:visible}.A .name span{font-size:20px;margin-left:8px}
+.A .menu{position:absolute;left:60px;bottom:30px}.A .menu button{display:block;height:42px;font-size:24px;line-height:42px;position:relative;padding:0 8px}
+.A .menu button svg{position:absolute;left:-14px;top:-5px;width:calc(100% + 28px);height:52px;display:none;overflow:visible}.A .menu .sel svg{display:block}
+.A .foot{position:absolute;right:30px;bottom:26px;text-align:right;font-size:18px}
+.A .i .l{stroke:currentColor;stroke-width:2.6}.A .i .s{stroke:currentColor;stroke-width:1.7;opacity:.8}.A .i .t,.A .i .f{display:none}.A .i{filter:url(#w2) drop-shadow(0 0 3px #18202e)}
+.sub{position:absolute;left:0;right:0;bottom:104px;text-align:center}
+.A .sub{font-size:22px}
+.A .keys{position:absolute;right:30px;bottom:22px;display:flex;gap:24px;text-align:center;font-size:16px;line-height:22px}.A .keys .i{width:42px;height:42px;margin:0 auto}
+.book{position:absolute;left:50%;top:50%;width:826px;height:416px;margin:-208px 0 0 -413px;background:url(@paper@) 0 0/100% 100%;color:#2c3440;transform:rotate(-.7deg);filter:drop-shadow(0 10px 18px #0a0e16aa)}
+.book h2{position:absolute;left:46px;top:22px;font:32px/40px Hand;-webkit-text-stroke:.7px #2c3440}
+.book .list{position:absolute;left:38px;top:76px;width:356px;display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+.book .list button{display:flex;align-items:center;height:42px;gap:7px;position:relative;padding-left:4px}.book .list .p{width:35px;height:35px;flex:none}.book .list em{font-style:normal;margin-left:auto;margin-right:12px;color:#9a3a2c}
+.book .list .sel::before{content:"";position:absolute;inset:5px 0 5px -2px;background:#e8bd4a;opacity:.62;border-radius:3px 9px 5px 12px;transform:rotate(-.6deg);mix-blend-mode:multiply}.book .list button>*{position:relative}
+.p{filter:url(#w2)}.p .f{display:none}.p .t{opacity:.62;transform:translate(1.6px,1.8px)}.p .l{stroke:#2c3440;stroke-width:2}.p .s{stroke:#2c3440;stroke-width:1.2;opacity:.75}
+.book .det{position:absolute;left:452px;top:34px;width:330px;height:350px}.book .det .p{width:158px;height:158px;margin:0 0 6px 74px}.book .det .p .l{stroke-width:1.3}.book .det .p .s{stroke-width:.8}
+.book .det h3{font:29px/36px Hand;-webkit-text-stroke:.6px #2c3440}.book .det h3 small{font-size:18px;color:#9a3a2c;margin-left:12px;-webkit-text-stroke:0}.book .det p{font-size:18px;line-height:28px;margin-top:4px}
+.book .act{position:absolute;left:0;bottom:-2px;display:flex;gap:26px;font-size:20px}.book .act button{min-height:40px;border-bottom:2.4px solid #9a3a2c;border-radius:0 0 40% 10%/0 0 5px 3px}.book .act .q{border-color:#2c344066}
+/* ---------- 公路图册 ---------- */
+#sheet{position:absolute;inset:12px 14px;overflow:hidden;background:#e9e0c4;touch-action:none;cursor:grab;box-shadow:0 10px 30px #06090fcc;border-radius:2px}#sheet.g{cursor:grabbing}
+#world{position:absolute;left:0;top:0;width:2400px;height:1500px;transform-origin:0 0;background:url(@atlas@) 0 0/100% 100%}
+#world svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}#world path{fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-width:calc(3.7px*var(--k))}
+.lb{position:absolute;transform-origin:0 0;transform:scale(var(--k)) translate(-50%,-50%) rotate(var(--r,0deg));white-space:nowrap}
+.tag{background:#f7f2e6;border:1.3px solid #3a3c40;color:#33363c;box-shadow:1px 2px 3px #3b2f1d66;font:19px/27px Hand;padding:1px 10px 2px;-webkit-text-stroke:.35px #33363c}button.tag::after{content:"";position:absolute;inset:-9px -5px}.tag.sel{background:#f3cf5d}.tag.dim{background:#ece4cd;color:#7c7362;border-style:dashed;border-color:#8b8170;-webkit-text-stroke:0}
+.sea{font:italic 22px/26px Hand;color:#2f77a8;letter-spacing:4px;-webkit-text-stroke:.3px #2f77a8;pointer-events:none}.pr{font:500 12px/14px Print,sans-serif;color:#5b5140;letter-spacing:1px;text-shadow:0 0 2px #efe6c8,0 0 2px #efe6c8;pointer-events:none}.pr.w{color:#4d86a8;font-style:italic}
+.pt{position:absolute;width:0;height:0;pointer-events:none}.pt i{position:absolute;left:-6px;top:-6px;width:12px;height:12px;border-radius:9px;background:#f7f2e6;border:2.4px solid #33363c;transform:scale(var(--k))}
+.me i{border:0;background:#e5202b;box-shadow:0 0 0 2.4px #ffe9e4,0 0 14px 7px #ff3b4699;left:-6px;top:-6px}.me b{position:absolute;left:-15px;top:-15px;width:30px;height:30px;transform:scale(var(--k))}.me b::after{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid #e5202b;animation:pu 2.4s infinite ease-out}@keyframes pu{from{transform:scale(.4);opacity:.9}to{transform:scale(1.5);opacity:0}}@media (prefers-reduced-motion:reduce){.me b::after{animation:none;opacity:.5}}
+.cross{position:absolute;pointer-events:none}.cross svg{position:absolute!important;left:-15px;top:-15px;width:30px!important;height:30px!important;inset:auto;transform:scale(var(--k))}
+.card{position:absolute;left:14px;top:12px;pointer-events:none}.card>div{background:#f7f2e6;border:1.3px solid #3a3c40;color:#33363c;box-shadow:1px 2px 4px #3b2f1d66;width:max-content}
+.card .t{font:31px/38px Hand;-webkit-text-stroke:.8px #33363c;padding:2px 16px 4px;transform:rotate(-1deg)}.card .lg{display:flex;align-items:center;gap:9px;margin-top:6px;font:17px/24px Hand;padding:3px 11px 4px 9px}.card .lg i{width:16px;height:16px;flex:none}
+.slip{position:absolute;right:16px;bottom:14px;width:304px;background:#f7f2e6;border:1.3px solid #3a3c40;color:#33363c;box-shadow:2px 4px 9px #3b2f1d77;padding:12px 16px 10px;transform:rotate(.6deg)}.slip .p{position:absolute;right:12px;top:8px;width:50px;height:50px}.slip h3{font:24px/30px Hand;-webkit-text-stroke:.6px #33363c;padding-right:56px}.slip small{font:16px/22px Hand;color:#a33a50}.slip p{font:17px/25px Hand;margin-top:4px;text-wrap:pretty}
+.close{position:absolute;right:16px;top:12px;background:#f7f2e6;border:1.3px solid #3a3c40;color:#33363c;font:18px/26px Hand;padding:7px 14px;box-shadow:1px 2px 4px #3b2f1d66}
+.zm{position:absolute;left:14px;bottom:14px;display:flex;flex-direction:column;gap:5px}.zm button{width:42px;height:42px;text-align:center;font:26px/38px Hand;background:#f7f2e6;border:1.3px solid #3a3c40;color:#33363c;box-shadow:1px 2px 4px #3b2f1d66}
+.hint{position:absolute;left:0;right:0;bottom:18px;text-align:center;font-size:17px;pointer-events:none}
+#rot{position:fixed;inset:0;background:#141821;display:none;place-items:center;font:22px Hand;z-index:9}@media (orientation:portrait) and (max-width:620px){#rot{display:grid}}
+</style>
+<svg class="def"><filter id="w1" x="-5%" y="-10%" width="110%" height="120%"><feTurbulence baseFrequency=".035" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="6"/></filter><filter id="w2" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence baseFrequency=".05" numOctaves="2" seed="8"/><feDisplacementMap in="SourceGraphic" scale="3"/></filter></svg>
+<div id="bg"></div><div id="ui"></div><div id="rot">请把手机横过来</div>
+<script>
+@ICONS@
+const BG={title:'@T@',drive:'@V@',store:'@H@'};
+@IT@;IT[13][0]='glove';
+const M=[['继续旅程','drive'],['重新出发','drive'],['公路图册','atlas'],['车上的家','store']];
+let t='A',scr='title',sel=3,ms=0;const $=q=>document.querySelector(q);
+const ring='<svg viewBox="0 0 120 50" preserveAspectRatio="none"><path d="M12 27C10 8 60 3 92 8c26 4 26 30-6 35C54 48 8 46 7 27 7 14 30 7 58 5" fill="none" stroke="#f0bd4d" stroke-width="2.6" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>';
+const menu=(sg)=>'<div class="menu'+(t==='B'?'':t==='A'?' chalk':' so')+'">'+M.map((m,i)=>`<button data-m="${i}" data-go="${m[1]}" class="${i===ms?'sel '+sg:''}"><span>${m[0]}</span>${t==='A'?ring:''}</button>`).join('')+'</div>';
+const S={A:{title:()=>`<div class="name chalk"><b>风过旷野</b><svg viewBox="0 0 400 14" fill="none" stroke="#f0bd4d" stroke-width="3" stroke-linecap="round"><path d="M2 8c60-7 120 4 190-1s130-4 204 1"/></svg><span>大停电后的第三个夏天</span></div>${menu('')}<div class="foot chalk">第十二天，傍晚<br>白草坡以南，云墙快来了</div>`,
+drive:()=>`<div class="hint chalk">行车信息都在挡风玻璃上。Tab 翻箱子，M 摊开图册</div><div class="keys chalk"><button data-go="store"><span class="i" style="display:block">${draw('box')}</span>箱子</button><button data-go="atlas"><span class="i" style="display:block">${draw('map')}</span>图册</button></div>`,
+store:()=>{const x=IT[sel];return `<div class="book"><h2>车上有什么</h2><div class="list">${IT.map((x,i)=>`<button data-i="${i}" class="${i===sel?'sel':''}"><span class="p">${draw(x[0])}</span><span>${x[1]}</span><em>${x[2]>1?'×'+x[2]:''}</em></button>`).join('')}</div><div class="det"><div class="p">${draw(x[0])}</div><h3>${x[1]}<small>${x[2]} 件</small></h3><p>${x[3]}</p><div class="act"><button>${x[4]}</button><button class="q" data-go="drive">合上本子</button></div></div></div>`},
+atlas:()=>`<div id="sheet"><div id="world">${world()}</div><div class="card"><div class="t">往南，去看河</div>${[["#d93b78","","走过的"],["#d93b78","7 6","今天"],["#2f7fc0","7 6","岔路，看天气再定"]].map(a=>`<div class="lg"><svg width="34" height="8"><path d="M2 4H32" stroke="${a[0]}" stroke-width="4" stroke-linecap="${a[1]?"butt":"round"}" stroke-dasharray="${a[1]}"/></svg>${a[2]}</div>`).join("")}</div><div class="zm"><button data-z="1.35" aria-label="放大">+</button><button data-z=".74" aria-label="缩小">−</button></div><button class="close" data-go="drive">折起来</button>${slip()}</div>`}};
+/* the country: tags she stuck on, sea names in blue, small print from the old edition */
+const AT=@AT@,PL=[
+['xiyuan','西原落石棚',-6,44,-2,'shelter','第一天','出发的地方。冰雹砸穿了右后窗，在这儿躲了一夜。'],
+['baicao','白草坡',-8,-36,1.5,'wrench','第九天','有间修车铺，应急灯还亮着。棚膜和扳手都是这儿找的。'],
+['bridge','断桥',-62,-6,-1,'map','今天','桥中间那段没了，最后一班火车还停在上面。'],
+['town','河湾镇',66,30,2,'note','没过去','水淹到二楼。屋顶上有人写过 SOS，字已经褪了。'],
+['fork','风口岔路',10,38,-1.5,'map','还没到','往北是风塔，往东南是水文站。云墙从哪边来，就走另一边。'],
+['tower','旧风塔',30,-34,1,'storm','还没到','地势高，看得远，也最招风。'],
+['hydro','水文站',74,14,-1.5,'water','还没到','站里应该有历年水位。想知道河是哪一年改的道。'],
+['east','没去过',0,-34,1,'note','不知道','这一角被水泡过，只剩等高线。走到了再补。']];
+const SEA=[['西　湾',150,1100,-38],['北　汊',520,240,-58],['新　河',1330,1118,-4],['新　河',800,1290,-24],['东　泊',1900,420,-52]],PR=[['1284',1650,95],['1106',905,430],['968',500,1290],['1041',1735,800],['西　原',560,960],['风口原野',1120,560],['省道 17',640,838],['县道 204',1310,470],['北岭',800,560],['南岭',980,900],['旧渡口',1235,1150],['林场',1480,560],['采石场',640,1120],['鹤嘴',470,345],['小盐泊',760,60]];
+let pl=2,V=null;const ME=AT.me;
+function world(){const P=AT.P,pa=(k,c,d,m)=>AT.R[k].map((q,i,l)=>`<path d="${q}" stroke="#fff8e6" stroke-opacity=".75" style="stroke-width:calc(7px*var(--k))"/><path d="${q}" stroke="${c}" class="${d}" ${m&&i===l.length-1?`marker-end="url(#${m})"`:''}/>`).join('');
+return `<svg viewBox="0 0 2400 1500"><defs>${[['r','#d93b78'],['b','#2f7fc0']].map(a=>`<marker id="${a[0]}" viewBox="0 0 10 10" refX="13" refY="5" markerWidth="4.4" markerHeight="4.4" orient="auto"><path d="M0 0L10 5 0 10z" style="fill:${a[1]};stroke:none"/></marker>`).join('')}</defs>${pa('walked','#d93b78','')}${pa('north','#2f7fc0','ds','b')}${pa('south','#2f7fc0','ds','b')}${pa('today','#d93b78','ds','r')}</svg>`
++SEA.map(a=>`<span class="lb sea" style="left:${a[1]}px;top:${a[2]}px;--r:${a[3]}deg">${a[0]}</span>`).join('')+PR.map(a=>`<span class="lb pr" style="left:${a[1]}px;top:${a[2]}px">${/^\d/.test(a[0])?'▴ ':''}${a[0]}</span>`).join('')
++PL.map(p=>`<span class="pt" style="left:${P[p[0]][0]}px;top:${P[p[0]][1]}px"><i></i></span>`).join('')
++`<span class="cross" style="left:1034px;top:1166px"><svg viewBox="0 0 30 30"><path d="M5 6c8 6 13 12 20 19M25 5C18 12 12 17 5 25" stroke="#c22a34" style="stroke-width:3.4"/></svg></span>`
++PL.map((p,i)=>`<button class="lb tag${i===pl?' sel':''}${i===7?' dim':''}" data-p="${i}" style="left:calc(${P[p[0]][0]}px + ${p[2]}px*var(--k));top:calc(${P[p[0]][1]}px + ${p[3]}px*var(--k));--r:${p[4]}deg">${p[1]}</button>`).join('')+`<span class="pt me" style="left:${ME[0]}px;top:${ME[1]}px"><b></b><i></i></span>`}
+const slip=()=>{const p=PL[pl];return `<div class="slip"><div class="p">${draw(p[5])}</div><h3>${p[1]}</h3><small>${p[6]}</small><p>${p[7]}</p></div>`};
+function place(){const b=$('#sheet');if(!b)return;const w=b.clientWidth,h=b.clientHeight,mn=Math.max(w/2400,h/1500);V.s=Math.min(1.6,Math.max(mn,V.s));V.x=Math.min(w/2/V.s+0,Math.max(0,V.x),2400-w/2/V.s)<w/2/V.s?w/2/V.s:Math.min(V.x,2400-w/2/V.s);V.y=V.y<h/2/V.s?h/2/V.s:Math.min(V.y,1500-h/2/V.s);const o=$('#world');o.style.transform=`translate(${w/2-V.x*V.s}px,${h/2-V.y*V.s}px) scale(${V.s})`;o.style.setProperty('--k',1/V.s*Math.min(1.15,Math.max(.86,.72+V.s*.42)));document.querySelectorAll('.pr').forEach(e=>e.style.visibility=V.s>mn*1.12?'':'hidden');document.querySelectorAll('#world .ds').forEach(e=>e.style.strokeDasharray=`${9/V.s} ${8/V.s}`)}
+{let P=new Map,d0=0,mv=0;const k=()=>+$('#ui').dataset.s;
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('#sheet')||e.target.closest('.zm,.close,.slip'))return;if(!P.size)mv=0;P.set(e.pointerId,[e.clientX,e.clientY]);d0=0;$('#sheet').classList.add('g')});
+document.addEventListener('pointermove',e=>{const a=P.get(e.pointerId);if(!a)return;const n=P.size,dx=e.clientX-a[0],dy=e.clientY-a[1];mv+=Math.abs(dx)+Math.abs(dy);a[0]=e.clientX;a[1]=e.clientY;if(mv<5)return;V.x-=dx/k()/V.s/n;V.y-=dy/k()/V.s/n;if(n===2){const [p,q]=[...P.values()],d=Math.hypot(p[0]-q[0],p[1]-q[1]);if(d0)V.s*=d/d0;d0=d}place()});
+for(const n of ['pointerup','pointercancel'])document.addEventListener(n,e=>{P.delete(e.pointerId);d0=0;$('#sheet')&&!P.size&&$('#sheet').classList.remove('g')});
+document.addEventListener('click',e=>{if(mv>8&&e.target.closest('#world')){e.stopPropagation();mv=0}},true);
+document.addEventListener('wheel',e=>{const b=e.target.closest('#sheet');if(!b)return;e.preventDefault();const r=b.getBoundingClientRect(),ox=(e.clientX-r.left-r.width/2)/k(),oy=(e.clientY-r.top-r.height/2)/k(),o=V.s;V.s*=Math.exp(-e.deltaY*.0014);place();V.x+=ox/o-ox/V.s;V.y+=oy/o-oy/V.s;place()},{passive:false})}
+function show(){$('#ui').innerHTML=`<section class="scr ${t} ${scr}">${S[t][scr]()}</section>`;$('#bg').style.backgroundImage=`url(${BG[scr==='atlas'?'store':scr]})`;$('#bg').style.filter=scr==='store'||scr==='atlas'?'brightness(.55) saturate(.8) blur(3px)':'';if(scr==='atlas'){if(!V)V={x:1010,y:820,s:0};place()}}
+function fit(){const s=Math.min(innerWidth/900,innerHeight/(innerHeight<520?432:560)),u=$('#ui');u.style.transform=`scale(${s})`;u.dataset.s=s;u.style.width=innerWidth/s+'px';u.style.height=innerHeight/s+'px';V&&place()}addEventListener('resize',fit);
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(d.z){V.s*=+d.z;place();return}if(d.p!=null){pl=+d.p;const q=AT.P[PL[pl][0]];V.x+=(q[0]-V.x)*.35;V.y+=(q[1]-V.y)*.35}if(d.i)sel=+d.i;if(d.m)ms=+d.m;if(d.go)scr=d.go;show()});
+addEventListener('keydown',e=>{if(e.key==='Escape')scr=scr==='drive'?'title':'drive';else if(scr==='title'&&/Arrow(Up|Down)/.test(e.key))ms=(ms+(e.key==='ArrowUp'?3:1))%4;else if(scr==='title'&&e.key==='Enter'&&!document.activeElement.dataset.m)scr=M[ms][1]||scr;else if(e.key==='m'||e.key==='M')scr=scr==='atlas'?'drive':'atlas';else if(e.key==='Tab'&&(scr==='drive'||scr==='store')){e.preventDefault();scr=scr==='store'?'drive':'store'}else return;show()});
+fit();show()
+</script></html>
