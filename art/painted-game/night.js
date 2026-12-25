@@ -58,7 +58,7 @@ function niScene(){
   for(const y of [9.2,10.3])for(const x of [-1,1])rod(g,chrome,[7,y,-4.2],[7+x*1.2,y+.1,-4.2],.02,5);const p=group(g,10.4,2.7,0);p.rotation.x=-.5;box(p,0x24344e,0,.45,0,2.6,.05,1.5);for(let i=0;i<5;i++)box(p,0x8fa2b8,-1.04+i*.52,.48,0,.02,.01,1.5)
   const l=mesh(top,ball,new T.MeshBasicMaterial({color:0xffc46a,fog:false}),7,11.75,-4.2);l.scale.setScalar(.17);NI.lantern=l;l.castShadow=false
   for(const [y,w] of [[.9,.7],[1.35,.7]])rounded(g,paint(0,0x596a70),11.7,y,-.9,.55,.40,w,.02);for(let i=0;i<5;i++)box(g,[0x9ddc9a,0xffc46a][i%2],11.41,1.35,-1.15+i*.11,.02,.03,.04);solid(11.7,-.9,.6,.8,.05);box(g,wood,11.4,.75,1.0,.9,.06,1.0);solid(11.4,1.0,.9,1.0,.02);cylinder(g,cream,11.4,.83,1.2,.045,.09)
-  look(9.6,.2,'看看里面','机器在自己转。广播是录音，一遍一遍地放。没有人。','值班本停在三天前：「停电。备用电源自己接上了，我回家看看。」墙上有张线路图，一共七座台。')})
+  look(9.6,.2,'看看里面','机器在自己转。广播是录音，一遍一遍地放。没有人。','值班本停在停电那晚：「备用电源自己接上了，我回家看看。」墙上有张线路图，一共七座台。')})
  // signs along the way
  const s=group(scene);for(const [t,x,text] of [[1235,6.4,'旧风塔　封路　←']]){const g=group(s,nrX(t),0,-t);g.rotation.y=niYaw(t);niBoard(g,text,x,0)}batch(s)
  // the light in the hills and the rain that comes in through a broken window
@@ -183,7 +183,7 @@ function niCard(){
  niPage('第三天，夜里',[[null,NI.shed?'天黑前赶到了水文站，车停在棚下。':'没赶到水文站，在路边过的夜。差 '+niFar(NI.SHED-NI.at)+'。'],[fixed||NI.shed,fixed?'窗封好了，一滴没漏。':NI.shed?'窗还是破的，幸好有棚。':'窗没封，后排全湿了。'],[NI.lamp,NI.lamp?'有灯，车厢像个房间。':'没有灯，黑了一整夜。'],[built.heater,NI.heat?'暖风开了一夜。':built.heater?'装了暖风机，没开。':'没有暖风。车里 '+Math.round(mix(3,22,NI.warm/100))+' 度。'],[NI.bed,NI.bed?'躺平了睡的。':'蜷在座位上，腿是麻的。'],NI.radio===2?[true,'收音机修好了。能听，不能说。']:[null,'水文站还没到，先往前开。']],[['继续上路',niGo],['重新过这一晚',niAgain]])
 }
 function niGo(){niTo('after');mode='drive';stopped=true;NI.halt=0;buttons();say(NI.radio===2?'往北，'+niFar(NI.LAST-d)+'。去看看是谁在放广播。':'水文站就在前面，'+niFar(NI.SHED-d)+'。',6);saveCamp()}
-function niEnd(){niPage('第四天',[[null,'广播是录音。台里没有人。'],[null,'值班的人三天前回家了，灯是自己亮着的。'],[null,'墙上的线路图画了七座台。我把它们描进了图册。'],[null,'下一座在河那边。不知道亮没亮，我想去看看。']],[['再待一会儿',()=>{}],['重新开始',niAgain]])}
+function niEnd(){niPage('第四天',[[null,'广播是录音。台里没有人。'],[null,'值班的人那晚就回家了，灯是自己亮着的。'],[null,'墙上的线路图画了七座台。我把它们描进了图册。'],[null,'下一座在河那边。不知道亮没亮，我想去看看。']],[['再待一会儿',()=>{}],['重新开始',niAgain]])}
 // menus, sleep and pages stop the world; the picture keeps its last frame
 {const f=drive,w=walk;drive=dt=>{if(document.body.classList.contains('nicard')){speed=0;return}f(dt)};walk=dt=>{if(document.body.classList.contains('nicard'))return;w(dt);if(niOn()&&leg>0&&!fixed&&!(filmFound&&tapeFound)&&!$('prompt').hidden&&/破损/.test($('prompt').textContent))action('E　坐回驾驶位',seat)}}
 {const u=underRoof;const b=begin;begin=()=>{b();if(niOn()){journeyMinutes=NI.START;niTo('road');NI.halt=0;NI.radio=0;NI.line={}}}}
