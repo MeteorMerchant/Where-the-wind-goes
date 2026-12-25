@@ -39,3 +39,13 @@
 @media(max-aspect-ratio:1/1){#skFilm video{object-fit:contain}}
 #skFilm p{position:absolute;left:0;right:0;bottom:10%;margin:0;text-align:center;font-size:clamp(20px,2.2vw,36px);color:#fbf5e6;text-shadow:0 0 4px #121a2a,0 1px 3px #121a2a,0 0 14px #121a2a}#skFilm.out p{bottom:46%}
 #skFilm button{position:absolute;right:max(14px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top));min-height:42px;padding:6px 18px;background:#f3ebd6e6;color:#2b303c;border:0;border-radius:4px 7px 3px 6px;font-size:18px}
+/* the first night */
+#niFade{position:fixed;inset:0;z-index:28;background:#07090f;opacity:0;pointer-events:none;transition:opacity 1.4s;display:grid;place-items:center;font-family:Hand;color:#e9e2d0;font-size:clamp(20px,2.2vw,34px)}#niFade.on{opacity:1;pointer-events:auto}
+#niFrost{position:fixed;inset:0;z-index:3;pointer-events:none;opacity:0;transition:opacity 1.5s;background:radial-gradient(ellipse at center,#0000 52%,#bcd4ea55 86%,#dcebf7aa 100%)}
+#niCard{position:fixed;inset:0;z-index:32;display:grid;place-items:center;background:#0b0e1666;font-family:Hand;color:#2b303c}#niCard[hidden]{display:none}
+#niCard>div{background:#f1ebd9;width:min(620px,92vw);max-height:94dvh;overflow:auto;box-sizing:border-box;padding:22px 34px 20px;box-shadow:0 14px 40px #000a;border-radius:3px;transform:rotate(-.6deg)}
+#niCard h2{margin:0 0 10px;font:400 clamp(28px,3.2vw,44px)/1.2 Hand;border-bottom:3px solid #c9433c;display:inline-block;border-radius:0 0 40% 10%/0 0 6px 4px}
+#niCard ul{list-style:none;margin:0;padding:0;font-size:clamp(17px,1.6vw,23px);line-height:1.62}#niCard li.ok::before{content:"✓ ";color:#3f7a53}#niCard li.no::before{content:"× ";color:#c9433c}
+#niCard nav{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}#niCard button{font:20px Hand;min-height:44px;padding:6px 20px;border:0;border-radius:4px 7px 3px 6px;background:#e2d8bd;color:#2b303c}#niCard button:first-child{background:#f2c33f}
+.nicard :is(#pad,#stick,#prompt,#action,#tools,#traveller,#msg,.cabinHotspot,#resetLook,#zoom){visibility:hidden}
+@media(max-height:460px){#niCard>div{padding:10px 24px}#niCard ul{font-size:16px;line-height:1.42}#niCard h2{font-size:25px;margin-bottom:4px}#niCard nav{margin-top:7px}#niCard button{min-height:38px;font-size:17px}}
