@@ -14,7 +14,7 @@ game='\n'.join(rd(d+n+'.js')for n in names);game=re.sub(r'const FA_ART=\{glb:"[^
 gh=rd(here+'/../valley/glass-hud.js').split('{const r0=vlRender')[0].replace('.04*12000./(12000.-texture2D(z,gl_FragCoord.xy/res).r*(12000.-.04))','.025*800./(800.-texture2D(z,gl_FragCoord.xy/res).r*(800.-.025))')
 assert '.025*800.' in gh
 atlas=json.load(open(here+'/../ui-notebook/atlas.json'));atlas['img']=b64(open(here+'/../ui-notebook/atlas.webp','rb').read(),'image/webp')
-skin=rd(here+'/skin.js');text=re.sub(r'"[A-Za-z0-9+/=]{400,}"','',game)+re.sub(r'base64,[A-Za-z0-9+/=]+','',page)+skin+gh
+skin=rd(here+'/skin.js')+'\n'+rd(here+'/motion.js')+'\n'+rd(here+'/opening.js');text=re.sub(r'"[A-Za-z0-9+/=]{400,}"','',game)+re.sub(r'base64,[A-Za-z0-9+/=]+','',page)+skin+gh
 C=set(c for c in text if '\u2e80'<=c<='\uffef' or c in '·…—“”‘’°×→←↑↓▶◀●┄↗')|set(map(chr,range(32,127)))
 def faces(pat,chars):
     left=set(chars);o=[]
