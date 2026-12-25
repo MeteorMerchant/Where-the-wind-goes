@@ -68,7 +68,7 @@ function pnStart(){
  ],()=>{CG.root.forEach(o=>o.visible=false);PN.step='box';say('今天，正好二十。',4)})
 }
 function pnLetter(){
- PN.step='letter';keys={};releasePad();const c=document.getElementById('niCard');niPage('给你的',[[null,'钥匙是车的。车里那套辅助系统，我装了十一年，全世界就这一套。'],[null,'别人眼里的废品，它看得出还能做什么。剩下的，靠你的手。'],[null,'本子是空的。路上看见什么，就画什么，记什么。'],[null,'先照单子把车装满，出去走一趟。—— 爷爷']],[['收好本子，去装车',()=>{PN.step='load';PN.bk.visible=PN.key.visible=false;pnList();say('罐头、水、药……这单子列得，像要走很久。',5)}]])
+ PN.step='letter';keys={};releasePad();const c=document.getElementById('niCard');niPage('给你的',[[null,'钥匙是车的。车里那套辅助系统，是我一个件一个件焊出来的，用了十一年，全世界就这一套。'],[null,'别人眼里的废品，它看得出还能做什么。剩下的，靠你的手。'],[null,'本子是空的。路上看见什么，就画什么，记什么。'],[null,'先照单子把车装满，出去走一趟。—— 爷爷']],[['收好本子，去装车',()=>{PN.step='load';PN.bk.visible=PN.key.visible=false;pnList();say('罐头、水、药……这单子列得，像要走很久。',5)}]])
 }
 function pnList(){const e=document.getElementById('pnList');e.hidden=PN.step!=='load';e.innerHTML='<b>爷爷的单子</b>';for(const q of PN.items){const s=document.createElement('span');s.textContent=q.name;if(q.done())s.className='x';e.append(s)}}
 {const e=document.createElement('div');e.id='pnList';e.hidden=true;document.body.append(e)}
