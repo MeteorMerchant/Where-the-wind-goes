@@ -49,3 +49,14 @@
 #niCard nav{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}#niCard button{font:20px Hand;min-height:44px;padding:6px 20px;border:0;border-radius:4px 7px 3px 6px;background:#e2d8bd;color:#2b303c}#niCard button:first-child{background:#f2c33f}
 .nicard :is(#pad,#stick,#prompt,#action,#tools,#traveller,#msg,.cabinHotspot,#resetLook,#zoom){visibility:hidden}
 @media(max-height:460px){#niCard>div{padding:10px 24px}#niCard ul{font-size:16px;line-height:1.42}#niCard h2{font-size:25px;margin-bottom:4px}#niCard nav{margin-top:7px}#niCard button{min-height:38px;font-size:17px}}
+/* sharp canvas, guidance, quiet driving */
+#world{image-rendering:auto}
+#gd{position:fixed;inset:0;z-index:1;pointer-events:none;font-family:Hand;overflow:hidden}#gd>div{position:absolute;left:0;top:0;width:0;height:0;text-align:center;color:#fff6de;text-shadow:0 0 4px #121a2a,0 1px 3px #121a2a,0 0 12px #121a2a}#gd>div[hidden]{display:none}
+#gd b,#gd span{position:absolute;left:0;transform:translateX(-50%);white-space:nowrap;font-weight:400}#gd b{bottom:27px;font-size:clamp(18px,1.75vw,28px)}#gd span{bottom:9px;font-size:clamp(14px,1.25vw,20px);color:#ffdf9c}#gd i{position:absolute;left:-5px;bottom:-4px;width:10px;height:10px;background:#f2c33f;border:2px solid #2b303c;transform:rotate(45deg);box-sizing:border-box}
+#gd .here b{color:#ffd35c}#gd .item b{bottom:22px;font-size:clamp(17px,1.5vw,24px)}#gd .item span{bottom:7px}#gd .near b{color:#ffd35c;font-size:clamp(17px,1.5vw,25px)}#gd .edge i{display:none}#gd .r :is(b,span){transform:translateX(-100%)}#gd .l :is(b,span){transform:none}
+.skquiet :is(#tools,#action,#prompt,#resetLook,#zoom,#traveller,#nav,#help,#vitals,#patch,#radioHotspot,.cabinHotspot,#pad button){opacity:0!important;transition:opacity .7s}.skquiet :is(#tools,#action,#prompt,#resetLook,#zoom,#patch,.cabinHotspot){pointer-events:none!important}
+body:not(.skquiet) :is(#tools,#action,#prompt,#resetLook,#zoom,#traveller,#pad button){transition:opacity .25s}
+.sk:not(.skopen) #skAuto,.touch.sk:not(.skopen) #menu{display:none}
+.touch.sk:not(.skopen) #action{display:none}.touch.sk:not(.sklook) #resetLook,.touch.sk:not(.skopen):not(.skweak) #traveller{display:none}.touch.sk[data-mode=rear] #action{display:flex}
+.touch.sk.skopen #tools{max-width:62vw;justify-content:flex-end}
+.prMap{position:absolute;inset:0;width:100%;height:100%}

@@ -83,7 +83,7 @@ function cgDraw(dt){ // the world camera is borrowed for one frame, everything f
  for(const o of hid)o.visible=false;for(const o of shown)o.visible=true;for(const o of CG.root)o.visible=!!s.pose;if(CG.cup)CG.cup.o.visible=false
  if(W07.ok&&s.open!==undefined)W07.pose({explode:0,doors:{Tailgate:s.open}});s.pose?.(c.clock,u);s.keep?.()
  const [e,a,f]=s.cam(u),P=cam.position.clone(),Q=cam.quaternion.clone(),F=cam.fov;cam.position.copy(wagon.localToWorld(V(...e)));cam.lookAt(wagon.localToWorld(V(...a)));cam.fov=cam.aspect<1?min(95,f*1.5):f;cam.updateProjectionMatrix();scene.userData.sky.position.copy(cam.position);sun.target.position.copy(cam.position);sun.position.copy(cam.position).add(sunOffset())
- CG.base();hid.forEach((o,i)=>o.visible=was[i]);shown.forEach((o,i)=>o.visible=w2[i]);cam.position.copy(P);cam.quaternion.copy(Q);cam.fov=F;cam.updateProjectionMatrix();return true
+ s.late?.(c.t,u);CG.base();hid.forEach((o,i)=>o.visible=was[i]);shown.forEach((o,i)=>o.visible=w2[i]);cam.position.copy(P);cam.quaternion.copy(Q);cam.fov=F;cam.updateProjectionMatrix();return true
 }
 CG.base=paintFrame
 paintFrame=function(){const now=performance.now(),c=CG.on;if(!c||workshopOpen){CG.base();return}const dt=CG.step??min(.1,(now-c.last)/1000);c.last=now;if(!cgDraw(dt))CG.base()}

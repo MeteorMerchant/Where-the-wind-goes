@@ -2,7 +2,7 @@
    what was found and fitted decides the night, and a light far off gives a reason to drive on.
    phase: road (as before) > race > hit > night > sleep > dawn > after > end */
 const NI_KEY="wind-road-first-night-1"
-const NI={phase:'road',f:-1e4,v:13.5,t:0,still:0,flash:0,next:5,halt:0,built:0,lit:0,answer:0,said:0,look:{},groups:[],roofs:[],START:810,SHED:3290,LAST:4060,line:{}}
+const NI={phase:'road',f:-1e4,v:12.6,t:0,still:0,flash:0,next:5,halt:0,built:0,lit:0,answer:0,said:0,look:{},groups:[],roofs:[],START:810,SHED:3290,LAST:4060,line:{}}
 const niOn=()=>!campSample&&!routeSample,niIs=(...p)=>niOn()&&p.includes(NI.phase),niGap=()=>d-NI.f,niShed=()=>underRoof(wagon.position.x,wagon.position.z)
 const NI_STOPS=[{d:905,name:'翻倒的货车',len:13,wide:17,side:1},{d:1650,name:'旧加油站',len:17,wide:22,side:1},{d:2400,name:'弃营',len:13,wide:19,side:1},{d:3290,name:'水文站',len:17,wide:19,side:1},{d:4060,name:'有光的路口',len:9,wide:12,side:1}]
 NR.stops.push(...NI_STOPS)
@@ -56,7 +56,7 @@ function niScene(){
   rod(g,wood,[7.6,0,0],[7.6,3.1,0],.07);rod(g,wood,[7.6,2.9,0],[6.8,3.0,0],.045);rounded(g,black,6.85,2.62,0,.20,.34,.20,.03);const l=mesh(top,ball,new T.MeshBasicMaterial({color:0xffd58a,fog:false}),6.85,2.62,0);l.scale.setScalar(.12);NI.lantern=l;l.castShadow=false
   box(g,wood,7.9,.45,1.2,.6,.9,.5);solid(7.9,1.2,.6,.5,.05);cylinder(g,cream,7.85,.94,1.15,.05,.09);kit('stone_c',8.6,-2,{s:.6});look(7.4,1.3,'看看留下的纸条',()=>NI.answer?'「昨晚看见你的灯了。粥还热，自己盛。」':'「夜里亮了三次灯，没人应。万一有人路过：粥还热。」','「往北走，桥还在。我们在桥那头。」')})
  // signs along the way
- const s=group(scene);for(const [t,x,text] of [[1415,6.3,'加油站 200 米'],[1235,6.4,'旧风塔　封路　←'],[3060,6.3,'水文站 200 米']]){const g=group(s,nrX(t),0,-t);g.rotation.y=niYaw(t);niBoard(g,text,x,0)}batch(s)
+ const s=group(scene);for(const [t,x,text] of [[1235,6.4,'旧风塔　封路　←']]){const g=group(s,nrX(t),0,-t);g.rotation.y=niYaw(t);niBoard(g,text,x,0)}batch(s)
  // the light in the hills and the rain that comes in through a broken window
  const c=document.createElement('canvas');c.width=c.height=64;const q=c.getContext('2d'),r=q.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,'#fff6d8');r.addColorStop(.12,'#ffd98f');r.addColorStop(.35,'#ffb85a44');r.addColorStop(1,'#ffb85a00');q.fillStyle=r;q.fillRect(0,0,64,64)
  NI.star=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(c),transparent:true,depthWrite:false,fog:false,blending:T.AdditiveBlending,toneMapped:false}));NI.star.scale.set(11,11,1);NI.star.visible=false;scene.add(NI.star)
@@ -83,21 +83,18 @@ shelterGoal=(o=>()=>{if(!niOn()||leg===0)return o();const p=mode==='walk'?walkPo
  if(!niOn()||NI.phase==='road'&&leg>0)return f0(age)
  const W=(key,o)=>({...climate[key],key,next:'',remaining:0,...o}),g=niGap()
  if(NI.phase==='road')return W('calm',{label:'云隙',next:'西面天边发暗',remaining:900,cloud:.30,wind:.22})
- if(NI.phase==='race'){const n=clamp(1-g/1500),r=ease((130-g)/150);return W(g<130?'shower':'building',{label:'云墙接近',next:'云墙在身后 '+niFar(g),remaining:g/NI.v,rain:.55*r,hail:0,cloud:mix(.34,.80,n),wind:mix(.3,.85,n)})}
+ if(NI.phase==='race'){const n=clamp(1-g/1500),r=.15+.65*Math.exp(-max(0,g)/420);return W(g<130?'shower':'building',{label:'云墙接近',next:'云墙在身后 '+niFar(g),remaining:g/NI.v,rain:NI.cg?.10:r,hail:.25*ease((60-g)/60),cloud:mix(.40,.80,n),wind:mix(.3,.85,n)})}
  if(NI.phase==='hit'){const h=ease(NI.t/6)*(1-ease((NI.t-50)/14));return W(h>.3?'hail':'downpour',{next:'找个能停的地方',remaining:600,rain:.90,hail:.93*h,cloud:1,wind:1})}
  if(niIs('night','sleep'))return W('downpour',{next:'天亮前不会停',remaining:600,rain:mix(.94,.62,ease((NI.t-60)/80)),cloud:1,wind:.75})
  return W('calm',{label:'雨后放晴',next:'路上还有积水',remaining:900,cloud:.20,wind:.12})}}
 const niFar=x=>x>950?(x/1000).toFixed(1)+' 公里':max(0,Math.round(x/10)*10)+' 米'
-{const i0=initWeatherSky;initWeatherSky=()=>{i0();frontSky.wall={value:0};frontSky.bolt={value:0};const m=scene.userData.sky.material;m.fragmentShader=m.fragmentShader.replace('uniform float t,','uniform float wall,bolt,t,').replace(' color=mix(vec3(.025,.045,.105)',`
- if(wall>.001){float bz=r.z/max(length(r.xz),.001),W=smoothstep(.80,1.,wall);
-  vec2 q=vec2(az*13.+.3,r.y*2.3);vec2 fl=vec2(t*.0012,-t*.0018);float b1=texture2D(noiseTex,q*.55+fl).r,b2=texture2D(noiseTex,q*1.5-fl).r,b3=texture2D(noiseTex,q*4.+fl*2.).r;
-  float bil=1.-abs(b1*2.-1.)*.9;float hgt=bil*.50+b2*.34+b3*.16;
-  float top=(mix(.13,.30,wall)+W*1.5)*smoothstep(mix(-.25,-1.5,W),.75,bz)+(hgt-.55)*mix(.30,.50,wall)*smoothstep(-.3,.4,bz+W*2.);
-  float dp=top-r.y,m=smoothstep(0.,.018,dp)*smoothstep(mix(-.32,-1.5,W),mix(.02,-1.,W),bz);
-  float up=texture2D(noiseTex,q*1.5-fl+vec2(.012,.045)).r-b2+(texture2D(noiseTex,q*4.+fl*2.+vec2(.02,.06)).r-b3)*.5;
-  float lit=clamp(.42-up*2.6,0.,1.)*smoothstep(.15,.0,dp);vec3 k=mix(vec3(.045,.065,.115),vec3(.17,.215,.30),smoothstep(.25,.8,b2*.7+b3*.3-up*.8));k=mix(k,vec3(.92,.76,.62),lit*(1.-W)*.8);
-  float veil=smoothstep(.13,.0,r.y),st=texture2D(noiseTex,vec2(az*30.+r.y*1.5,.3+t*.01)).r;k=mix(k,vec3(.13,.175,.22)+st*.12,veil*.8);
-  k+=vec3(.75,.82,1.)*bolt*smoothstep(.45,.75,b1)*(.4+st);color=mix(color,k,m);}
+{const i0=initWeatherSky;initWeatherSky=()=>{i0();frontSky.wall={value:0};frontSky.bolt={value:0};{const i=$('skWall'),x=new T.Texture(i);x.colorSpace=T.SRGBColorSpace;x.anisotropy=4;x.needsUpdate=true;frontSky.wallTex={value:x}}const m=scene.userData.sky.material;m.fragmentShader=m.fragmentShader.replace('uniform float t,','uniform sampler2D wallTex;uniform float wall,bolt,t,').replace(' color=mix(vec3(.025,.045,.105)',`
+ if(wall>.001){ // the ray-marched front (art/storm-front): near means larger, higher and darker
+  float zoom=mix(.50,1.30,wall*wall),wa=atan(r.x,r.z)/3.49066/zoom,we=(asin(clamp(r.y,-1.,1.))*57.2958/zoom+1.6)/54.;vec2 q=vec2(wa*3.,we*1.4);
+  float s1=texture2D(noiseTex,q+vec2(t*.0016,-t*.0030)).r,s2=texture2D(noiseTex,q*2.3+vec2(-t*.0022,-t*.0050)).r;vec2 mv=(vec2(s1,s2)-.5)*vec2(.010,.030)*smoothstep(.04,.22,we);
+  vec4 c4=texture2D(wallTex,clamp(vec2(.5+wa,we)+mv,vec2(.002),vec2(.998)));float m=c4.a*smoothstep(.5,.40,abs(wa));vec3 k=c4.rgb*mix(vec3(1.08,1.02,.98),vec3(.40,.47,.57),smoothstep(.05,.9,wall));
+  {float fl=smoothstep(.135,.075,we)*smoothstep(.5,.40,abs(wa));k=mix(vec3(.055,.080,.105),k,c4.a);m=max(m,fl*.96);}float low=smoothstep(.16,.0,we),sh=texture2D(noiseTex,vec2(wa*22.+we*1.2,.2+t*.006)).r;k*=1.-low*(.25+.55*smoothstep(.45,.70,sh))*(.4+.6*wall); // shafts of hail under the shelf
+  k=mix(k,vec3(.42,.50,.58),(1.-wall)*.22);float cell=texture2D(noiseTex,vec2(wa*2.2+floor(t*.31)*.37,we*1.5)).r;k+=vec3(.80,.86,1.)*bolt*smoothstep(.50,.72,cell)*(.35+c4.rgb.g*1.4);color=mix(color,k,m);}
  color+=vec3(.5,.56,.7)*bolt*.35*storm;
  color=mix(vec3(.025,.045,.105)`)}}
 // ---------- time, front, damage and the night, once per frame with the game's own weather step
@@ -105,7 +102,7 @@ const niFar=x=>x>950?(x/1000).toFixed(1)+' 公里':max(0,Math.round(x/10)*10)+' 
  if(!niOn()||mode==='cover'||!NI.ready){if(frontSky?.wall)frontSky.wall.value=0;return a0(dt,w)}
  const j0=journeyMinutes;niTick(dt);let j=journeyMinutes!==j0?journeyMinutes:j0
  if(NI.phase==='race')j+=dt*clamp((1124-j)/max(20,niGap()/NI.v),.2,3);else if(NI.phase==='hit')j+=dt*.3;else if(NI.phase==='night')j+=dt*1.6;else if(niIs('dawn'))j+=0;else j+=dt*.75
- journeyMinutes=j-dt*.75;a0(dt,w);frontSky.wall.value=NI.phase==='race'?clamp(1-(niGap()-40)/1750)*.9+.06:0
+ journeyMinutes=j-dt*.75;a0(dt,w);frontSky.wall.value=NI.phase==='race'?clamp(1-(niGap()-40)/1750)*.9+.10:NI.phase==='hit'?1-ease(NI.t/7):0;if(NI.phase==='race')scene.fog.density=mix(.0056,.0125,clamp(1-niGap()/1100))
  if(NI.phase==='race'){const n=clamp(1-niGap()/900);scene.fog.color.lerp(new T.Color(0x5b6a7c),n*.55*daylightAt());sun.intensity*=1-.45*n}
  if(niIs('night','hit')){hemi.intensity+=2.4*NI.flash;sun.intensity+=1.6*NI.flash}
  if(niIs('dawn','after','end')){scene.fog.color.lerp(new T.Color(0xd9b7a0),.42*(1-clamp((journeyMinutes-1822)/120)));scene.fog.density=.0066}
@@ -114,17 +111,17 @@ function niSay(k,text,s=5.5){if(NI.line[k])return false;NI.line[k]=1;say(text,s)
 function niTick(dt){
  dt=min(dt,.5);NI.t+=dt;const p=NI.phase,parked=speed<.18,inCar=mode!=='walk'
  for(const [g,t] of NI.groups)g.visible=abs(t-(mode==='walk'?-walkPos.z:d))<430
- if(p==='road'){if(leg===1&&d>205){niTo('race');NI.f=d-1500;NI.built=Object.values(built).filter(Boolean).length;niSay('front','后视镜里，云墙又起来了。它顺着路往这边走。',6)}}
- if(p==='race'){const b=Object.values(built).filter(Boolean).length,at=d>=NI.SHED-1;if(b>NI.built){NI.f+=NI.v*16*(b-NI.built);NI.built=b}NI.f=max(NI.f+dt*(at&&parked?80:NI.v),d-1750);const g=niGap()
-  if(g<800)niSay('w1','云墙离得近了。空气里有土腥味。',4.5);if(g<350)niSay('w2',mode==='walk'?'风停了。要来了，快回车上。':'风停了。要来了。',4.5)
+ if(p==='road'){if(leg===1&&d>205){niTo('race');NI.f=d-1500;NI.built=Object.values(built).filter(Boolean).length;stReveal()}}
+ if(p==='race'&&NI.cg)NI.f=d-1500;else if(p==='race'){const b=Object.values(built).filter(Boolean).length,at=d>=NI.SHED-1;if(b>NI.built){NI.f+=NI.v*16*(b-NI.built);NI.built=b}NI.f=max(NI.f+dt*(at&&parked?80:NI.v),d-1750);const g=niGap()
+  if(g<800)niSay('w1','雨大起来了。它离得更近了。',4.5);if(g<350)niSay('w2',mode==='walk'?'风停了。要来了，快回车上。':'风停了。要来了。',4.5)
   for(const s of NI_STOPS.slice(0,3))if(s.d-d<230&&s.d>d&&mode==='drive')niSay('s'+s.d,'前面有'+s.name+'。停不停？',4.5)
-  if(g<=0){niTo('hit');NI.f=d;niThunder(.2);say(mode==='walk'?'追上来了。先回车里！':underRoof(wagon.position.x,wagon.position.z)?'它到了。棚顶一下子响成一片。':'追上来了。找个能停的地方。',5)}}
+  if(g<=0){niTo('hit');NI.f=d;NI.flash=1;stBolt();niThunder(.2);say(mode==='walk'?'追上来了。先回车里！':underRoof(wagon.position.x,wagon.position.z)?'它到了。棚顶一下子响成一片。':'追上来了。找个能停的地方。',5)}}
  if(p==='hit'){
   if(NI.t>62&&!NI.halt&&!parked&&NI.SHED-d>60){NI.halt=d+16;say('水漫过路面了，再开就要冲下去。今晚只能停在这儿。',6)}
   NI.still=parked&&inCar&&!transfer&&!busy&&!workshopOpen&&!keys.w&&!keys.arrowup?NI.still+dt:0;if(NI.still>2&&NI.t>7)niSay('stay','就停在这儿吧。松开油门，等天亮。',4);if(NI.still>6.5&&NI.t>10)niNight()
   if(mode==='walk'&&!shelterState().covered){warmth=max(8,warmth-dt*.6);if(NI.t>18)niSay('in','再淋下去要出事了。回车里。',5)}}
  if(p==='night')niNightTick(dt)
- if(niIs('hit','night')){NI.next-=dt;if(NI.next<0){NI.next=3.5+Math.random()*8;NI.flash=.55+.45*Math.random();niThunder(.5+Math.random()*2.2)}}NI.flash=NI.flash>.02?NI.flash*Math.exp(-dt*(6+4*sin(clock*60))):0
+ if(niIs('hit','night')){NI.next-=dt;if(NI.next<0){NI.next=3.5+Math.random()*8;NI.flash=.55+.45*Math.random();niThunder(.5+Math.random()*2.2);if(Math.random()<.6)stBolt()}}else if(p==='race'&&!NI.cg){NI.next-=dt;if(NI.next<0){const g=niGap();NI.next=5+Math.random()*9;NI.flash=.45+.5*Math.random();if(Math.random()<.5)stBolt();niThunder(1+g/340)}}NI.flash=NI.flash>.02?NI.flash*Math.exp(-dt*(6+4*sin(clock*60))):0
  if(niIs('after','end')){const s=NI.star,l=NI.lantern.getWorldPosition(V()),D=l.distanceTo(cam.position),k=max(1.1,min(D,420)*.030);s.visible=true;s.material.blending=T.NormalBlending;s.material.opacity=1;s.scale.set(k,k,1);s.position.copy(cam.position).add(l.sub(cam.position).multiplyScalar(min(1,420/D)));if(D>420)s.position.y+=2.5}
  if(p==='end'&&NI.fin&&NI.fin!==2){NI.fin=2;setTimeout(niEnd,5200)}
  // rain through the broken window

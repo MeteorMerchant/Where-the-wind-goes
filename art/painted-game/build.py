@@ -17,7 +17,7 @@ atlas=json.load(open(here+'/../ui-notebook/atlas.json'));atlas['img']=b64(open(h
 # the wreck modeller of art/valley, without the valley
 V1,V2=rd(here+'/../valley/valley.js'),rd(here+'/../valley/ruin.js');cut=lambda t,a,z:t[t.index(a):t.index(z,t.index(a))]
 ruin='const VL={dead:true}\n'+cut(V1,'function vlBuilder(){','const vlSolid')+cut(V1,'const vlAt=','\n')+'\n'+cut(V2,'function vlRnd','/* ').split('const VL_FLOOD')[0]+cut(V2,'const VL_BODY=','function vlJam(')
-skin=rd(here+'/skin.js')+'\n'+rd(here+'/motion.js')+'\n'+ruin+'\n'+rd(here+'/highway.js')+'\n'+rd(here+'/night.js')+'\n'+rd(here+'/opening.js');text=re.sub(r'"[A-Za-z0-9+/=]{400,}"','',game)+re.sub(r'base64,[A-Za-z0-9+/=]+','',page)+skin+gh
+skin=rd(here+'/skin.js')+'\n'+rd(here+'/motion.js')+'\n'+ruin+'\n'+rd(here+'/highway.js')+'\n'+rd(here+'/night.js')+'\n'+'\n'.join(rd(here+'/'+n+'.js')for n in('storm','prologue','guide','quiet'))+'\n'+rd(here+'/opening.js');text=re.sub(r'"[A-Za-z0-9+/=]{400,}"','',game)+re.sub(r'base64,[A-Za-z0-9+/=]+','',page)+skin+gh
 C=set(c for c in text if '\u2e80'<=c<='\uffef' or c in '·…—“”‘’°×→←↑↓▶◀●┄↗')|set(map(chr,range(32,127)))
 def faces(pat,chars):
     left=set(chars);o=[]
@@ -30,5 +30,6 @@ css=''.join('@font-face{font-family:Hand;font-display:swap;src:url(data:font/wof
 hc=set(re.sub(r'\s','','云隙云墙接近阵雨持续降雨冰雹雨势减弱雨雹间歇滞留雨带约还有分钟车内况避棚下已前方公里米挡空时升白草坡风口岔路旧风塔水文站外°%翻倒的货车旧加油弃营有光路口身后云墙大雨找地方停放晴'))|set(c for c in gh if ord(c)>127)|set(map(chr,range(32,127)))|set('↑↓←→')
 gf=[['GlassHUD',w,u,b]for w in(500,700)for u,b in faces('f_noto-sans-sc/package/files/*%d-normal.woff2'%w,hc)]
 page=page.replace('/*CONTROL*/',rd(d+'controls.css')).replace('</style>',css+rd(here+'/skin.css')+'</style>',1).replace('/*THREE*/','/*'+rd(d+'LICENSE')+'*/\n'+rd(d+'three.min.js'))
+page=page.replace('<div id="cover">','<img id="skWall" alt="" style="display:none" src="'+b64(open(here+'/../storm-front/wall.webp','rb').read(),'image/webp')+'"><div id="cover">',1).replace("$('atlas').decode()","$('atlas').decode()")
 page=page.replace('/*GAME*/',game+'\nconst GH_FONTS='+json.dumps(gf)+'\nconst SK_ATLAS='+json.dumps(atlas)+'\n'+gh+'\n'+skin)
 open(out,'w',encoding='utf8').write(page);print(len(page)>>20,'MB')

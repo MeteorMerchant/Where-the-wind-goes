@@ -15,7 +15,7 @@ const SK={scale:1,slow:0,t:0,ok:true}
   // eight directions, three rings: the calmest pair of neighbouring sectors wins, so colour lies down in patches with firm edges
   vec3 m[8];float v[8];float lx=0.,ly=0.;float R=r*k*mix(1.,.55,smoothstep(2.6,.5,d0));
   for(int i=0;i<8;i++){float a=float(i)*.7854;vec2 e=vec2(cos(a),sin(a));vec3 a1=C(q+e*px*R*.42),a2=C(q+(e+vec2(-e.y,e.x)*.32)*px*R*.75),a3=C(q+e*px*R*1.15);vec3 s=(c0+a1*1.3+a2+a3*.8)/4.1;m[i]=s;float l0=L(c0),l1=L(a1),l2=L(a2),l3=L(a3),l=L(s);v[i]=(l0-l)*(l0-l)+(l1-l)*(l1-l)+(l2-l)*(l2-l)+(l3-l)*(l3-l);lx+=e.x*l2;ly+=e.y*l2;}
-  vec3 o=vec3(0.);float W=0.;for(int i=0;i<8;i++){float b=1./(1.+pow(v[i]*900.,3.));o+=m[i]*b;W+=b;}vec3 c=o/W;
+  vec3 o=vec3(0.);float W=0.;for(int i=0;i<8;i++){float b=1./(1.+pow(v[i]*900.,3.));o+=m[i]*b;W+=b;}vec3 c=o/W;{vec3 e0=C(q+px*vec2(1.2,0.)*k),e1=C(q-px*vec2(1.2,0.)*k),e2=C(q+px*vec2(0.,1.2)*k),e3=C(q-px*vec2(0.,1.2)*k);vec3 hi=c0*4.-e0-e1-e2-e3;c=mix(c,c0,.22)+clamp(hi*.13,-.07,.07);}
   // light to paint: deep blue shade, warm lights, richer middle
   float l=L(c);c=mix(vec3(l),c,1.22);c=mix(c,c*c*(3.-2.*c),.42);l=L(c);c+=vec3(-.022,.006,.052)*(1.-smoothstep(.06,.60,l))+vec3(.036,.014,-.030)*smoothstep(.52,.95,l);c=mix(vec3(.050,.070,.125),vec3(1.,.98,.925),clamp(c,0.,1.));
   // hairs of the brush along the form, pigment drift
@@ -28,10 +28,10 @@ const SK={scale:1,slow:0,t:0,ok:true}
  const plain=paintFrame
  paintFrame=function(){
   if(detail===0){plain();skHud();return} // “像素” in the quality button keeps the old finish
-  const s=renderer.getDrawingBufferSize(new T.Vector2()),lim=(touch?1180:detail===1?1500:1920)*SK.scale,z=min(1,lim/max(s.x,s.y)),w=Math.round(s.x*z),h=Math.round(s.y*z),U=SK.mat.uniforms
+  const s=renderer.getDrawingBufferSize(new T.Vector2()),lim=(touch?1640:detail===1?1500:1920)*SK.scale,z=min(1,lim/max(s.x,s.y)),w=Math.round(s.x*z),h=Math.round(s.y*z),U=SK.mat.uniforms
   if(printTarget.width!==w||printTarget.height!==h){printTarget.setSize(w,h);format.set(1/w,1/h)}
   if(printTarget.texture.magFilter!==T.LinearFilter){printTarget.texture.magFilter=printTarget.texture.minFilter=T.LinearFilter;printTarget.dispose()}
-  renderer.setRenderTarget(printTarget);renderer.render(scene,cam);U.t.value=printTarget.texture;U.z.value=printTarget.depthTexture;U.px.value.set(1/w,1/h);U.k.value=max(.62,min(w,h)/900);U.r.value=detail===1?6.5:5
+  renderer.setRenderTarget(printTarget);renderer.render(scene,cam);U.t.value=printTarget.texture;U.z.value=printTarget.depthTexture;U.px.value.set(1/w,1/h);U.k.value=max(.62,min(w,h)/900);U.r.value=detail===1?6.5:touch?3.7:4.4
   renderer.setRenderTarget(null);renderer.render(SK.scene,SK.cam);skHud()
   // a slow device gets fewer pixels, never fewer controls
   const now=performance.now(),dt=now-SK.t;SK.t=now;if(dt<400){SK.slow=SK.slow*.97+(dt>38?.03:0);if(SK.slow>.75&&SK.scale>.5){SK.scale*=.85;SK.slow=0}}
