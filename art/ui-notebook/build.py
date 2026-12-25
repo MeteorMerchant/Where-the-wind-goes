@@ -1,4 +1,4 @@
-"""python3 build.py <out.html>. Fonts (all SIL OFL 1.1, npm @fontsource/*): Xiaolai SC, Noto Sans SC; cut to the characters used. FONTS=dir with unpacked packages."""
+"""python3 build.py <out.html>. Fonts (all SIL OFL 1.1, npm @fontsource/*): Xiaolai SC; cut to the characters used. FONTS=dir with unpacked packages."""
 import sys,base64,io,os,glob,re
 from PIL import Image
 from fontTools import subset
@@ -16,7 +16,7 @@ def face(name,pat,w):
         q=subset.Subsetter(subset.Options());q.populate(text=''.join(hit));q.subset(t);t.flavor='woff2';b=io.BytesIO();t.save(b);left-=hit
         out+='@font-face{font-family:%s;font-weight:%s;src:url(%s) format("woff2");unicode-range:%s}\n'%(name,w,b64(b.getvalue(),'font/woff2'),','.join('U+%X'%ord(c) for c in sorted(hit)))
     print(name,w,'missing',''.join(sorted(left)),len(out)>>10,'KB');return out
-F=face('Hand','f_xiaolai/package/files/*400-normal.woff2',400)+face('Print','f_noto-sans-sc/package/files/*500-normal.woff2',500)
+F=face('Hand','f_xiaolai/package/files/*400-normal.woff2',400)
 s=s.replace('@FONTS@',F)
 for k,n in dict(T='../ui-painted/bg_title.jpg',V='drive.jpg',H='../ui-painted/bg_rest.jpg').items():
     a=io.BytesIO();Image.open(n).convert('RGB').save(a,'WEBP',quality=84);s=s.replace("'@%s@'"%k,"'"+b64(a.getvalue(),'image/webp')+"'")

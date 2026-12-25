@@ -1,0 +1,27 @@
+.sk button,.sk #msg,.sk #prompt,.sk #nav,.sk dialog,.sk #dialog h2{font-family:Hand,"Microsoft YaHei",sans-serif}
+.sk #tools button,.sk #action button,.sk #resetLook,.sk #zoom,.sk #traveller,.sk #prompt,.sk #nav,.sk .cabinHotspot{background:#f3ebd6e6!important;color:#2b303c!important;border:0!important;border-radius:4px 7px 3px 6px!important;box-shadow:0 2px 5px #0d162466;letter-spacing:.02em;backdrop-filter:none;font-size:clamp(15px,1.05vw,20px)!important}
+.sk #tools button:hover,.sk #action button:hover{background:#f2c33f!important}.sk #nav span{color:#a83a34;font-family:inherit}
+.sk #msg{background:none!important;border:0;color:#fbf5e6;font-size:clamp(18px,1.5vw,27px)!important;text-shadow:0 0 4px #121a2a,0 1px 3px #121a2a,0 0 14px #121a2acc}
+.sk #skShop{background:#f2c33f!important}.sk #action #home{display:none}
+.sk:not(.skopen) :is(#quality,#instrument,#cargoOpen,#full,#sound){display:none}.sk[data-mode=walk] #skShop{display:none}
+.sk #cover article:not(.all) :is(#sampleHome,#sampleCabin,#sampleEvening,#sampleRoute,#sampleArt,#coverStudio){display:none}
+.sk #cover article button{font-family:inherit;margin:4px}.sk #cover article.all button{font-size:min(1.25vw,18px);padding:.55em 1em}.sk #cover #skTry{background:none;border-color:#fff8e566}
+.sk #dialog:has(#atlasView:not([hidden])){background:#efe6cf;color:#2b303c;border:0;width:min(1080px,94vw);max-width:94vw;display:none;box-shadow:0 14px 40px #0009}
+.sk #dialog[open]:has(#atlasView:not([hidden])){display:grid;grid-template-columns:minmax(0,1fr) minmax(150px,24%);grid-template-rows:auto auto auto 1fr auto auto auto auto;gap:4px 18px;padding:14px 18px}
+.sk #dialog:has(#atlasView:not([hidden])) #atlasView{grid-column:1;grid-row:1/9;width:auto;margin:0}.sk #dialog:has(#atlasView:not([hidden]))>:not(#atlasView):not([hidden]){grid-column:2;margin:0}
+.sk #dialog:has(#atlasView:not([hidden])) button{background:#fbf6e8;color:#2b303c;border:1px solid #2b303c55;margin:2px 0;padding:.45em .8em;min-height:38px;font-size:17px;width:100%}.sk #dialog:has(#atlasView:not([hidden])) #routeChoices button{background:#f2c33f}
+.sk #dialog:has(#atlasView:not([hidden])) #studioOpen,.sk #dialog:has(#atlasView:not([hidden])) #again{display:none}.sk #dialog #journal{font-size:17px!important;line-height:1.5}
+.skMap svg{display:block;width:100%;height:auto;max-height:78dvh;border-radius:2px;font-family:Hand}.skMap p{margin:6px 2px 0;font:19px/1.4 Hand}
+.touch.sk #tools button,.touch.sk #action button{min-height:36px;padding:6px 11px}
+.touch.sk #traveller{left:50%;transform:translateX(-50%);bottom:max(6px,env(safe-area-inset-bottom));min-height:30px;padding:4px 12px;font-size:14px!important;white-space:nowrap}
+.touch.sk[data-mode=drive] #radioHotspot{display:none!important}
+.touch.sk #pad button{width:68px!important;height:62px!important;background:#f3ebd6d9;color:#2b303c;border:0;border-radius:14px 18px 13px 17px;font-size:19px;box-shadow:0 2px 6px #0d162466}.touch.sk #pad button.down{background:#f2c33f;color:#2b303c}.touch.sk #pad [data-key=w]{color:#a83a34}
+.touch.sk #msg,.touch.sk.chasing #msg{bottom:88px;top:auto;max-width:56%;padding:0}
+@media(max-width:620px) and (orientation:portrait){.sk #dialog[open]:has(#atlasView:not([hidden])){display:block}.touch.sk #traveller{bottom:92px}.touch.sk #msg{bottom:150px;max-width:88%}.sk #cover article.all button{font-size:14px}}
+@media(max-height:460px){.sk #dialog:has(#atlasView:not([hidden])){padding:9px 12px}.sk #dialog #journal{font-size:14px!important}.sk #dialog:has(#atlasView:not([hidden])) button{min-height:34px;font-size:15px}.skMap p{font-size:15px;margin-top:2px}.skMap svg{max-height:74dvh}.sk #dialog #heading{font-size:20px}}
+.sk #dialog:has(#atlasView:not([hidden])) button{align-self:start}
+.touch.sk #pad [data-key=a],.touch.sk #pad [data-key=d]{font:26px/1 sans-serif}
+@media(min-width:760px) and (max-height:520px){.touch.sk:not(.skopen) #action{top:max(9px,env(safe-area-inset-top));right:calc(max(10px,env(safe-area-inset-right)) + 246px)}.touch.sk:not(.skopen) #tools button,.touch.sk:not(.skopen) #action button{padding:6px 9px;font-size:15px!important}}
+.touch.sk #shopExit{position:fixed;top:max(6px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));z-index:9;min-height:36px;padding:4px 14px;background:#f2c33f;color:#2b303c;border:0}
+@media(max-height:520px){.touch.sk .shopViews{top:50px}.touch.sk .shopHeader small{display:none}.touch.sk .shopHeader h2{font-size:20px;margin:0}}
+.touch.sk #prompt{bottom:calc(max(6px,env(safe-area-inset-bottom)) + 42px)}.sk #help{bottom:66px;font-family:Hand}
