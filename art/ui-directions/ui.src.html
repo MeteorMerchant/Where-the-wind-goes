@@ -1,0 +1,98 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>风过旷野 · 三种界面</title>
+<style>
+@FONTS@
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:#141821}
+body{user-select:none;-webkit-user-select:none;color:#f4ecd9}
+#bg,#shade{position:fixed;inset:0;background:center/cover}#bg{transition:filter .3s}
+#ui{position:absolute;left:0;top:0;transform-origin:0 0}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-align:left}button:focus-visible{outline:2px solid #f0bd4d;outline-offset:3px}
+.ico{display:block;width:100%;height:100%;overflow:visible}.ico path{fill:none;stroke-linecap:round;stroke-linejoin:round}
+svg.def{position:absolute;width:0;height:0}
+.scr{position:absolute;inset:0}.drive{background:linear-gradient(180deg,#121a2ab8,#121a2a00 25%),linear-gradient(0deg,#121a2a90,#121a2a00 30%)}.det p,.dt p{text-wrap:pretty}
+/* ---------- A 她的工程本 ---------- */
+.A{font:17px/26px Hand,sans-serif}
+.A .chalk{color:#fbf5e6;text-shadow:0 0 4px #18202ecc,0 1px 2px #18202e,0 0 16px #18202e99}
+.A.title{background:radial-gradient(ellipse 330px 130px at 270px 90px,#121a2a90,#121a2a00),linear-gradient(90deg,#121a2aa8,#121a2a00 48%)}
+.A .name{position:absolute;left:54px;top:34px;transform:rotate(-2deg)}.A .name b{display:block;font:112px/112px Hand;letter-spacing:-6px;-webkit-text-stroke:2.6px #fbf5e6;filter:url(#w1)}
+.A .name svg{display:block;width:400px;height:14px;margin:2px 0 6px 6px;overflow:visible}.A .name span{font-size:20px;margin-left:8px}
+.A .menu{position:absolute;left:60px;bottom:30px}.A .menu button{display:block;height:42px;font-size:24px;line-height:42px;position:relative;padding:0 8px}
+.A .menu button svg{position:absolute;left:-14px;top:-5px;width:calc(100% + 28px);height:52px;display:none;overflow:visible}.A .menu .sel svg{display:block}
+.A .foot{position:absolute;right:30px;bottom:26px;text-align:right;font-size:18px}
+.A .spd{position:absolute;left:34px;bottom:22px;display:flex;align-items:flex-end;gap:20px}.A .spd b{font:74px/60px Hand;-webkit-text-stroke:1.4px #fbf5e6}.A .spd small{font-size:15px;margin-left:5px}
+.A .spd p{font-size:18px;line-height:25px}
+.A .warn{position:absolute;left:34px;top:22px;display:flex;gap:12px;align-items:center;font-size:18px}.A .warn .i{width:50px;height:50px}.A .warn b{display:block;font-size:23px;line-height:28px;font-weight:400}
+.A .i .l{stroke:currentColor;stroke-width:2.6}.A .i .s{stroke:currentColor;stroke-width:1.7;opacity:.8}.A .i .t,.A .i .f{display:none}.A .i{filter:url(#w2) drop-shadow(0 0 3px #18202e)}
+.sub{position:absolute;left:0;right:0;bottom:104px;text-align:center}
+.A .sub{font-size:22px}
+.A .keys{position:absolute;right:30px;bottom:22px;display:flex;gap:24px;text-align:center;font-size:16px;line-height:22px}.A .keys .i{width:42px;height:42px;margin:0 auto}
+.book{position:absolute;left:50%;top:50%;width:826px;height:416px;margin:-208px 0 0 -413px;background:url(@paper@) 0 0/100% 100%;color:#2c3440;transform:rotate(-.7deg);filter:drop-shadow(0 10px 18px #0a0e16aa)}
+.book h2{position:absolute;left:46px;top:22px;font:32px/40px Hand;-webkit-text-stroke:.7px #2c3440}
+.book .list{position:absolute;left:38px;top:76px;width:356px;display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+.book .list button{display:flex;align-items:center;height:42px;gap:7px;position:relative;padding-left:4px}.book .list .p{width:35px;height:35px;flex:none}.book .list em{font-style:normal;margin-left:auto;margin-right:12px;color:#9a3a2c}
+.book .list .sel::before{content:"";position:absolute;inset:5px 0 5px -2px;background:#e8bd4a;opacity:.62;border-radius:3px 9px 5px 12px;transform:rotate(-.6deg);mix-blend-mode:multiply}.book .list button>*{position:relative}
+.p{filter:url(#w2)}.p .f{display:none}.p .t{opacity:.62;transform:translate(1.6px,1.8px)}.p .l{stroke:#2c3440;stroke-width:2}.p .s{stroke:#2c3440;stroke-width:1.2;opacity:.75}
+.book .det{position:absolute;left:452px;top:34px;width:330px;height:350px}.book .det .p{width:158px;height:158px;margin:0 0 6px 74px}.book .det .p .l{stroke-width:1.3}.book .det .p .s{stroke-width:.8}
+.book .det h3{font:29px/36px Hand;-webkit-text-stroke:.6px #2c3440}.book .det h3 small{font-size:18px;color:#9a3a2c;margin-left:12px;-webkit-text-stroke:0}.book .det p{font-size:18px;line-height:28px;margin-top:4px}
+.book .act{position:absolute;left:0;bottom:-2px;display:flex;gap:26px;font-size:20px}.book .act button{min-height:40px;border-bottom:2.4px solid #9a3a2c;border-radius:0 0 40% 10%/0 0 5px 3px}.book .act .q{border-color:#2c344066}
+/* ---------- B 公路标识 ---------- */
+.B{font:700 16px/24px Sign,sans-serif}
+.sg{position:relative;filter:drop-shadow(0 3px 5px #0b101a99)}.sg::before{content:"";position:absolute;inset:0;border-radius:9px;background:var(--c) url(@bleach@) 0 0/100% 100%;background-blend-mode:multiply;box-shadow:inset 0 0 0 3px var(--c),inset 0 0 0 5px #f1ecdb;-webkit-mask:url(@wear@) 0 0/100% 100%;mask:url(@wear@) 0 0/100% 100%}.sg>*{position:relative}
+.gr{--c:#1f7059}.bl{--c:#2c6690}.ye{--c:#dca62c;color:#26241f}.ye::before{box-shadow:inset 0 0 0 3px var(--c),inset 0 0 0 5px #26241f}.wh{--c:#e9e2cc;color:#26302f}.rd{--c:#a93a2c}
+.B.title{background:radial-gradient(ellipse 360px 130px at 290px 90px,#121a2ab0,#121a2a00),linear-gradient(90deg,#121a2a96,#121a2a00 45%)}
+.B .name{position:absolute;left:52px;top:40px}.B .name b{display:block;font:900 100px/104px Sign;letter-spacing:4px;color:#f3ecd6;-webkit-mask:url(@wear2@) 0 0/100% 100%;mask:url(@wear2@) 0 0/100% 100%}.B .name span{display:block;margin:10px 0 0 6px;font-size:18px;letter-spacing:7px;text-shadow:0 1px 4px #121a2a}
+.B .menu{position:absolute;left:58px;bottom:32px;display:flex;flex-direction:column;gap:7px;align-items:flex-start}.B .menu button{height:42px;line-height:42px;padding:0 22px;font-size:19px;letter-spacing:2px;text-shadow:0 1px 4px #121a2a}.B .menu button.sel{padding-right:52px;text-shadow:none}.B .menu button.sel::after{content:"";position:absolute;right:20px;top:14px;width:12px;height:12px;border:solid #f1ecdb;border-width:4px 4px 0 0;transform:rotate(45deg)}
+.B .foot{position:absolute;right:30px;bottom:28px;text-align:right;text-shadow:0 1px 4px #121a2a}
+.B .spdb{position:absolute;left:28px;bottom:22px;display:flex;gap:10px;align-items:flex-end}.B .spdb .n{width:96px;height:78px;text-align:center;padding-top:9px}.B .spdb .n b{display:block;font:900 42px/40px Sign}.B .spdb .n small{font:700 12px/16px Sign}
+.B .spdb .m{height:78px;padding:15px 20px;display:grid;grid-template-columns:auto 96px auto;gap:0 10px;line-height:24px;font-size:15px}.B .seg{align-self:center;height:9px;background:repeating-linear-gradient(90deg,#26302f 0 7px,transparent 7px 10px)}.B .seg.e{opacity:.2}.B .sgw{position:relative;align-self:center;height:9px}.B .sgw .seg{position:absolute;inset:0}
+.B .warn{position:absolute;left:28px;top:20px;display:flex;gap:10px}.B .warn .ye{padding:9px 18px 9px 12px;display:flex;gap:10px;align-items:center;font-size:19px}.B .warn .bl{padding:9px 18px;display:flex;gap:9px;align-items:center;font-size:17px}.B .gl{width:36px;height:36px;flex:none}
+.gl .t,.gl .s{display:none}.gl .f{fill:currentColor!important}.gl .l{stroke:currentColor;stroke-width:4}
+.gl.o .f{fill:none!important}.gl.o .l{stroke-width:4.4}
+.B .sub{font-size:20px;text-shadow:0 0 5px #121a2a,0 1px 3px #121a2a}.B .keys{position:absolute;right:28px;bottom:22px;display:flex;gap:10px}.B .keys button{width:78px;height:78px;padding:9px 0;text-align:center;font-size:13px;line-height:20px}.B .keys .gl{margin:0 auto;width:38px;height:38px}
+.tray{position:absolute;left:50%;top:50%;width:838px;height:414px;margin:-207px 0 0 -419px}.tray>.sg{position:absolute}.tray .hd{left:0;top:0;width:838px;height:56px;padding:0 24px;line-height:56px;font-size:24px;letter-spacing:3px}.tray .hd button{position:absolute;right:20px;top:0;height:56px;font-size:16px;letter-spacing:1px}.tray .hd small{font-size:14px;margin-left:16px;letter-spacing:0;opacity:.85}
+.tray .cells{position:absolute;left:0;top:64px;display:grid;grid-template-columns:repeat(5,98px);gap:7px}.tray .cells .sg{height:112px;text-align:center;font-size:13px;line-height:18px;padding-top:11px}.tray .cells .p{width:62px;height:62px;margin:0 auto 2px;filter:none}.tray .cells em{position:absolute;right:11px;top:7px;font:900 17px/20px Sign}.tray .cells .no{opacity:.45}
+.tray .dt{left:530px;top:64px;width:308px;height:350px;padding:20px 24px}.tray .dt .p{width:120px;height:120px;margin:-2px auto 4px;filter:none}.tray h3{font:900 26px/34px Sign}.tray .dt p{font-size:16px;line-height:26px;font-weight:500}.tray .act button{color:#f4ecd9}.tray .act{position:absolute;left:22px;right:22px;bottom:20px;display:flex;gap:8px}.tray .act button{height:44px;line-height:44px;padding:0 20px;font-size:17px}
+/* ---------- C 旁白 ---------- */
+.C{font:600 16px/26px Song,serif}.C *{font-weight:600}
+.C .so{text-shadow:0 0 10px #101624,0 0 3px #101624cc}
+.C.title{background:radial-gradient(ellipse 330px 120px at 250px 90px,#10162490,#10162400),linear-gradient(90deg,#101624b0,#10162400 46%)}
+.C .name{position:absolute;left:64px;top:50px}.C .name b{display:block;font:600 74px/86px Song;letter-spacing:16px}.C .name span{display:block;margin:10px 0 0 4px;font-size:18px;letter-spacing:5px}
+.C .menu{position:absolute;left:68px;bottom:36px}.C .menu button{display:block;height:42px;line-height:42px;font-size:19px;letter-spacing:3px;opacity:.72}.C .menu .sel{opacity:1;color:#ffd98a}.C .menu .sel::before{content:"";display:inline-block;width:26px;height:1.5px;background:currentColor;vertical-align:middle;margin-right:12px}
+.C .foot{position:absolute;right:36px;bottom:34px;text-align:right}
+.C.drive{background:linear-gradient(180deg,#101624c8,#10162400 27%),linear-gradient(0deg,#101624c0,#10162400 32%)}
+.C .sp{position:absolute;left:36px;bottom:24px;display:flex;gap:26px;align-items:baseline}.C .sp b{font:600 46px/46px Song}.C .sp small{font-size:14px;margin-left:6px}
+.C .warn{position:absolute;left:0;right:0;top:20px;text-align:center;font-size:17px}.C .warn b{color:#ffd98a}.C .line{position:relative;width:340px;height:16px;margin:5px auto 0}.C .line::before{content:"";position:absolute;left:0;right:0;top:7px;height:1.5px;background:#f4ecd9b0}.C .line i{position:absolute;top:3px;width:9px;height:9px;border-radius:9px;background:#f4ecd9}.C .line .h{background:#ffd98a}
+.C .sub{font-size:21px;bottom:84px}.C .keys{position:absolute;right:36px;bottom:26px;display:flex;gap:28px;font-size:17px}
+.C.store{background:linear-gradient(90deg,#101624f0 0,#101624d8 44%,#10162466)}
+.C h2{position:absolute;left:64px;top:26px;font:600 28px/40px Song;letter-spacing:4px}.C .cl{position:absolute;right:44px;top:30px;height:40px}
+.C .list{position:absolute;left:64px;top:84px;width:330px;display:grid;grid-template-columns:1fr 1fr;gap:0 34px}.C .list button{height:42px;line-height:42px;font-size:17px;display:flex;justify-content:space-between;border-bottom:1px solid #f4ecd926;opacity:.8}.C .list .sel{color:#ffd98a;opacity:1;border-color:#ffd98a}
+.C .det{position:absolute;left:calc(50% + 10px);right:60px;top:70px;bottom:28px}.C .det .c{width:170px;height:170px;margin-bottom:8px}.C .c .t{opacity:.8;transform:translate(1.4px,1.6px)}.C .c .f{display:none}.C .c .l{stroke:#f4ecd9;stroke-width:1.3}.C .c .s{stroke:#f4ecd9;stroke-width:.8;opacity:.8}.C h3{font:600 26px/38px Song}.C .det p{font-size:18px;line-height:30px;max-width:380px}.C .act{display:flex;gap:30px;margin-top:10px;font-size:18px;color:#ffd98a}.C .act button{min-height:40px}.C .act .q{color:#f4ecd9b8}
+#sw{position:fixed;top:8px;right:8px;z-index:5;display:flex;gap:3px;font:14px/36px sans-serif}#sw button{width:44px;height:36px;text-align:center;background:#101624c8;color:#f4ecd9;border-radius:4px}#sw .on{background:#f4ecd9;color:#101624}.shot #sw{display:none}
+#rot{position:fixed;inset:0;background:#141821;display:none;place-items:center;font:22px Hand;z-index:9}@media (orientation:portrait) and (max-width:620px){#rot{display:grid}}
+</style>
+<svg class="def"><filter id="w1" x="-5%" y="-10%" width="110%" height="120%"><feTurbulence baseFrequency=".035" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="6"/></filter><filter id="w2" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence baseFrequency=".05" numOctaves="2" seed="8"/><feDisplacementMap in="SourceGraphic" scale="3"/></filter></svg>
+<div id="bg"></div><div id="ui"></div><div id="sw"><button data-t="A">A</button><button data-t="B">B</button><button data-t="C">C</button></div><div id="rot">请把手机横过来</div>
+<script>
+@ICONS@
+const BG={title:'@T@',drive:'@V@',store:'@H@'};
+@IT@;IT[13][0]='glove';
+const M=[['继续旅程','drive'],['重新出发','drive'],['公路图册',''],['车上的家','store']];
+let t='A',scr='title',sel=3,ms=0;const $=q=>document.querySelector(q);
+const ring='<svg viewBox="0 0 120 50" preserveAspectRatio="none"><path d="M12 27C10 8 60 3 92 8c26 4 26 30-6 35C54 48 8 46 7 27 7 14 30 7 58 5" fill="none" stroke="#f0bd4d" stroke-width="2.6" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>';
+const menu=(sg)=>'<div class="menu'+(t==='B'?'':t==='A'?' chalk':' so')+'">'+M.map((m,i)=>`<button data-m="${i}" data-go="${m[1]}" class="${i===ms?'sel '+sg:''}"><span>${m[0]}</span>${t==='A'?ring:''}</button>`).join('')+'</div>';
+const S={
+A:{title:()=>`<div class="name chalk"><b>风过旷野</b><svg viewBox="0 0 400 14" fill="none" stroke="#f0bd4d" stroke-width="3" stroke-linecap="round"><path d="M2 8c60-7 120 4 190-1s130-4 204 1"/></svg><span>大停电后的第三个夏天</span></div>${menu('')}<div class="foot chalk">第十二天，傍晚<br>白草坡以南，云墙快来了</div>`,
+drive:()=>`<div class="warn chalk"><span class="i">${draw('storm')}</span><div><b>云墙还有十二分钟</b>前面 1.4 公里有避雨棚</div></div><div class="sub chalk">路上全是车，一个人也没有。</div><div class="spd chalk"><div><b>41</b><small>公里/时</small></div><p>油还有六成<br>车况八成，外面 14 度</p></div><div class="keys chalk"><button data-go="store"><span class="i" style="display:block">${draw('box')}</span>箱子</button><button><span class="i" style="display:block">${draw('map')}</span>图册</button></div>`,
+store:()=>{const x=IT[sel];return `<div class="book"><h2>车上有什么</h2><div class="list">${IT.map((x,i)=>`<button data-i="${i}" class="${i===sel?'sel':''}"><span class="p">${draw(x[0])}</span><span>${x[1]}</span><em>${x[2]>1?'×'+x[2]:''}</em></button>`).join('')}</div><div class="det"><div class="p">${draw(x[0])}</div><h3>${x[1]}<small>${x[2]} 件</small></h3><p>${x[3]}</p><div class="act"><button>${x[4]}</button><button class="q" data-go="drive">合上本子</button></div></div></div>`}},
+B:{title:()=>`<div class="name"><b>风过旷野</b><span>大停电后的第三个夏天</span></div>${menu('sg gr')}<div class="foot">第 12 天　傍晚<br>白草坡以南　云墙将至</div>`,
+drive:()=>`<div class="warn"><div class="sg ye"><span class="gl o">${draw('storm')}</span><span>云墙 12 分钟</span></div><div class="sg bl"><span class="gl o">${draw('shelter')}</span><span>避雨棚 1.4 km ↑</span></div></div><div class="sub">路上全是车，一个人也没有。</div><div class="spdb"><div class="sg gr n"><b>41</b><small>km/h</small></div><div class="sg wh m"><span>油</span><span class="sgw"><i class="seg e"></i><i class="seg" style="right:40%"></i></span><span>60%</span><span>车</span><span class="sgw"><i class="seg e"></i><i class="seg" style="right:20%"></i></span><span>14 ℃</span></div></div><div class="keys"><button class="sg gr" data-go="store"><span class="gl o" style="display:block">${draw('box')}</span><span>储物</span></button><button class="sg gr"><span class="gl o" style="display:block">${draw('map')}</span><span>地图</span></button></div>`,
+store:()=>{const x=IT[sel];return `<div class="tray"><div class="sg gr hd"><span>车上的家</span><small>储物柜 ${IT.length} / 24</small><button data-go="drive">关上柜门</button></div><div class="cells">${[...IT,0].map((x,i)=>x?`<button data-i="${i}" class="sg ${i===sel?'ye':'wh'}"><div class="p">${draw(x[0])}</div><span>${x[1]}</span>${x[2]>1?`<em>${x[2]}</em>`:''}</button>`:'<div class="sg wh no"></div>').join('')}</div><div class="sg wh dt"><div class="p">${draw(x[0])}</div><h3>${x[1]}</h3><p>${x[3]}</p><div class="act"><button class="sg gr"><span>${x[4]}</span></button><button class="sg bl"><span>放回</span></button></div></div></div>`}},
+C:{title:()=>`<div class="name so"><b>风过旷野</b><span>大停电后的第三个夏天</span></div>${menu('')}<div class="foot so">第十二日，傍晚<br>白草坡以南，云墙将至</div>`,
+drive:()=>`<div class="warn so"><b>云墙</b>　十二分钟后到　　避雨棚　前方 1.4 公里<div class="line"><i style="left:0"></i><i class="h" style="left:62%"></i><i style="right:0;opacity:.6"></i></div></div><div class="sub so">路上全是车，一个人也没有。</div><div class="sp so"><span><b>41</b><small>公里/时</small></span><span>油 六成</span><span>车况 八成</span><span>14 度</span></div><div class="keys so"><button data-go="store">储物</button><button>图册</button></div>`,
+store:()=>{const x=IT[sel];return `<h2>车上的家</h2><button class="cl" data-go="drive">合上</button><div class="list">${IT.map((x,i)=>`<button data-i="${i}" class="${i===sel?'sel':''}"><span>${x[1]}</span><span>${x[2]}</span></button>`).join('')}</div><div class="det"><div class="c">${draw(x[0])}</div><h3>${x[1]}</h3><p>${x[3]}</p><div class="act"><button>${x[4]}</button><button class="q">放回</button></div></div>`}}};
+function show(){$('#ui').innerHTML=`<section class="scr ${t} ${scr}">${S[t][scr]()}</section>`;$('#bg').style.backgroundImage=`url(${BG[scr]})`;$('#bg').style.filter=scr==='store'?'brightness(.62) saturate(.8) blur(2px)':'';document.querySelectorAll('#sw button').forEach(b=>b.className=b.dataset.t===t?'on':'')}
+function fit(){const s=Math.min(innerWidth/900,innerHeight/(innerHeight<520?432:560)),u=$('#ui');u.style.transform=`scale(${s})`;u.style.width=innerWidth/s+'px';u.style.height=innerHeight/s+'px'}addEventListener('resize',fit);
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(d.t)t=d.t;if(d.i)sel=+d.i;if(d.m)ms=+d.m;if(d.go)scr=d.go;show()});
+addEventListener('keydown',e=>{if(e.key==='Escape')scr=scr==='drive'?'title':'drive';else if(scr==='title'&&/Arrow(Up|Down)/.test(e.key))ms=(ms+(e.key==='ArrowUp'?3:1))%4;else if(scr==='title'&&e.key==='Enter'&&!document.activeElement.dataset.m)scr=M[ms][1]||scr;else if('123'.includes(e.key))t='ABC'[e.key-1];else return;show()});
+fit();show()
+</script></html>
