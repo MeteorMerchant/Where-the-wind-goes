@@ -17,7 +17,7 @@ atlas=json.load(open(here+'/../ui-notebook/atlas.json'));atlas['img']=b64(open(h
 # the wreck modeller of art/valley, without the valley
 V1,V2=rd(here+'/../valley/valley.js'),rd(here+'/../valley/ruin.js');cut=lambda t,a,z:t[t.index(a):t.index(z,t.index(a))]
 ruin='const VL={dead:true}\n'+cut(V1,'function vlBuilder(){','const vlSolid')+cut(V1,'const vlAt=','\n')+'\n'+cut(V2,'function vlRnd','/* ').split('const VL_FLOOD')[0]+cut(V2,'const VL_BODY=','function vlJam(')
-skin=rd(here+'/skin.js')+'\n'+rd(here+'/motion.js')+'\n'+ruin+'\n'+rd(here+'/highway.js')+'\n'+rd(here+'/night.js')+'\n'+'\n'.join(rd(here+'/'+n+'.js')for n in('storm','prologue','guide','quiet'))+'\n'+rd(here+'/opening.js');text=re.sub(r'"[A-Za-z0-9+/=]{400,}"','',game)+re.sub(r'base64,[A-Za-z0-9+/=]+','',page)+skin+gh
+skin=rd(here+'/skin.js')+'\n'+rd(here+'/motion.js')+'\n'+ruin+'\n'+rd(here+'/highway.js')+'\n'+rd(here+'/night.js')+'\n'+'\n'.join(rd(here+'/'+n+'.js')for n in('storm','prologue','radio','notebook','guide','quiet'))+'\n'+rd(here+'/opening.js');text=re.sub(r'"[A-Za-z0-9+/=]{400,}"','',game)+re.sub(r'base64,[A-Za-z0-9+/=]+','',page)+skin+gh
 C=set(c for c in text if '\u2e80'<=c<='\uffef' or c in '·…—“”‘’°×→←↑↓▶◀●┄↗')|set(map(chr,range(32,127)))
 def faces(pat,chars):
     left=set(chars);o=[]

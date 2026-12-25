@@ -60,3 +60,16 @@ body:not(.skquiet) :is(#tools,#action,#prompt,#resetLook,#zoom,#traveller,#pad b
 .touch.sk:not(.skopen) #action{display:none}.touch.sk:not(.sklook) #resetLook,.touch.sk:not(.skopen):not(.skweak) #traveller{display:none}.touch.sk[data-mode=rear] #action{display:flex}
 .touch.sk.skopen #tools{max-width:62vw;justify-content:flex-end}
 .prMap{position:absolute;inset:0;width:100%;height:100%}
+/* notebook and receiver */
+#cg.book::before,#cg.book::after{display:none}#cg.book p{color:#2b303c;text-shadow:none;bottom:12%;font-size:clamp(20px,2.5vw,40px);transform:rotate(-.4deg)}#cg p{transition:color .4s}
+.pn :is(#nav,#traveller,#tools,#action,#vitals,#help,#patch){display:none!important}
+#pnList{position:fixed;left:max(16px,env(safe-area-inset-left));top:max(14px,env(safe-area-inset-top));z-index:2;background:#f1ebd9;color:#2b303c;font:clamp(16px,1.35vw,22px)/1.5 Hand;padding:10px 18px 12px;border-radius:3px;box-shadow:0 5px 16px #0007;transform:rotate(-1.2deg);display:grid;pointer-events:none}#pnList[hidden]{display:none}#pnList b{font-weight:400;border-bottom:2px solid #c9433c;margin-bottom:3px}#pnList .x{text-decoration:line-through;text-decoration-color:#c9433c;opacity:.6}
+.cgon #pnList,.nicard #pnList{visibility:hidden}@media(max-height:460px){#pnList{grid-template-columns:auto auto;column-gap:14px;font-size:15px;line-height:1.3;padding:7px 12px}#pnList b{grid-column:1/3}}
+#rr{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(760px,92vw);z-index:12;box-sizing:border-box;background:#f1ebd9;color:#2b303c;font-family:Hand;padding:12px 22px 14px;border-radius:5px;box-shadow:0 10px 34px #000a}#rr[hidden]{display:none}
+#rr p{margin:0 0 6px;min-height:1.5em;text-align:center;font-size:clamp(18px,1.9vw,27px)}#rr .d{position:relative;height:74px}#rr svg{position:absolute;inset:0;width:100%;height:100%}#rr i{position:absolute;top:0;bottom:6px;width:3px;margin-left:-1.5px;background:#c9433c}#rr input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize;touch-action:none}
+#rr .f{display:flex;justify-content:space-between;align-items:center}#rr b{font-weight:400;font-size:22px;color:#a83a34}#rr button{font:19px Hand;min-height:42px;padding:4px 20px;border:0;border-radius:4px 7px 3px 6px;background:#f2c33f;color:#2b303c}
+.rron :is(#msg,#prompt,#action,#traveller,#pad,#stick,#resetLook,#help,.cabinHotspot){visibility:hidden}
+.rrMap{position:absolute;inset:9% 7% 18%;width:86%;height:73%}
+#skRoad{background:none!important;border-color:#fff8e566!important}
+.rrbg{position:absolute;inset:0;background:#f1ebd9 repeating-linear-gradient(#0000 0 45px,#9fb1b855 45px 46px)}
+.rron #gd{display:none}

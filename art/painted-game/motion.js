@@ -74,7 +74,9 @@ function cgPlay(shots,done,{tail=1}={}){
  cgHero();CG.on={shots,done,i:-1,t:0,last:performance.now(),tail,clock:0};CG.box.hidden=false;document.body.classList.add('cgon');keys={};releasePad();cgNext()
 }
 function cgNext(){const c=CG.on;c.i++;c.t=0;if(c.i>=c.shots.length){cgEnd();return}const s=c.shots[c.i];s.start?.();CG.box.querySelector('p').textContent=s.say||'';CG.box.querySelector('i').style.opacity=1;CG.box.classList.toggle('paper',!!s.paper);document.body.classList.toggle('cgsay',!!s.say)}
-function cgEnd(){const c=CG.on;if(!c)return;for(let i=max(0,c.i+1);i<c.shots.length;i++)c.shots[i].start?.();CG.on=null;CG.box.hidden=true;document.body.classList.remove('cgon');CG.box.querySelector('.sheet').replaceChildren();for(const o of CG.root)o.visible=false;if(CG.cup)CG.cup.o.visible=false;if(W07.ok)W07.pose({explode:0,doors:{}});c.done?.()}
+// a shot that belongs to the notebook: a drawing on the page first, then the page opens into it
+function cgBook(s,t){const U=SK.mat.uniforms;if(!s||!s.book){U.nb.value=U.nz.value=0;if(s)CG.box.classList.remove('book');return}const a=1-ease((t-1.5)/1.3),z=ease((t-s.sec+1.15)/1.0)*(s.close?1:0),k=max(a,z);U.nb.value=clamp(k*1.25);U.nz.value=k;CG.box.classList.toggle('book',k>.45)}
+function cgEnd(){const c=CG.on;if(!c)return;CG.box.classList.remove('book');for(let i=max(0,c.i+1);i<c.shots.length;i++)c.shots[i].start?.();CG.on=null;CG.box.hidden=true;document.body.classList.remove('cgon');CG.box.querySelector('.sheet').replaceChildren();for(const o of CG.root)o.visible=false;if(CG.cup)CG.cup.o.visible=false;if(W07.ok)W07.pose({explode:0,doors:{}});c.done?.()}
 function cgDraw(dt){ // the world camera is borrowed for one frame, everything first-person hidden, then put back
  const c=CG.on;c.t+=dt;c.clock+=dt;let s=c.shots[c.i];if(c.t>=s.sec){cgNext();if(!CG.on)return false;s=c.shots[c.i]}
  const u=clamp(c.t/s.sec),veil=CG.box.querySelector('i');veil.style.opacity=max(1-ease(c.t/.35),ease((c.t-s.sec+.3)/.3)).toFixed(3)
@@ -83,7 +85,7 @@ function cgDraw(dt){ // the world camera is borrowed for one frame, everything f
  for(const o of hid)o.visible=false;for(const o of shown)o.visible=true;for(const o of CG.root)o.visible=!!s.pose;if(CG.cup)CG.cup.o.visible=false
  if(W07.ok&&s.open!==undefined)W07.pose({explode:0,doors:{Tailgate:s.open}});s.pose?.(c.clock,u);s.keep?.()
  const [e,a,f]=s.cam(u),P=cam.position.clone(),Q=cam.quaternion.clone(),F=cam.fov;cam.position.copy(wagon.localToWorld(V(...e)));cam.lookAt(wagon.localToWorld(V(...a)));cam.fov=cam.aspect<1?min(95,f*1.5):f;cam.updateProjectionMatrix();scene.userData.sky.position.copy(cam.position);sun.target.position.copy(cam.position);sun.position.copy(cam.position).add(sunOffset())
- s.late?.(c.t,u);CG.base();hid.forEach((o,i)=>o.visible=was[i]);shown.forEach((o,i)=>o.visible=w2[i]);cam.position.copy(P);cam.quaternion.copy(Q);cam.fov=F;cam.updateProjectionMatrix();return true
+ s.late?.(c.t,u);cgBook(s,c.t);CG.base();cgBook(null);hid.forEach((o,i)=>o.visible=was[i]);shown.forEach((o,i)=>o.visible=w2[i]);cam.position.copy(P);cam.quaternion.copy(Q);cam.fov=F;cam.updateProjectionMatrix();return true
 }
 CG.base=paintFrame
 paintFrame=function(){const now=performance.now(),c=CG.on;if(!c||workshopOpen){CG.base();return}const dt=CG.step??min(.1,(now-c.last)/1000);c.last=now;if(!cgDraw(dt))CG.base()}

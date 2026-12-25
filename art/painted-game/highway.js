@@ -7,7 +7,7 @@ const nrStop=(x,z,m=0)=>NR.stops.some(s=>{const q=x-nrX(s.d);return abs(-z-s.d)<
 rlWays.length=1;chapterLandscape=()=>{} // set before init() reaches them
 {
  const h0=rlHeight,far=(x,z)=>{const e=abs(x-nrX(-z)),n=noise(x*.013+3,z*.011),m=noise(x*.0052+11,z*.0045+5);return .02+ease((e-16)/60)*(1.2+3.2*n)+ease((e-70)/130)*(5+30*m*m)+ease((e-190)/160)*(16+66*m)}
- rlHeight=(x,z)=>{if(z>-480)return h0(x,z);const k=ease((-z-480)/110);return mix(k<1?h0(x,max(z,-558)):0,far(x,z),k)}
+ rlHeight=(x,z)=>{if(z>-480)return h0(x,z);const k=ease((-z-480)/110);return mix(k<1?h0(x,max(z,-558))*ease((abs(x-nrX(-z))-9)/16):0,far(x,z),k)}
 }
 function nrTerrain(z0){ // ground of one cell, finer beside the road
  const X=[];for(let x=0;x<440;x+=x<48?6:x<120?12:x<240?24:50)X.push(x);const L=[...X.slice(1).reverse().map(v=>-v),...X],nz=12,P=[],C=[],B=[],I=[],mid=nrX(-z0+NR.size/2)
@@ -60,13 +60,19 @@ function nrInit(){
  // the mountains at the end of the valley stay as far away as they look
  const old=RL.mats.terrain;delete RL.mats.terrain;const m=rlMaterial('terrain'),f=m.onBeforeCompile;RL.mats.terrain=old;m.customProgramCacheKey=()=>'rl:terrain:far';m.onBeforeCompile=s=>{f(s);s.uniforms.nrShift=NR.shift;s.fragmentShader='uniform float nrShift;\n'+s.fragmentShader.replace('vec2 p=vRl.xz;','vec3 vS=vRl-vec3(0.,0.,nrShift);vec2 p=vS.xz;').replace('vRl.x*.7+vRl.z*.7','vS.x*.7+vS.z*.7').replace('.12*(vRl.x-vRl.z)','.12*(vS.x-vS.z)')}
  NR.ring=RL.root.children.filter(o=>/^RL_Terrain_\d_0$/.test(o.name));for(const o of NR.ring){o.material=m;o.frustumCulled=false}
- NR.side=RL.root.children.filter(o=>/^RL_Terrain_/.test(o.name)&&!NR.ring.includes(o));NR.ready=true;return true
+ NR.side=RL.root.children.filter(o=>/^RL_Terrain_/.test(o.name)&&!NR.ring.includes(o));// both sides of the seam come down to the same valley floor, so no cut edge is left standing when the mountains move off
+ for(const o of RL.root.children.filter(o=>/^RL_Terrain_\d_[01]$/.test(o.name))){const far=/_0$/.test(o.name),g=o.geometry=o.geometry.clone(),p=g.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),k=far?ease((z+760)/150):ease((-z-470)/90);if(k>0)p.setY(i,mix(p.getY(i),rlHeight(x,z)-.35,k)-(far?0:7*ease((-z-528)/14)));if(far)p.setY(i,p.getY(i)*(1-ease((z+690)/125))-3*ease((z+600)/40))}p.needsUpdate=true;g.computeVertexNormals();if(far){const b=g.attributes.bake=g.attributes.bake.clone();for(let i=0;i<b.count;i++)b.setZ(i,b.getZ(i)*.30)}} // less snow: a white field in fog reads as a hole in the mountain
+ // the woods painted on those slopes belong to them: the ones on the moving mountains move, the rest stay on the ground they stand on
+ {const old=RL.root.children.find(o=>o.name==='RL_woods'),A=old.geometry.attributes.sPos,B=old.geometry.attributes.sCell,n=A.count,a=[],b=[];for(let i=0;i<n;i++){const z=A.getZ(i),x=A.getX(i);if(z<-600){a.push(i);if(z>-760)A.setY(i,mix(A.getY(i),rlHeight(x,z)-.6,ease((z+760)/150))*(1-ease((z+690)/125))-.4)}else{b.push(i);if(z<-470)A.setY(i,mix(A.getY(i),rlHeight(x,z)-.6,ease((-z-470)/90)))}}
+  const make=(L,name)=>{const S=rlSprites(L.length,name);L.forEach((k,i)=>{S.A.setXYZW(i,A.getX(k),A.getY(k),A.getZ(k),A.getW(k));S.B.setXYZW(i,B.getX(k),B.getY(k),B.getZ(k),B.getW(k))});S.count(L.length);return S.m};NR.ring.push(NR.woods=make(a,'woods_far'));NR.side.push(make(b,'woods_near'));old.removeFromParent()}
+ {const k=scene.userData.sky;k.renderOrder=-100;k.material.depthTest=false;k.frustumCulled=false} // drawn first: the dome used to cut the mountains that stand beyond it
+ NR.ready=true;return true
 }
 function nrTick(all=false){
  if(!NR.ready)return
  const at=mode==='walk'?-walkPos.z:d,k=Math.floor((at-256)/NR.size),last=Math.floor((NR.end+260-256)/NR.size)
  if(at>60){for(let i=max(0,k-1);i<=min(last,k+NR.ahead);i++)if(!NR.cells.has(i))nrCell(i);for(const i of [...NR.cells.keys()])if(i<k-2||i>k+NR.ahead+1)nrDrop(i)}
- const s=-max(0,at-250);if(NR.shift.value!==s){NR.shift.value=s;for(const o of NR.ring)o.position.z=s}
+ const s=-max(0,at-250)-190*ease((at-250)/520);if(NR.shift.value!==s){NR.shift.value=s;for(const o of NR.ring)o.position.z=s}
  for(const o of NR.side)o.visible=at<1300
  let n=all?1e4:1;while(n--&&NR.jobs.length)NR.jobs.shift()()
 }

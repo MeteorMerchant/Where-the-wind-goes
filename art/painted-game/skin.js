@@ -6,11 +6,11 @@ const SK={scale:1,slow:0,t:0,ok:true}
  const n=128,a=new Uint8Array(n*n*4),g=(k,s)=>{const o=new Float32Array(n*n),r=[];let q=s;for(let i=0;i<k*k;i++){q=(Math.imul(q,1664525)+1013904223)>>>0;r.push(q/4294967296)}for(let y=0;y<n;y++)for(let x=0;x<n;x++){const u=x*k/n,v=y*k/n,i=u|0,j=v|0,e=t=>t*t*(3-2*t),f=e(u-i),h=e(v-j),R=(i,j)=>r[(j%k)*k+i%k];o[y*n+x]=mix(mix(R(i,j),R(i+1,j),f),mix(R(i,j+1),R(i+1,j+1),f),h)}return o}
  const c=[g(128,7),g(32,11),g(10,13),g(64,17)];for(let i=0;i<n*n;i++)for(let k=0;k<4;k++)a[i*4+k]=c[k][i]*255
  const nz=new T.DataTexture(a,n,n);nz.wrapS=nz.wrapT=T.RepeatWrapping;nz.minFilter=nz.magFilter=T.LinearFilter;nz.needsUpdate=true
- SK.mat=new T.ShaderMaterial({depthTest:false,depthWrite:false,toneMapped:false,uniforms:{t:{value:null},z:{value:null},n:{value:nz},px:{value:new T.Vector2()},k:{value:1},r:{value:3}},
- vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}',
- fragmentShader:`precision highp float;uniform sampler2D t,z,n;uniform vec2 px;uniform float k,r;varying vec2 u;
+ SK.mat=new T.ShaderMaterial({depthTest:false,depthWrite:false,toneMapped:false,uniforms:{t:{value:null},z:{value:null},n:{value:nz},px:{value:new T.Vector2()},k:{value:1},r:{value:3},nb:{value:0},nz:{value:0}},
+ vertexShader:'varying vec2 u_;void main(){u_=uv;gl_Position=vec4(position.xy,0.,1.);}',
+ fragmentShader:`precision highp float;uniform sampler2D t,z,n;uniform vec2 px;uniform float k,r;varying vec2 u_;uniform float nb,nz;
  float D(vec2 p){float d=texture2D(z,p).r;return .025*800./(800.-d*(800.-.025));}vec3 C(vec2 p){return sqrt(max(texture2D(t,p).rgb,0.));}float L(vec3 c){return dot(c,vec3(.3,.59,.11));}
- void main(){vec2 P=u/px/k;vec4 n1=texture2D(n,P*.0061),n2=texture2D(n,P*.021+.3);float dr=texture2D(n,P*.0008).b;vec2 w=(vec2(n1.b+n2.g*.5,n1.g+n2.b*.5)-.75)*2.2*k;vec2 q=u+w*px*.6;
+ void main(){vec2 u=u_,lo=vec2(.14,.30),hi=vec2(.86,.93);float S=nz;vec2 a0=mix(vec2(0.),lo,S),a1=mix(vec2(1.),hi,S);u=(u_-a0)/(a1-a0);vec2 P=u_/px/k;vec4 n1=texture2D(n,P*.0061),n2=texture2D(n,P*.021+.3);float dr=texture2D(n,P*.0008).b;vec2 w=(vec2(n1.b+n2.g*.5,n1.g+n2.b*.5)-.75)*2.2*k;vec2 q=u+w*px*.6;
   vec3 c0=C(q);float d0=D(q);
   // eight directions, three rings: the calmest pair of neighbouring sectors wins, so colour lies down in patches with firm edges
   vec3 m[8];float v[8];float lx=0.,ly=0.;float R=r*k*mix(1.,.55,smoothstep(2.6,.5,d0));
@@ -23,7 +23,10 @@ const SK={scale:1,slow:0,t:0,ok:true}
   // pencil
   vec2 e=px*1.15*k,y=u+w*px*.8;float a=D(y),f=max(max(D(y+vec2(e.x,0.)),D(y-vec2(e.x,0.))),max(D(y+vec2(0.,e.y)),D(y-vec2(0.,e.y))));float pr=.35+.75*smoothstep(.35,.62,n2.b);float ed=smoothstep(.05+a*.0012,.24+a*.003,(f-a)/a)*(1.-smoothstep(60.,260.,a))*pr;
   float tooth=texture2D(n,P*.0078*.9).r;c=mix(c,c*vec3(.30,.30,.42)+vec3(.02,.02,.04),clamp(ed,0.,1.)*.78*smoothstep(.0,.5,tooth+.35));
-  c*=1.+(tooth-.5)*.055+(n2.g-.5)*.05;gl_FragColor=vec4(c,1.);}`})
+  c*=1.+(tooth-.5)*.055+(n2.g-.5)*.05;if(nb>.001){float gx=length(vec2(lx,ly)),il=smoothstep(.16,.62,gx)*(.55+.6*n2.b),k1=clamp(ed*1.1+il,0.,1.),lum=L(c0),ha=.5+.5*sin((P.x+P.y+n1.b*5.)*.95),hb=.5+.5*sin((P.x-P.y+n1.g*5.)*.85);
+   float hh=smoothstep(.46,.20,lum)*smoothstep(.35,.75,ha)*.55+smoothstep(.24,.06,lum)*smoothstep(.4,.8,hb)*.5;vec3 pap=vec3(.945,.912,.835)*(1.+(tooth-.5)*.07+(dr-.5)*.05),wash=mix(pap,pap*(.42+.78*mix(vec3(lum),c0,1.25)),.62+.2*dr);vec3 sk=mix(wash,vec3(.13,.14,.20),clamp(k1*.88+hh*.75,0.,.94)*smoothstep(.0,.5,tooth+.32));c=mix(c,sk,nb);
+   if(S>.001){vec2 e2=min(u,1.-u)/px*(a1-a0)/k;float ed2=min(e2.x,e2.y)+(n2.b-.5)*16.+(n1.g-.5)*10.,in_=smoothstep(0.,9.,ed2);vec3 pg=vec3(.945,.912,.835)*(1.+(tooth-.5)*.07+(dr-.5)*.05);float ln=smoothstep(.93,1.,sin(u_.y/px.y/k/46.*6.2832));pg=mix(pg,vec3(.62,.70,.76),ln*.30*step(u_.y,.29));pg*=1.-.16*smoothstep(.10,.0,u_.x);pg=mix(pg,vec3(.78,.36,.32),smoothstep(1.6,.0,abs(u_.x-.095)/px.x/k)*.5);c=mix(mix(c,pg,smoothstep(.0,1.,S*8.)),c,in_);}}
+  gl_FragColor=vec4(c,1.);}`})
  SK.scene=new T.Scene();SK.cam=new T.OrthographicCamera(-1,1,1,-1,0,1);const m=new T.Mesh(new T.PlaneGeometry(2,2),SK.mat);m.frustumCulled=false;SK.scene.add(m)
  const plain=paintFrame
  paintFrame=function(){
