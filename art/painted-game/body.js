@@ -29,6 +29,7 @@ function bdFeel(dt){
  const f=calm||H<.02?'':'saturate('+(1-.55*H).toFixed(2)+') contrast('+(1-.12*H).toFixed(2)+')';if(BD.vf!==f){BD.vf=f;$('world').style.filter=f}
  const fr=calm&&!niIs('sleep')?0:C;if(abs(fr-(BD.fr||0))>.02){BD.fr=fr;document.getElementById('niFrost').style.opacity=(fr*.9).toFixed(2)}
  BD.quiet=max(0,(BD.quiet||0)-dt);if(calm||workshopOpen||BD.quiet>0||RR.open)return
+ for(const k of ['hunger','hydration','stamina'])life[k]=max(life[k],46);BD.w=max(BD.w,46);warmth=max(warmth,46);fuel=max(fuel,4) // she is never pushed
  for(const [k,v,at] of [['k4',BD.w,36],['k2',life.hydration,27],['k1',life.hunger,27],['k3',life.stamina,20]]){if(v>at+14)BD.said[k]=0;if(v<at&&clock>(BD.said[k]||0)){BD.said[k]=clock+150;BD.quiet=14;think(k);bdShow(true,7);break}}
 }
 {const c0=camera;camera=function(){c0();if(!niOn()||CG.on)return;const C=BD.cold||0;if(C>.05){cam.rotation.z+=.0035*C*sin(clock*43);cam.rotation.x+=.0025*C*sin(clock*51+1)}BD.curlK+=((BD.curl?1:0)-BD.curlK)*min(1,elapsed*2.6);const k=BD.curlK;if(k>.004&&mode!=='walk'&&!chase&&!cabinResting){cam.position.y-=.20*k;cam.rotation.x-=.16*k;cam.rotation.z+=.10*k+.006*k*sin(clock*1.7)}}}

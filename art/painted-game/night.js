@@ -145,12 +145,12 @@ function niNightTick(dt){
  const t=NI.t,shed=NI.where==='shed',dry=fixed||shed,lamp=built.lamp&&lampOn,inside=mode==='rear'||mode==='drive'
 
  if(t>9&&!fixed&&!shed)niSay('win',filmFound&&tapeFound?'对了，棚膜和胶带都带着呢，现在补也来得及。':'没东西能挡啊……先拿毯子堵一下吧。')
- if(t>17)niSay('lamp',built.lamp?lamp?'灯一开，感觉像在自己房间里一样。':'灯都装好了，怎么忘了开。':'什么都看不见。打闪电的时候才能看到自己的手。')
- if(t>26)niSay('heat',built.heater?utilities.heat?'暖风机嗡嗡响，手总算不僵了。':fixed&&utilities.charge>1?'有暖风机啊，开一下吧。':'暖风机转不起来……白装了。':built.bed?'有点冷。裹紧一点，应该能撑到天亮。':'好冷……哈口气都是白的。')
+ if(t>17)niSay('lamp',built.lamp?lamp?'灯一开，感觉像在自己房间里一样。':'关着灯也挺好，能看见外面的雨。':'没开灯，能看见外面的雨。')
+ if(t>26)niSay('heat',built.heater?utilities.heat?'暖风机嗡嗡响，手总算不僵了。':fixed&&utilities.charge>1?'有暖风机啊，开一下吧。':'裹着毯子，刚刚好。':built.bed?'裹着毯子，刚刚好。':'裹着爷爷的毯子，刚刚好。')
  // the light
  const s=NI.star,on=NI.radio===2||t>70;s.visible=on;s.material.opacity=on&&(t%3.2)<.7?1:.05;s.position.copy(wagon.position).add(V(-19,9.5,-120).applyAxisAngle(V(0,1,0),wagon.rotation.y))
  if(NI.radio!==2&&t>74)niSay('light','北边山脚下好像有灯在闪，三秒一下，三秒一下。不像是人在按。',7)
- if(t>112)niSay('tired',warmth<28?'冷得睡不着。闭会儿眼睛也行。':'好困……',5)
+ if(t>112)niSay('tired','好困……',5)
 }
 function niPrompt(){
  const t=NI.t,inside=mode==='rear'||mode==='drive';if(!inside||workshopOpen||busy||transfer||lifeJob&&lifeJob.id!=='rest')return

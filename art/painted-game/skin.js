@@ -60,7 +60,7 @@ paintGlassHUD=function(){if(!hudCanvas)return
  const near=bad?(g.covered?'棚下，已避雨':'避雨棚 '+g.arrow+' '+far(g.distance)):stopName()+' '+far(max(0,nextStop()-d))
  GH.set({kmh:speed*3.6,gear:speed<.3?0:gearNo,litres:fuel,full:45,sky:w.label,cabin:cabinTemperature(),storm:bad?m:null,stormName:w.label,stormText:touch?near:'约还有 '+m+' 分钟',out:niOn()?BD.out:12,calmText:touch?near:'车况 '+Math.round(integrity)+'%',goal:touch?null:bad?(g.covered?['棚下','已避雨',1]:['避雨棚 '+g.arrow,far(g.distance),1]):[stopName(),far(max(0,nextStop()-d)),0]})}
 function skHud(){if(!glassHUD||!glassHUD.visible||!GH.ready||mode!=='drive'||chase)return;if(!GH.c)ghInit();ghDraw();const U=GH.mat.uniforms,l=daylightAt();U.z.value=printTarget.depthTexture;renderer.getDrawingBufferSize(U.res.value);U.gain.value=mix(.72,1.02,l);U.film.value=mix(.35,.80,l);U.sweep.value=1.05
- GH.mesh.matrixWorld.copy(wagon.matrixWorld);const a=renderer.autoClear;renderer.autoClear=false;renderer.setRenderTarget(null);renderer.render(GH.scene,cam);renderer.autoClear=a}
+ GH.mesh.matrixWorld.copy(wagon.matrixWorld);const a=renderer.autoClear;renderer.autoClear=false;renderer.setRenderTarget(null);U.gain.value*=rdHud();U.film.value*=rdHud();renderer.render(GH.scene,cam);renderer.autoClear=a}
 // ---------- the atlas page: her map, the game's own progress
 atlasMarkup=function(){
  const A=SK_ATLAS,P=A.P,k=!!discovered.white,f=!!discovered.fork,no=!!discovered.north,wa=!!discovered.water,u=clamp(d/181),v=clamp((d-181)/119),w=clamp((d-300)/138)

@@ -113,3 +113,10 @@ Checked with emulated touch: start, seat, throttle + steer together, look, chase
 ## This round (the first day without a clock)
 - `tonight.js`: the storm is a forecast (rain tonight, west wind), not a pursuer; the day stops getting later at 17:20 and night falls when the player stops for it (`今晚停这儿`, Y). Two free places in the car for lamp / heater / rain tank, swappable. Three places to sleep (petrol station, camp, gauging station) or the roadside, each with its own night: leaks, wind through the door, a noisy roof and rising water, with one small thing to do about each. The morning page lists what came of it; "回到昨天傍晚" goes back to the choice. What was left behind turns up at the pump house, when the limit is gone.
 - Drawing is a side activity again: milestones fill the map with one press, the awning can be taken without drawing it.
+
+## This round (driving, and nothing to carry)
+- The aim, in the author's words: happy driving and modding, a safe little nest after the end, beautiful scenery; game mechanics may be given up for it.
+- `tonight.js`: no limit on what she takes, no crosses or advice in the morning; leaks, draughts and rising water are small things to do, with no bad result. Needs never fall far enough to nag (`body.js`).
+- `wild.js`: force builds up and fades, a long roll-out, a wheel that turns in and unwinds, heave/roll/pitch on springs. `ride.js`: her head moves with the car and looks into the bend, she leans towards the glass when rolling, readings clear after a few seconds, the window goes down (Z), and engine, tyres, gravel, wet road, wind, joints, birds and the tape.
+- Sounds and the tune `road` are original, synthesised by `art/score/road.py`.
+- Checked: steering and obstacle runs at full throttle, one full automatic run to relay 6, sound levels measured. Nobody has listened yet; no real phone, no frame rate.

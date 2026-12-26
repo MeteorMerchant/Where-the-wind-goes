@@ -26,7 +26,7 @@ const wdParking=(x,t,v,off)=>{const s=t<240?{d:181,len:22}:NI_STOPS.find(s=>abs(
 // grandpa's system: nothing in the way, nothing done. Something in the way: round it by the shorter side, and off the throttle if there is no side
 function wdAvoid(x,t,yaw,v,off,want,dir){
  const A=WD.av??={on:0,g:0,n:0,cap:99,cue:'',till:0};if(v<2.2||WD.un||wdParking(x,t,v,off)){A.on=0;A.cap=99;A.cue='';return want}
- if(--A.n<=0){A.n=3;const far=min(38,8+v*1.75),near=dir?min(far,5+v*1.35):far
+ if(--A.n<=0){A.n=3;const far=min(40,17+v*1.75),near=dir?min(far,5+v*1.35):far
   if(!A.on&&wdAhead(x,t,yaw,v,near,WD.goal??clamp(off,-2.4,2.4),dir?want:undefined)<near){A.on=1;A.g=clamp(off,-5.2,5.2);A.base=A.g}
   if(A.on){let best=-1,bg=A.g;const H=[A.g];for(let k=.5;k<=7;k+=.5)H.push(A.base+k*(off<0?1:-1),A.base-k*(off<0?1:-1));for(const g of H){if(abs(g)>(abs(off)>5.6?9:5.6))continue;const f=wdAhead(x,t,yaw,v,far,g);if(f>best+.5){best=f;bg=g}if(f>=far)break}
    A.g=bg;A.cap=best>=far?99:Math.sqrt(max(0,11*(best-3)));if(A.cap<v)A.till=clock+.9,A.cue='减速';else if(abs(bg-off)>.7)A.till=clock+.9,A.cue=bg>off?'右':'左'
@@ -45,20 +45,21 @@ function wdDrive(dt){
  const held=niIs('night','sleep','dawn')||!!NI.halt||document.body.classList.contains('nicard'),acc=!held&&(keys.w||keys.arrowup),brk=keys.s||keys[' ']||keys.arrowdown,dir=Number(!!(keys.a||keys.arrowleft))-Number(!!(keys.d||keys.arrowright)),t0=d,x0=wagon.position.x,yaw0=wagon.rotation.y
  if(acc)stopped=false;if(brk&&cruise){cruise=false;buttons()}
  const [L,R]=wdHalf(t0),off=x0-wdMid(t0),grass=abs(off)>4.6&&!(t0>158&&t0<218&&off>0)&&!niShed(),wet=wetness>.2?mix(1,.72,wetness):1
- let v=WD.v,target=0,rate=1.25+(grass?1.4:0) // rolling on
+ let v=WD.v,target=0,rate=.62+(grass?1.5:0) // rolling on, a long way
  if(fuel<=0||held){rate=held?5:1.2}
- else if(brk){if(v>.12){rate=7.5}else{target=-2.7;rate=1.9}}
+ else if(brk){if(v>.12){rate=6.6*clamp(.30+v/3.2)}else{target=-2.7;rate=1.9}}
  else if(stopped){rate=6}
- else if(acc){target=19*wet;rate=v<0?6:2.2+1.5*ease(v/4)}
+ else if(acc){target=19*wet;rate=v<0?6:3.9*(1-.58*clamp(v/19))*ease(.45+v/2.5)}
  else if(cruise||NI.cg){target=(NI.cg?11:12.5)*wet;rate=v>target?1.4:2.4}
  if(grass&&target>7.5)target=7.5;if(grass&&v>7.5)rate=max(rate,3)
  if(WD.av&&WD.av.on&&!NI.cg&&target>0&&WD.av.cap<max(v,target)){target=max(1.7,WD.av.cap);if(v>target)rate=max(rate,7.5)}
- v+=clamp(target-v,-rate*dt,rate*dt)
+ {const hard=WD.av&&WD.av.on||rate>=7,A=clamp((target-v)*(hard?20:1.6+3*(1-clamp(abs(target-v)/3))),-rate,rate);WD.a=mix(WD.a||0,A,1-Math.exp(-dt/(hard?.05:brk?.13:.24)));const u=v+WD.a*dt;if(target===0&&u*v<=0||abs(target-u)<.02&&target===0){v=0;WD.a=0}else v=u} // force comes on and goes off, it is not switched
+ WD.in=clamp((WD.in||0)+clamp(dir-(WD.in||0),-dt/.26,dt/.34),-1,1)
  // steering: quick at walking pace, calm at speed; the wheel comes back by itself, the car does not turn by itself
- WD.free=dir?0:WD.free+dt;let want=dir*.52*BD.hand/(1+Math.pow(abs(v)/8.5,1.35))
+ WD.free=dir?0:WD.free+dt;let want=WD.in*.52*BD.hand/(1+Math.pow(abs(v)/8.5,1.35))
  if(!dir&&NI.cg&&v>3){const look=7+v*.9,gx=wdMid(t0+look),e=Math.atan2(-(gx-x0),look)-yaw0;want=clamp(Math.atan2(sin(e),Math.cos(e))*1.1,-.12,.12)}else if(!dir&&WD.free>.45&&v>2.5&&!wdParking(x0,t0,v,off))want=wdLean(x0,t0,yaw0,v,off)
  if(!NI.cg)want=wdAvoid(x0,t0,yaw0,v,off,want,dir)
- const k=WD.av&&WD.av.on?2.4:dir?1.25:1.9;WD.steer+=clamp(want-WD.steer,-k*dt,k*dt);const cur=Math.tan(WD.steer)/2.82;for(const tire of tires){const j=tire.parent;if(j.position.z<0)j.rotation.y=Math.atan2(2.82*cur,1+j.position.x*cur)}
+ const k=WD.av&&WD.av.on?2.4:dir?1.25:1.9;if(WD.av&&WD.av.on){const s=WD.steer;WD.steer+=clamp(want-s,-k*dt,k*dt);WD.sv=(WD.steer-s)/dt}else{const w=10;WD.sv=clamp(((WD.sv||0)+w*w*(want-WD.steer)*dt)/(1+2*w*dt+w*w*dt*dt),-k,k);WD.steer+=WD.sv*dt}const cur=Math.tan(WD.steer)/2.82;for(const tire of tires){const j=tire.parent;if(j.position.z<0)j.rotation.y=Math.atan2(2.82*cur,1+j.position.x*cur)}
  if(t0>4100)v=goPull(v,x0,t0,yaw0,dt,acc||brk);const ds=v*dt;let yaw=yaw0+ds*cur;let x=x0-sin(yaw)*ds,t=t0+Math.cos(yaw)*ds;const m=wdMid(t),end=wdEnd()
  if(x-m>R||x-m<-L){const sd=x-m>R?1:-1,rd=-Math.atan2(wdMid(t+1)-wdMid(t-1),2)+.05*sd,a=Math.atan2(sin(rd-yaw),Math.cos(rd-yaw));x=m+(sd>0?R:-L);if(v>0&&a*sd>0)yaw+=a*min(1,dt*2.6);v*=1-(abs(a)>.1?1.6:.25)*dt} // along the edge, not stuck on it
 if(t>end){t=end;v=min(v,0);if(clock-WD.said>6){WD.said=clock;say(niIs('gorge')?'前面太晚了，今天先到这儿。':niIs('after','end')?NI.radio===2?'先去台里看看吧。':'收音机还在水文站呢，先回去拿。':'前面的路整个淹了，过不去。',4)}}if(t<-43){t=-43;v=max(v,0);if(clock-WD.said>6){WD.said=clock;say('隧道那头过不去，桥断了。',4)}}
@@ -72,8 +73,8 @@ if(t>end){t=end;v=min(v,0);if(clock-WD.said>6){WD.said=clock;say(niIs('gorge')?'
  wdWedged(dt,acc||brk)
  v=WD.un?0:v;WD.v=v;speed=abs(v)<.02?0:abs(v);travel+=ds;lane=clamp(x-m,-2.64,2.64);turn=clamp(WD.steer*5.3,-1.15,1.15);if(grass&&abs(v)>6)integrity=max(5,integrity-dt*.12)
  // the body: what the wheels go over
- const cx=Math.cos(yaw),sx=sin(yaw),g=(a,b)=>wdRough(x+a*cx+b*sx,t+a*sx-b*cx,!grass),q=min(1,abs(v)/5),fl=g(-.75,-1.4),fr=g(.75,-1.4),rl=g(-.75,1.4),rr=g(.75,1.4),K=1-Math.exp(-dt*13)
- WD.h+=((fl+fr+rl+rr)/4*q-WD.h)*K;WD.roll+=(((fr+rr)-(fl+rl))/3*q-WD.steer*v*.012-WD.roll)*K;WD.pitch+=(((rl+rr)-(fl+fr))/5.6*q*-1-WD.pitch)*K;WD.shake*=Math.exp(-dt*5)
+ const cx=Math.cos(yaw),sx=sin(yaw),g=(a,b)=>wdRough(x+a*cx+b*sx,t+a*sx-b*cx,!grass),q=min(1,abs(v)/5),fl=g(-.75,-1.4),fr=g(.75,-1.4),rl=g(-.75,1.4),rr=g(.75,1.4),lat=clamp(v*v*Math.tan(WD.steer)/2.82,-5,5),sp=(k,to,w,z)=>{const q=k+'v';WD[q]=((WD[q]||0)+w*w*(to-WD[k])*dt)/(1+2*z*w*dt+w*w*dt*dt);WD[k]+=WD[q]*dt};WD.lat=lat // springs and dampers: it leans, settles, comes back once
+ sp('h',(fl+fr+rl+rr)/4*q,13,.42);sp('roll',((fr+rr)-(fl+rl))/3*q-lat*.0105,9,.40);sp('pitch',((fl+fr)-(rl+rr))/5.6*q+clamp(WD.a||0,-7,4)*.0066,9,.42);WD.shake*=Math.exp(-dt*5)
  wagon.position.y=.012+WD.h+WD.shake*.02*sin(clock*71);wagon.rotation.order='YXZ';const GR=t>4100?goTilt(x,t,yaw):[0,0];wagon.rotation.x=GR[0]+WD.pitch+WD.shake*.012*sin(clock*63);wagon.rotation.z=GR[1]+WD.roll+WD.shake*.014*sin(clock*57)
  if(shift>0){shift+=dt/1.1;if(shift>=1)shift=0}else if(speed>5.3&&gearNo===1||speed>11.4&&gearNo===2||speed>16.8&&gearNo===3){gearNo++;shift=.001}else if(gearNo>1&&speed<[0,0,3.6,9.5,15.2][gearNo]){gearNo--;shift=.001}
  pose(turn,shift);action(speed<.18&&!acc&&!brk?'E　下车':null,enterWalk);wdPlaces()
