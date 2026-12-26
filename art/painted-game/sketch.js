@@ -26,7 +26,7 @@ const SB_G=['先画下来，以后慢慢看。','没什么特别的，就是想�
 const sbSunDir=()=>sunOffset().normalize(),sbHour=()=>journeyMinutes/60%24
 // things that are a direction, a moment or a room rather than a place
 const SB_M=[
- {id:'wall',name:'云墙',ok:()=>niIs('race')&&!niIs('gorge'),dir:()=>V(0,.10,1),note:'它在追我。画完就跑。',cap:['手抖，线都是歪的。','从来没见过这么高的东西。']},
+ {id:'wall',name:'云墙',ok:()=>niIs('race')&&!niIs('gorge'),dir:()=>V(0,.10,1),note:'今晚就是它。',cap:['离得还远，已经听得见了。','从来没见过这么高的东西。']},
  {id:'dusk',name:'落日',ok:()=>sbHour()>16.6&&sbHour()<18.9&&mode!=='rear'&&!niIs('race'),dir:()=>{const s=sbSunDir();s.y=.24;return s},note:'一会儿就没了。',cap:['今天也过完了。','太阳一下去，风就凉了。']},
  {id:'dawn',name:'日出',ok:()=>sbHour()>5.2&&sbHour()<8.2&&mode!=='rear',dir:()=>{const s=sbSunDir();s.y=.12;return s},note:'比闹钟准。',cap:['又是一天。','亮起来的时候，什么都是金色的。']},
  {id:'stars',name:'星星',ok:()=>daylightAt()<.12&&!niIs('night')&&mode!=='rear',dir:()=>{const f=V(0,0,-1).applyQuaternion(cam.quaternion);return f.y>.05?f.setY(f.y+.12).normalize():V(0,1,0)},note:'全城的灯都灭了，它们才出来。',cap:['以前在铺子门口，最多看见七八颗。','爷爷说认路就找那颗不动的。']},
@@ -130,7 +130,7 @@ function sbTake(){
   p.textContent='写点什么？';const cp=[...(first?.s.cap||[]).slice(0,2),SB_G[P.id%3]],set=t=>{P.cap=t;sbStore();p.textContent='';const x=e.querySelector('canvas').getContext('2d');let i=0;const lines=()=>sbLines(t.slice(0,i),30).forEach((l,k)=>sbInk(x,l,78,904+k*56,38)),go=()=>{if(i<t.length){i+=1;lines();if(i%4===1)auPlay('book',.05,{rate:2.8});SB.tm=setTimeout(go,45)}};go()
     const out=pin=>()=>{P.pin=pin;sbStore();if(pin){sbPins();auPlay('book',.6,{rate:1.4})}sbShut();sbAfter(P,map,aw,pin)};sbBtnOf(nav,[['贴到车里',out(true),'main'],['夹进本子',out(false)]])}
   sbBtnOf(nav,[...cp.map(t=>[t,()=>set(t),'say']),['不写了',()=>set(''),'none']])})}
-function sbAfter(P,map,aw,pin){const next=()=>{if(aw){awPlan();return}if(pin&&!SB.told){SB.told=1;think('sb_pin')}else if(P.subj.some(s=>s.id==='wall'))say('画完了，走走走！',3)};if(map){emFix(map.map,next)}else next()}
+function sbAfter(P,map,aw,pin){const next=()=>{if(aw){awPlan();return}if(pin&&!SB.told){SB.told=1;think('sb_pin')}else if(P.subj.some(s=>s.id==='wall'))say('今晚就是它了。',3)};if(map){emFix(map.map,next)}else next()}
 // ---------- kept in the browser, a book of its own, away from the save
 function sbDb(f){return new Promise(r=>{try{const q=indexedDB.open('wind-road-book',1);q.onupgradeneeded=()=>q.result.createObjectStore('b');q.onerror=()=>r(null);q.onsuccess=()=>{try{const s=q.result.transaction('b','readwrite').objectStore('b'),o=f(s);if(o)o.onsuccess=()=>r(o.result);else r(null);if(o)o.onerror=()=>r(null)}catch{r(null)}}}catch{r(null)}})}
 function sbStore(){SB.im={};sbDb(s=>s.put(SB.pages.slice(-80),'now'))}

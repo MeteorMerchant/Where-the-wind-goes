@@ -109,3 +109,7 @@ Checked with emulated touch: start, seat, throttle + steer together, look, chase
 - `awning.js`: the striped cloth at the pump house. Draw it, then the car with it, take it down, fix it on. Rolled on the roof rack while driving, out with a chair, crate, lantern and string of lamps when parked. Sitting there: sunset, dark, stars, then one dry night in the car (`EV.camp`).
 - `skin.js`: `nl` (ink only); the shock ring no longer shows as a disc in the corner before any effect has run.
 - Checked on stills, one full automatic run from the workshop to relay 6 and touch input on a small screen. Not checked: a real phone, frame rate, how the sounds are.
+
+## This round (the first day without a clock)
+- `tonight.js`: the storm is a forecast (rain tonight, west wind), not a pursuer; the day stops getting later at 17:20 and night falls when the player stops for it (`今晚停这儿`, Y). Two free places in the car for lamp / heater / rain tank, swappable. Three places to sleep (petrol station, camp, gauging station) or the roadside, each with its own night: leaks, wind through the door, a noisy roof and rising water, with one small thing to do about each. The morning page lists what came of it; "回到昨天傍晚" goes back to the choice. What was left behind turns up at the pump house, when the limit is gone.
+- Drawing is a side activity again: milestones fill the map with one press, the awning can be taken without drawing it.

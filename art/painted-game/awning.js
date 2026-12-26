@@ -67,7 +67,7 @@ function awBuild(){let k={};const free=awFree();AW.g.visible=true;for(const o of
  ()=>{AW.core.scale.y=1;NI.aw=3;AW.to=free?1:0;awSet(AW.to);awShow();SP_ON.sig='';life.stamina=min(100,life.stamina+4);journeyMinutes+=25;const q=wagon.localToWorld(V(3.35,1.59,1.15));if(free&&mode==='walk'&&canStand(q.x,q.z)){walkPos.copy(q);head=Math.atan2(-(wagon.position.x-q.x),-(wagon.position.z-q.z))-.18;tilt=0}saveCamp();say(free?'坐会儿吧。':'等下停到宽敞的地方，再撑开看看。',4)})}
 {const a0=siteAction;siteAction=dist=>{if(niOn()&&leg>0&&AW.g&&!AW.mv){
  if(AW.sit){action(null,null);return true}
- if(NI.aw===1&&AW.wat){const p=AW.wat();if(dist(p.x,p.z)<2.4){action('E　把棚布拆下来',awTake);return true}}
+ if(!(NI.aw>1)&&niIs('gorge')&&AW.wat){const p=AW.wat();if(dist(p.x,p.z)<2.4){action('E　把棚布拆下来',awTake);return true}}
  if(NI.aw>=2&&fixed){const p=wagon.worldToLocal(walkPos.clone());if(p.x>.9&&p.x<(AW.to?3.5:2.5)&&p.z>-.42&&p.z<1.9){if(NI.aw===2){action('E　把棚子装上车',()=>awFree()||1?awBuild():0);return true}action(AW.to?'E　坐一会儿':'E　撑开棚子',AW.to?()=>AW.k>.95&&awSit(true):()=>awOut(true));return true}}}
  return a0(dist)}
  const c0=canStand;canStand=(x,z)=>{if(!c0(x,z))return false;if(AW.k>.7&&!AW.sit){const p=wagon.worldToLocal(V(x,0,z));if(p.x>1.0&&p.x<1.85&&p.z>-.22&&p.z<1.12)return false}return true}}
