@@ -80,9 +80,9 @@ function bwCase(){const c=document.createElement('canvas');c.width=BW_W;c.height
 const BW_G=[['#ffc06a',x=>{x.roundRect(-15,-18,30,36,5);x.moveTo(-15,-8);x.lineTo(15,-8)},['饱','还行','饿了']],['#7fd0ff',x=>{x.moveTo(0,-22);x.bezierCurveTo(6,-8,16,-2,16,8);x.arc(0,8,16,0,PI);x.bezierCurveTo(-16,-2,-6,-8,0,-22)},['不渴','有点干','渴了']],['#a8f08a',x=>{x.moveTo(5,-22);x.lineTo(-13,4);x.lineTo(0,4);x.lineTo(-5,22);x.lineTo(13,-5);x.lineTo(0,-5);x.closePath()},['有劲','还行','累了']],['#ffa07a',x=>{x.moveTo(-6,5);x.lineTo(-6,-15);x.arc(0,-15,6,PI,0);x.lineTo(6,5);x.arc(0,12,10,-.9,PI+.9)},['暖和','有点凉','好冷']]]
 const bwLow=v=>v<30?2:v<58?1:0
 // V4: 0..100 each; m minutes since midnight; foot: [words, urgent, direction or null]
-function bwPaint(c,V4,m,L,hot,foot=['都挺好',0]){BW.base??=bwCase();const x=c.getContext('2d'),on='#dcf2cf',dim='#8fae9b',W=(t,X,Y,z,k,w=500,al='left',mw)=>{x.fillStyle=x.shadowColor=k;x.shadowBlur=10;x.textAlign=al;x.textBaseline='alphabetic';x.font=w+' '+z+'px GlassHUD,sans-serif';x.fillText(t,X,Y,mw);x.shadowBlur=0}
+function bwPaint(c,V4,m,L,hot,foot=['都挺好',0],nav=null){BW.base??=bwCase();const x=c.getContext('2d'),on='#dcf2cf',dim='#8fae9b',W=(t,X,Y,z,k,w=500,al='left',mw)=>{x.fillStyle=x.shadowColor=k;x.shadowBlur=10;x.textAlign=al;x.textBaseline='alphabetic';x.font=w+' '+z+'px GlassHUD,sans-serif';x.fillText(t,X,Y,mw);x.shadowBlur=0}
  x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,BW_W,BW_H);x.drawImage(BW.base,0,0)
- W(String(Math.floor(m/60)%24).padStart(2,'0')+':'+String(Math.floor(m)%60).padStart(2,'0'),206,282,104,on,700);W((BD.out>0?'':'')+Math.round(BD.out)+'°',818,276,72,dim,500,'right')
+ if(nav)bwNav(x,V4,m,nav,W,hot);else{W(String(Math.floor(m/60)%24).padStart(2,'0')+':'+String(Math.floor(m)%60).padStart(2,'0'),206,282,104,on,700);W((BD.out>0?'':'')+Math.round(BD.out)+'°',818,276,72,dim,500,'right')
  V4.forEach((v,i)=>{const [k,ic,w]=BW_G[i],s=bwLow(v),y=332+i*146,K=s===2?(hot?'#ff7a4c':'#e0552f'):k
   if(s===2){x.fillStyle=hot?'#5a1f12':'#3a1710';x.beginPath();x.roundRect(178,y,668,132,22);x.fill()}
   x.save();x.translate(248,y+66);x.scale(1.9,1.9);x.lineWidth=4.6;x.lineJoin=x.lineCap='round';x.strokeStyle=x.shadowColor=K;x.shadowBlur=9;x.beginPath();ic(x);x.stroke();x.restore()
@@ -90,12 +90,34 @@ function bwPaint(c,V4,m,L,hot,foot=['都挺好',0]){BW.base??=bwCase();const x=c
   const n=8,f=Math.ceil(v/100*n-.01);for(let j=0;j<n;j++){x.fillStyle=j<f?K:'#22312b';x.shadowColor=K;x.shadowBlur=j<f?9:0;x.beginPath();x.roundRect(318+j*32,y+34,24,64,6);x.fill()}x.shadowBlur=0})
  x.fillStyle=foot[1]?'#ffc25a':'#1c2d27';x.beginPath();x.roundRect(178,930,668,118,22);x.fill();const K=foot[1]?'#1d1408':on
  if(foot[2]!=null){x.save();x.translate(240,989);x.rotate(foot[2]);x.fillStyle=K;x.beginPath();x.moveTo(0,-36);x.lineTo(26,28);x.lineTo(0,12);x.lineTo(-26,28);x.closePath();x.fill();x.restore();x.shadowBlur=0;W(foot[0],292,1011,58,K,700,'left',536)}else W(foot[0],512,1011,60,K,700,'center',630)
+ }
  // the glass over it
  x.save();x.beginPath();x.roundRect(152,156,720,928,78);x.clip();const g=x.createLinearGradient(180,160,520,560);g.addColorStop(0,'#ffffff2a');g.addColorStop(1,'#ffffff00');x.fillStyle=g;x.beginPath();x.moveTo(152,700);x.lineTo(152,156);x.lineTo(660,156);x.closePath();x.fill();x.restore()
  if(L<1){x.globalCompositeOperation='source-atop';x.fillStyle='rgba(18,26,48,'+(1-L)+')';x.beginPath();x.rect(0,0,BW_W,BW_H);x.roundRect(152,156,720,928,78);x.fill('evenodd');x.globalCompositeOperation='source-over'}}
+// finding something: the screen turns into a chart with her in it, ahead always up. Road, walls, the car, what the watch hears, and the way there
+function bwNav(x,V4,m,N,W,hot){
+ const cx=512,cy=640,S=N.S,X=(a,b)=>{const u=a-N.x,v=b-N.z,c=cos(N.h),s=sin(N.h);return [cx+(u*c-v*s)*S,cy+(u*s+v*c)*S]},on='#dcf2cf',go='#ffc25a'
+ x.save();x.beginPath();x.roundRect(152,156,720,928,78);x.clip();x.fillStyle='#0c1714';x.fillRect(152,156,720,928)
+ // paces: rings every five metres, sweeping out
+ x.lineWidth=3;for(let r=5;r<60;r+=5){x.strokeStyle='#1d3a31';x.beginPath();x.arc(cx,cy,r*S,0,7);x.stroke()}
+ const P=(L,k,w)=>{x.strokeStyle=k;x.lineWidth=w;x.lineCap=x.lineJoin='round';x.beginPath();L.forEach((q,i)=>i?x.lineTo(...q):x.moveTo(...q));x.stroke()},rd=[];for(let t=-N.z-50;t<=-N.z+50;t+=5)rd.push(X(wdMid(t),-t));P(rd,'#2f5a4c',8.6*S);P(rd,'#0f211c',7.6*S);x.setLineDash([26,26]);P(rd,'#5d8f7c',5);x.setLineDash([])
+ for(const [a,b,c,d2] of N.walls){const q=[X(a,c),X(b,c),X(b,d2),X(a,d2)];x.beginPath();q.forEach((p,i)=>i?x.lineTo(...p):x.moveTo(...p));x.closePath();x.fillStyle='#47806b';x.fill()}
+ {const [a,b]=X(N.car[0],N.car[1]);x.save();x.translate(a,b);x.rotate(N.h-N.car[2]);x.fillStyle='#e0b13c';x.strokeStyle='#0c1714';x.lineWidth=6;x.beginPath();x.roundRect(-.9*S,-2.2*S,1.8*S,4.4*S,.4*S);x.fill();x.stroke();x.fillStyle='#0c1714';x.fillRect(-.62*S,-1.2*S,1.24*S,.55*S);x.restore()}
+ const T=X(N.tx,N.tz);x.setLineDash([4,24]);x.shadowColor=go;x.shadowBlur=14;P([[cx,cy-30],T],go,11);x.setLineDash([]);x.shadowBlur=0
+ for(const [a,b,k] of N.dots){const [u,v]=X(a,b);if(k===1)continue;x.fillStyle=k===2?go:'#7fe0b0';x.beginPath();k===2?x.rect(u-12,v-12,24,24):x.arc(u,v,13,0,7);x.fill()}
+ {const [u,v]=T,r=24+16*(.5+.5*sin(clock*5));x.strokeStyle=go;x.lineWidth=6;x.beginPath();x.arc(u,v,r+12,0,7);x.stroke();x.fillStyle=go;x.beginPath();x.arc(u,v-30,22,PI*.85,PI*2.15);x.lineTo(u,v+6);x.closePath();x.fill();x.fillStyle='#0c1714';x.beginPath();x.arc(u,v-32,8,0,7);x.fill()}
+ x.fillStyle='#fff';x.shadowColor=on;x.shadowBlur=20;x.beginPath();x.moveTo(cx,cy-38);x.lineTo(cx+27,cy+26);x.lineTo(cx,cy+10);x.lineTo(cx-27,cy+26);x.closePath();x.fill();x.shadowBlur=0
+ // herself, kept to one row along the top
+ x.fillStyle='#0a1311e8';x.fillRect(152,156,720,112);V4.forEach((v,i)=>{const [k,ic]=BW_G[i],s=bwLow(v),a=402+i*112;x.save();x.translate(a,212);x.scale(1.25,1.25);x.lineWidth=5;x.lineJoin='round';x.strokeStyle=s===2?'#ff6a3c':k;x.beginPath();ic(x);x.stroke();x.restore();x.fillStyle='#22312b';x.fillRect(a+26,190,12,46);x.fillStyle=s===2?'#ff6a3c':k;x.fillRect(a+26,236-46*clamp(v/100),12,46*clamp(v/100))});W(String(Math.floor(m/60)%24).padStart(2,'0')+':'+String(Math.floor(m)%60).padStart(2,'0'),196,232,58,on,700)
+ // which way, how far, what
+ x.fillStyle=go;x.beginPath();x.roundRect(152,848,720,240,0);x.fill();const D=N.D<2.4;x.fillStyle='#1d1408';if(D){x.lineWidth=20;x.strokeStyle='#1d1408';x.beginPath();x.moveTo(214,956);x.lineTo(252,996);x.lineTo(318,912);x.stroke()}else{x.save();x.translate(268,956);x.rotate(N.a);x.beginPath();x.moveTo(0,-76);x.lineTo(62,2);x.lineTo(24,2);x.lineTo(24,70);x.lineTo(-24,70);x.lineTo(-24,2);x.lineTo(-62,2);x.closePath();x.fill();x.restore()}
+ x.textAlign='left';x.font='700 92px GlassHUD,sans-serif';x.fillText(D?'就在这儿':Math.round(N.D)+' 米',366,950);x.font='700 50px GlassHUD,sans-serif';x.fillText(N.name.split('（')[0],368,1022,470);x.restore()}
+// what the chart needs, or null when there is nothing to look for or she needs seeing to first
+function bwFind(V4){if(min(...V4)<22||typeof emNear!=='function'||leg<1&&!niIs('gorge'))return null;const n=emNear();if(!n)return null;const x=walkPos.x,z=walkPos.z,q=gdItems().filter(q=>!q.done()&&Math.hypot(q.x-x,q.z-z)<60),t=q.reduce((a,b)=>Math.hypot(b.x-x,b.z-z)<Math.hypot(a.x-x,a.z-z)?b:a);BW.S=mix(BW.S||20,clamp(300/max(9,n.D*1.12),7,30),.25)
+ return {x,z,h:head,S:BW.S,tx:t.x,tz:t.z,D:n.D,a:n.a,name:n.name,car:[wagon.position.x,wagon.position.z,wagon.rotation.y],walls:obstacles.filter(([a,b,c,d2])=>a<x+45&&b>x-45&&c<z+45&&d2>z-45),dots:[...q.map(q=>[q.x,q.z,q===t?1:0]),...emPosts().filter(q=>!q.done()).map(q=>[q.x,q.z,2])]}}
 // what the last line says: the worst thing first and which button puts it right; else what it hears nearby
 function bwFoot(V4){const i=V4.indexOf(min(...V4)),k=touch?'':['2 ','1 ','5 ',built.heater?'4 ':'3 '][i];if(V4[i]<30)return [k+['吃个罐头','喝口水','睡一会儿',built.heater?'开暖风':'缩起来取暖'][i],1];const f=typeof emNear==='function'&&emNear();if(f)return [f.name.split('（')[0]+' '+Math.round(f.D)+'米',0,f.a];if(V4[i]<58)return [['找空吃点东西','记得喝水','歇一会儿','有点冷'][i],0];return ['都挺好',0]}
-function bwDial(){const m=journeyMinutes,V4=[life.hunger,life.hydration,life.stamina,BD.w],hot=min(...V4)<30&&sin(clock*6)>0,L=mix(.66,1,daylightAt()),F=bwFoot(V4),sig=V4.map(v=>Math.round(v/2)).join()+Math.floor(m)+L.toFixed(1)+hot+F[0]+(F[2]??0).toFixed(1);if(sig===BW.sig)return;BW.sig=sig;bwPaint(BW.c,V4,m,L,hot,F);BW.sm.color.setScalar(mix(.62,1,L));BW.t.needsUpdate=true}
+function bwDial(){const m=journeyMinutes,V4=[life.hunger,life.hydration,life.stamina,BD.w],hot=min(...V4)<30&&sin(clock*6)>0,L=mix(.66,1,daylightAt()),F=bwFoot(V4),N=bwFind(V4),sig=N?'n'+Math.floor(performance.now()/110):V4.map(v=>Math.round(v/2)).join()+Math.floor(m)+L.toFixed(1)+hot+F[0]+(F[2]??0).toFixed(1);if(sig===BW.sig)return;BW.sig=sig;bwPaint(BW.c,V4,m,L,hot,F,N);BW.sm.color.setScalar(mix(.62,1,L));BW.t.needsUpdate=true}
 function bwPose(){
  if(!BW.g)return;const show=niOn()&&!CG.on&&!busy&&!workshopOpen&&(BW.k>.01||BD.act)&&!chase&&!cabinResting;BW.g.visible=show;if(!show)return
  const h=BW.h,s=.40,asp=cam.aspect,n=clamp((asp-.6)/.9);BW.g.position.copy(cam.position);BW.g.quaternion.copy(cam.quaternion);BW.g.scale.setScalar(s)

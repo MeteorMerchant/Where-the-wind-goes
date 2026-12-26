@@ -19,7 +19,7 @@ V1,V2=rd(here+'/../valley/valley.js'),rd(here+'/../valley/ruin.js');cut=lambda t
 ruin='const VL={dead:true}\n'+cut(V1,'function vlBuilder(){','const vlSolid')+cut(V1,'const vlAt=','\n')+'\n'+cut(V2,'function vlRnd','/* ').split('const VL_FLOOD')[0]+cut(V2,'const VL_BODY=','function vlJam(')
 vl=json.load(open(here+'/../script/lines.json'));vl.update({k:v[1]for k,v in json.load(open(here+'/../script/other.json')).items()})
 ruin='const VO_T='+json.dumps(vl,ensure_ascii=False)+',VO_D='+json.dumps({k:round(max(1.7,.75+.185*len(v)),2)for k,v in vl.items()})+'\n'+ruin
-skin=rd(here+'/skin.js')+'\n'+rd(here+'/hands.js')+'\n'+rd(here+'/motion.js')+'\n'+ruin+'\n'+rd(here+'/highway.js')+'\n'+rd(here+'/night.js')+'\n'+'\n'.join(rd(here+'/'+n+'.js')for n in('sound','fx','storm','prologue','radio','wild','glass','notebook','guide','quiet','body','refit','emap','gorge','shop'))+'\n'+rd(here+'/opening.js');text=re.sub(r'"[A-Za-z0-9+/=]{400,}"','',game)+re.sub(r'base64,[A-Za-z0-9+/=]+','',page)+skin+gh
+skin=rd(here+'/skin.js')+'\n'+rd(here+'/hands.js')+'\n'+rd(here+'/motion.js')+'\n'+ruin+'\n'+rd(here+'/highway.js')+'\n'+rd(here+'/night.js')+'\n'+'\n'.join(rd(here+'/'+n+'.js')for n in('sound','fx','storm','prologue','radio','wild','glass','notebook','guide','quiet','body','refit','emap','gorge','evening','shop'))+'\n'+rd(here+'/opening.js');text=re.sub(r'"[A-Za-z0-9+/=]{400,}"','',game)+re.sub(r'base64,[A-Za-z0-9+/=]+','',page)+skin+gh
 C=set(c for c in text if '\u2e80'<=c<='\uffef' or c in '·…—“”‘’°×→←↑↓▶◀●┄↗')|set(map(chr,range(32,127)))
 def faces(pat,chars):
     left=set(chars);o=[]

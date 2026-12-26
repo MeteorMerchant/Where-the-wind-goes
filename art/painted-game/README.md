@@ -93,8 +93,13 @@ Checked with emulated touch: start, seat, throttle + steer together, look, chase
 - `notebook.js`: pencil writes without a hand; letter and plan page say the car is never finished.
 
 ## This round (valley, old map, finder, notebook workshop)
-- `gorge.js`: 4100–5960 m. First road with real height: hillside descent (46 m), flood plain, broken bridge with a ford, climb, second relay station. The ground is moved under the car (`GO.O`), `drive3/` and everything before 4100 m stay at y = 0. Water depth slows, pushes and can drown the engine; the raised intake (`NI.snork`) is a new part with its own scene.
-- `emap.js`: things are found by the watch (part finder), places come from the old electronic map; dead blocks are copied in at kilometre stones. Saved in the night slot (`map`, `snork`, `got`).
+- `gorge.js`: 4100–5960 m. First road with real height: hillside descent (46 m), flood plain, broken bridge with a ford, climb, second relay station. The ground is moved under the car (`GO.O`), `drive3/` and everything before 4100 m stay at y = 0. Water depth slows and pushes the car.
+- `emap.js`: things are found by the watch (part finder), places come from the old electronic map; dead blocks are copied in at kilometre stones. Saved in the night slot (`map`, `got`).
 - `shop.js` + `skin.css`: the workshop is a page of the notebook; the real car goes through the pencil-and-wash finish.
 - `body.js`: square watch, one line per need, last line says what to do or points to the nearest find; the button shows the four levels.
 - `wild.js` `wdParking`: no steering help when stopping at a place, in a shed, or slow beside one. Road edges slide instead of jamming.
+
+## This round (the night indoors)
+- `evening.js`: when she stops for the night she sits on the bed facing the room. The finish in `skin.js` splits the picture by the car's own shell (`evM`): lamp and stove light inside, cold outside. Breath and rain on the glass (wiped with the hand, or drawn on with a finger), curtains, a tin on the burner, tonight's page with a drawing made from the live scene, the radio, lying down. Nothing is required; what was done is written into the morning page. The morning opens with the tailgate.
+- `body.js` `bwNav`: while something is near, the watch shows a heading-up chart with a direction, a distance and a name.
+- The raised intake is gone; deep water slows and stops the car but does not stall it.

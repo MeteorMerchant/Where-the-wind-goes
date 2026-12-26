@@ -1,7 +1,7 @@
 /* Past the relay station the land has height for the first time: a hillside road down into a river valley, the flood plain, a bridge that is
    gone and a ford beside it, and the climb out. Heights are real (goHeight); the car, the girl and everything near them stay at y = 0 and the
    ground is moved instead (GO.O), so nothing in drive3/ has to know. Before t = 4100 all of this is zero. */
-const GO={F:-47.5,W:12,S:.5,flat:21,END:5860,O:0,items:[],set:[],foam:null,stall:0}
+const GO={F:-47.5,W:12,S:.5,flat:21,END:5860,O:0,items:[],set:[],foam:null}
 const GO_GAP=[5237,5263]
 GO.WL=GO.F-.45
 function goRamp(u,e=.16){u=clamp(u);return u<e?u*u/(2*e*(1-e)):u>1-e?1-(1-u)*(1-u)/(2*e*(1-e)):(u-e/2)/(1-e)}
@@ -33,14 +33,13 @@ function goHeight(x,t,old){
 const goG=(x,t)=>t<4100?0:rlHeight(x,-t)
 const goDepth=(x,t)=>t<5150||t>5345?0:max(0,GO.WL-goG(x,t))
 function goHalf(t){for(const s of NI_STOPS)if(abs(s.d-t)<s.len+2)return [s.d===5050?9:6.6,s.wide-3];if(t<4840)return [6.4,6.3];if(t<5195)return [10,13];if(t<5318)return [9+goDetour(t),19-goDetour(t)];return t<5790?[6.3,6.4]:[7,9]}
-function goDeep(x,t){const D=goDepth(x,t);if(D<(NI.snork===2?1.05:.92))return null;const s=goDepth(x+1.2,t)>goDepth(x-1.2,t)?1:-1;return {x:x+s*2}}
+function goDeep(x,t){const D=goDepth(x,t);if(D<.92)return null;const s=goDepth(x+1.2,t)>goDepth(x-1.2,t)?1:-1;return {x:x+s*2}}
 function goTilt(x,t,yaw){const c=Math.cos(yaw),s=sin(yaw),g=(a,b)=>goG(x+a*c+b*s,t+a*s-b*c),F=(g(-.7,-1.4)+g(.7,-1.4))/2,B=(g(-.7,1.4)+g(.7,1.4))/2,L=(g(-.7,-1.4)+g(-.7,1.4))/2,R=(g(.7,-1.4)+g(.7,1.4))/2,k=1-Math.exp(-min(.1,elapsed)*9);GO.p=mix(GO.p||0,clamp(Math.atan2(F-B,2.8),-.3,.3),k);GO.r=mix(GO.r||0,clamp(Math.atan2(R-L,1.4),-.25,.25),k);return [GO.p,GO.r]}
 // slope and water work on the car
 function goPull(v,x,t,yaw,dt,on){
  const g=(goG(x,t+1.5)-goG(x,t-1.5))/3;if(abs(v)>.4||on)v-=g*4.2*dt
  const D=goDepth(x,t);GO.dep=D;if(D>.08){const m=max(2.4,7.4-7*D);if(abs(v)>m)v-=Math.sign(v)*min(abs(v)-m,dt*9);wagon.position.x+=dt*.30*D*Math.sign(goRiv(t)-goRiv(t+4))*-1*min(1,abs(v))
-  if(D>.62&&NI.snork!==2&&!(GO.stall>0)&&clock>(GO.ok||0)){GO.stall=3.2;integrity=max(5,integrity-7);auPlay('thud',.7,{rate:.6});think('vs')}}
- if(GO.stall>0){GO.stall-=dt;v*=Math.exp(-dt*3);if(GO.stall<=0){GO.ok=clock+7;auPlay('thud',.4,{rate:1.4})}}
+ }
  if(D>.1)GO.was=1;else if(GO.was&&t>5290){GO.was=0;if(!GO.over){GO.over=1;think('v5');setTimeout(()=>think('v5b'),3800);saveCamp()}}
  return v}
 // ---------- what one cell of the valley gets on top: verge and damage laid on the slope, bushes, boulders, rails, the river
@@ -75,7 +74,6 @@ function goScene(){
   for(const [x,z] of [[14.6,-2.6],[14.6,.6]]){const m=cylinder(g,paint(0,0x4f7a86),x,.62,z,.46,1.1,18);m.rotation.z=PI/2;cylinder(g,dark,x-.9,.62,z,.22,.9,12).rotation.z=PI/2;box(g,con,x,.10,z,1.5,.20,1.1);solid(x,z,1.6,1.1,.05)}const pp=cylinder(g,paint(0,0x6a5146),17.2,.7,4.8,.34,12,14);pp.rotation.set(0,.5,PI/2);solid(16.6,4.8,3,1.0)
   box(g,wood,12.6,.86,2.05,1.9,.06,.6);for(const x of [11.8,13.4])box(g,wood,x,.42,2.05,.08,.84,.5);solid(12.6,2.05,1.9,.6,.02);kit('barrel',9.9,4.4);kit('tyre',7.6,5.8,{yaw:.5});kit('litter',8.4,-3.6);wreck('van',vlAt(8.6,-.03,-8.4,1.2),'#8a8f86',61);solid(8.6,-8.4,4.8,3.0)
   const P=(x,y,z,f)=>{const q=group(g.parent,x,y,z);f(q);return q},I=(id,name,root,take)=>{const p=root.getWorldPosition(V());GO.items.push({id,s:5050,name,root,x:p.x,z:p.z,take,done:()=>!!NI.got[id]})}
-  I('snork','波纹管（接高进气口）',P(12.5,.95,2.05,q=>{for(let i=0;i<13;i++){const a=i/12*4.6,m=cylinder(q,mat(0x2f3336),.24*cos(a),.02+i*.004,.24*sin(a),.055,.13,10);m.rotation.set(PI/2,0,-a);m.rotation.order='YXZ'}}),()=>{NI.snork=1;think('vk')})
   I('can','汽油桶（加 9 升）',P(11.6,.0,-3.8,q=>{rounded(q,mat(0xa9382c),0,.22,0,.34,.44,.18,.03);rod(q,trim,[-.09,.47,0],[.09,.47,0],.018);cylinder(q,trim,.13,.47,0,.03,.07)}),()=>{fuel=min(48,fuel+9);say('还有大半桶，全倒进油箱了。',4)})
   I('tins','三个罐头',P(15.7,.02,2.0,q=>{for(let i=0;i<3;i++)cylinder(q,mat([0xb8552f,0xd0a648,0x5c7f86][i]),[-.06,.06,0][i],i===2?.16:.055,0,.05,.11,14)}),()=>{life.rations=min(20,life.rations+3);BD.bottles=min(30,BD.bottles+1);say('午餐肉！还有一瓶水。',3.5)})
   look(8.0,1.2,'看看水泵','泵早就停了，墙上记着每年的水位。最后一行写着：桥墩裂了，已上报。','那行字是六年前的。报是报了，没人来修。')})
@@ -92,12 +90,10 @@ function goScene(){
  niBoardAt(4168,'急弯下坡　3 公里');niBoardAt(5150,'前方大桥')
  // spray
  const n=touch?90:160,q=new T.BufferGeometry();q.setAttribute('position',new T.BufferAttribute(new Float32Array(n*3).fill(-999),3));const c=document.createElement('canvas');c.width=c.height=32;const x=c.getContext('2d'),r=x.createRadialGradient(16,16,0,16,16,16);r.addColorStop(0,'#fff');r.addColorStop(.5,'#fffc');r.addColorStop(1,'#fff0');x.fillStyle=r;x.fillRect(0,0,32,32);GO.foam=new T.Points(q,new T.PointsMaterial({map:new T.CanvasTexture(c),size:.085,transparent:true,depthWrite:false,color:0xf2f6f4}));GO.foam.frustumCulled=false;GO.foam.visible=false;scene.add(GO.foam);{const m=GO.haze=new T.Mesh(new T.CylinderGeometry(600,600,1,64,1,true),new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,uniforms:{c:{value:new T.Color()}},vertexShader:'varying float v;void main(){v=uv.y;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'uniform vec3 c;varying float v;void main(){gl_FragColor=vec4(c,smoothstep(1.,.45,v)*.96);\n#include <colorspace_fragment>\n}'}));m.scale.y=130;m.renderOrder=1;m.frustumCulled=false;m.visible=false;scene.add(m)}GO.fp=Array.from({length:n},()=>({l:0,p:V(),v:V()}));GO.fi=0
- // the raised intake
- const s=GO.sn=group(wagon),part=(name,f)=>{const g=group(s);g.name=name;g.userData.assembly={name,motion:'turn'};f(g);return g},K=mat(0x2f3336),Q=[[.80,.96,-1.36],[.93,1.02,-1.18],[.94,1.10,-1.02],[.86,1.44,-.70],[.80,1.70,-.50],[.80,1.94,-.47]]
- part('波纹管',g=>{for(let i=0;i<Q.length-1;i++){rod(g,K,Q[i],Q[i+1],.042,10);const a=V(...Q[i]),b=V(...Q[i+1]),L=a.distanceTo(b);for(let u=.04;u<L;u+=.05){const w=a.clone().lerp(b,u/L),k=cylinder(g,K,w.x,w.y,w.z,.050,.018,12);k.quaternion.setFromUnitVectors(V(0,1,0),b.clone().sub(a).normalize())}oval(g,K,...Q[i+1],.045,.045,.045)}});part('卡箍',g=>{for(const [x,y,z] of [[.93,1.06,-1.10],[.90,1.27,-.86],[.82,1.62,-.55]]){const k=cylinder(g,chrome,x,y,z,.058,.03,14);k.rotation.set(.9,0,.2);box(g,chrome,x-.05,y,z,.08,.03,.03)}});part('防雨帽',g=>{rounded(g,K,.80,2.0,-.50,.15,.15,.22,.03);for(let i=0;i<4;i++)box(g,chrome,.80,1.95+i*.032,-.612,.12,.010,.01)});for(const g of s.children)batch(g);s.visible=false
+
 }
 function niBoardAt(t,text){goSpot(t,({g})=>niBoard(g,text,6.6,0,2.9,1.7,0,'#46704f','#f6f0dc'))}
-const goSnork=()=>{if(GO.sn)GO.sn.visible=NI.snork===2;for(const q of GO.items)q.root.visible=!NI.got[q.id]}
+const goShow=()=>{for(const q of GO.items)q.root.visible=!NI.got[q.id]}
 {const h=homeScene;homeScene=()=>{h();if(NI.ready){goScene();emScene();GD.items=null}}}
 {const g=gdItems;gdItems=()=>{const L=g();return niIs('gorge')?[...L,...GO.items]:L}}
 // ---------- every frame: put the ground under her feet
@@ -110,21 +106,14 @@ function goTick(){
 {const c0=canStand;canStand=(x,z)=>{const t=-z;if(t<4110)return c0(x,z);if(t>NR.end+10||goDepth(x,t)>.55)return false;const e=x-nrX(t),h=goG(x,t),s=Math.hypot(goG(x+.8,t)-goG(x-.8,t),goG(x,t+.8)-goG(x,t-.8))/1.6;if(abs(e)>26||s>.75&&abs(e)>7||goGap(t)&&abs(e)<4.7)return false;const dx=x-wagon.position.x,dz=z+d,a=wagon.rotation.y;if(abs(dx*cos(a)-dz*sin(a))<1.21&&abs(dz*cos(a)+dx*sin(a))<2.48)return false;return !obstacles.some(([l,h,a,b])=>x>l&&x<h&&z>a&&z<b)}}
 {const u=discoveryUpdate;discoveryUpdate=()=>{u();if(!niIs('gorge')||CG.on)return;goSay();goSpray();goSound()}}
 function goSay(){const t=d,k=(id,a,b)=>{if(t>a&&t<b&&mode==='drive'&&!NI.line['g'+id]){NI.line['g'+id]=1;think(id)}};k('v1',4196,4400);k('v3',4838,4960);k('v4',5176,5232);if(NI.line.gv4&&t>5184&&t<5240&&!NI.line.gv4b&&clock>(GO.b??=clock+4.2)){NI.line.gv4b=1;think('v4b')}k('v6',5422,5470)
- if(mode==='walk'&&NI.snork===1&&!busy&&d>200){const p=wagon.worldToLocal(walkPos.clone());if(p.x>.7&&p.x<2.4&&p.z<-.3&&p.z>-2.8)action('E　把进气口接高',goSnorkStart)}}
+}
 function goSpray(){const f=GO.foam,D=mode==='drive'?GO.dep||0:0,A=f.geometry.attributes.position,dt=min(.06,elapsed);f.visible=D>.05||GO.fl>0;GO.fl=D>.05?1.4:max(0,(GO.fl||0)-dt);if(!f.visible)return
  let n=D>.08&&abs(WD.v)>.8?Math.ceil(abs(WD.v)*(touch?.6:1.1)):0;while(n--){const p=GO.fp[GO.fi=(GO.fi+1)%GO.fp.length],s=Math.random()<.5?-1:1,fr=Math.random()<.7;p.l=.5+.5*Math.random();p.p.set(s*(1.0+.25*Math.random()),D+.02,fr?-1.5-.5*Math.random():1.2);wagon.localToWorld(p.p);p.p.y=GO.WL-GO.O+.04;p.v.set(s*(1+1.6*Math.random()),1.2+abs(WD.v)*.32*Math.random(),(Math.random()-.5)-.4*WD.v).applyAxisAngle(V(0,1,0),wagon.rotation.y)}
  GO.fp.forEach((p,i)=>{if(p.l>0){p.l-=dt;p.v.y-=9*dt;p.p.addScaledVector(p.v,dt);A.setXYZ(i,p.p.x,p.p.y,p.p.z)}else A.setXYZ(i,0,-999,0)});A.needsUpdate=true}
 function goSound(){if(!ac)return;if(!GO.sg){const n=ac.createBufferSource(),f=ac.createBiquadFilter();n.buffer=ac.createBuffer(1,ac.sampleRate*4,ac.sampleRate);const a=n.buffer.getChannelData(0);let y=0;for(let i=0;i<a.length;i++){y=y*.93+(Math.random()*2-1)*.22;a[i]=y*(.8+.3*sin(i/ac.sampleRate*PI*.5*3))}f.type='bandpass';f.frequency.value=620;f.Q.value=.4;GO.sg=ac.createGain();GO.sg.gain.value=0;n.loop=true;n.connect(f).connect(GO.sg).connect(ac.destination);n.start()}
  GO.sg.gain.setTargetAtTime(muted||document.hidden||mode==='cover'?0:(GO.near||0)**2*(mode==='walk'?.16:.09)+(GO.dep>.1?.05:0),ac.currentTime,.5)}
-// ---------- the intake goes up
-function goSnorkStart(){
- if(CG.on||NI.snork!==1)return;const g=GO.sn,parts=[...g.children],s=1;let k=0;const show=u=>parts.forEach((p,i)=>{const a=clamp(u*3.2-i);p.visible=a>0;p.position.set(.25*(1-ease(a)),.18*(1-ease(a)),0)})
- g.visible=true;action(null,null)
- cgPlay([{sec:3.0,start(){show(1);cgSheet('snork',g,parts);CG.box.querySelector('.sheet h2').textContent='高位进气管'},paper:cgSheetDraw},
-  {at:.6,vo:'k_1',tail:1.1,open:0,pose:t=>{const h=cgHero();h.reset();h.bone.spine.rotation.set(-.24,0,0);h.bone.chest.rotation.set(-.10,0,0);h.bone.thighL.rotation.set(.05,.1,-.10);h.bone.thighR.rotation.set(.16,-.1,.08);h.bone.shinR.rotation.x=-.22;cgBreath(t,.5);h.ground();h.put(1.62,-1.02,PI/2);h.touch(0,[-.14,1.12+.012*sin(t*5),-.60],[.1,.3,-1],[1,0,0],.6);h.touch(1,[.20,1.02,-.62],[-.1,.2,-1],[-1,0,0],.62);h.look(.10*sin(t*.8),-.30)},late(t,u){show(u*1.25);for(const L of [.9,2.0,3.0])if(t>L&&k<L){k=L;auPlay('thud',.3,{rate:1.7})}},cam:mv([[3.3,1.62,-3.3],[1.05,1.18,-.9],38],[[3.0,1.66,-3.0],[1.0,1.24,-.85],34])},
-  {at:.7,vo:'k_2',tail:1.4,open:0,start(){show(1)},cam:mv([[2.6,1.1,-3.2],[.75,1.40,-.75],38],[[2.3,2.0,-2.5],[.75,1.66,-.6],34])}],()=>{show(1);parts.forEach(p=>{p.visible=true;p.position.set(0,0,0)});NI.snork=2;goSnork();SP_ON.sig='';saveCamp()})}
 // ---------- on from the first station, and the end of this stretch
 function goStart(){emFix(4060,()=>{niTo('gorge');NI.fin=3;GO.O=0;buttons();think('v0');saveCamp()})}
-function goEnd(){emFix(5860,()=>niPage('第四天，天黑前',[[true,'过河了。桥断了，从浅滩蹚过来的。'],[NI.snork===2,NI.snork===2?'进气口接到了车顶上，水深也不怕。':'进气口呛没呛水，全看运气。下回得接高点。'],[null,'六号台的机器冻坏了，地图板还能读一角。'],[null,'往北是五号，图上一大片白，写着：积雪路段。'],[null,'我那几件衣服，肯定不够。']],[['再待一会儿',()=>{}],['重新开始',niAgain]]))}
+function goEnd(){emFix(5860,()=>niPage('第四天，天黑前',[[true,'过河了。桥断了，从浅滩蹚过来的。'],[null,'六号台的机器冻坏了，地图板还能读一角。'],[null,'往北是五号，图上一大片白，写着：积雪路段。'],[null,'我那几件衣服，肯定不够。']],[['再待一会儿',()=>{}],['重新开始',niAgain]]))}
 {const r=routeArrival;routeArrival=()=>{if(niIs('gorge')){say('到了。灯还亮着，跟我在上面看见的一样。',5);saveCamp();buttons();return}r()}}
 {const p0=wdPlaces;wdPlaces=()=>{p0();if(niIs('gorge')&&abs(d-GO.END)<16&&speed<.3&&!WD.arr.g6){WD.arr.g6=1;routeArrival()}}}

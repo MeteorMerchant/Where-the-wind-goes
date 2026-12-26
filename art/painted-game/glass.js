@@ -43,7 +43,7 @@ function sgDraw(){
 // the window behind: it comes up when she looks that way, stays long enough to be read, and clears; look away and back to see it again
 function sgGaze(){const f=V(0,0,-1).applyQuaternion(cam.quaternion),c=wagon.localToWorld(SG.at.clone()).sub(cam.position).normalize().dot(f),now=[utilities.heat,lampOn,utilities.collect].join();if(c>.86&&(!SG.gaze||SG.now!==now)){SG.gaze=1;SG.up=4.6}else if(c<.74)SG.gaze=0,SG.up=min(SG.up||0,.3);SG.now=now;SG.up=max(0,(SG.up||0)-elapsed);SG.see=clamp((SG.see||0)+(SG.up>0?2.6:-1.5)*elapsed)}
 {const h0=skHud;skHud=function(){h0()
- const cg=CG.on&&CG.on.shots[CG.on.i]?.glass,back=mode==='rear'&&!CG.on,front=mode==='drive'&&!chase&&!CG.on,want=niOn()&&GH.ready&&(cg||hudEnabled&&!workshopOpen&&!hiddenUI&&!busy&&!niIs('pre')&&(back||front)&&!transfer)
+ const cg=CG.on&&CG.on.shots[CG.on.i]?.glass,back=mode==='rear'&&!CG.on,front=mode==='drive'&&!chase&&!CG.on,want=niOn()&&GH.ready&&!(back&&niIs('night'))&&(cg||hudEnabled&&!workshopOpen&&!hiddenUI&&!busy&&!niIs('pre')&&(back||front)&&!transfer)
  if(!want){SG.k=0;SG.see=0;SG.gaze=0;return}if(!GH.c)ghInit();if(!SG.c)sgInit();sgDraw();SG.k=min(1,SG.k+.05);if(back&&!cg)sgGaze();const U=SG.mat.uniforms,l=daylightAt(),r=renderer.getDrawingBufferSize(U.res.value)
  U.z.value=printTarget.depthTexture;U.gain.value=mix(.70,1.0,l)*(front&&speed>4?.80:1)*(back&&!cg?SG.see:1);U.film.value=mix(.30,.50,l)*(back&&!cg?SG.see*.8:1);if(back&&!cg&&SG.see<=.004)return;U.sweep.value=cg?cg(CG.on.t):SG.k*1.05
  SG.side.visible=cg?true:front;SG.back.visible=!cg&&back;for(const m of [SG.side,SG.back])m.matrixWorld.copy(wagon.matrixWorld);const a=renderer.autoClear;renderer.autoClear=false;renderer.setRenderTarget(null);renderer.render(SG.scene,cam);renderer.autoClear=a}}
