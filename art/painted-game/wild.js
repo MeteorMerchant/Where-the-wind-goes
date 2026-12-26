@@ -1,6 +1,6 @@
 /* Her own hands on the wheel, and a road that has been let go. The car goes where it is pointed, rolls on when the throttle is lifted,
-   reverses, leaves the road. Grandpa's system only leans: with the wheel left alone it keeps the car along the road and a little clear of what
-   lies ahead, and any touch of the wheel overrules it. Things that are hit are slid past, not stuck to.
+   reverses, leaves the road. Grandpa's system only leans: with the wheel left alone it keeps the car along the road. When something lies ahead
+   it goes round it, and slows down where there is no way round; the glass says so for a moment. Things that are hit are slid past, not stuck to.
    drive3/'s advance() stays in use for its own practice modes. */
 const WD={v:0,steer:0,hit:0,free:0,said:0,obs:[],groups:[],shake:0,h:0,roll:0,pitch:0,arr:{}}
 const wdMid=t=>t<300?route(t):nrX(t),wdLane=t=>wdMid(t)+(t>143&&t<181?mix(0,3.2,ease((t-143)/30)):0)
@@ -18,6 +18,19 @@ function wdBlocked(x,t,yaw){
 function wdLean(x,t,yaw,v,off){
  WD.lt=(WD.lt||0)-1;if(WD.lt<=0){WD.lt=8;let goal=clamp(off,-3.1,3.1);const free=o=>{for(let q=5;q<8+v*1.7;q+=2.4)if(wdBlocked(wdMid(t+q)+o,t+q,-Math.atan2(wdMid(t+q+1)-wdMid(t+q-1),2)))return false;return true};if(abs(off)<7&&!free(goal))for(let k=.6;k<6.5;k+=.6){const a=free(goal+k)&&abs(goal+k)<5.6,b=free(goal-k)&&abs(goal-k)<5.6;if(a||b){goal+=a&&(!b||off+k*.1<0||abs(goal+k)<=abs(goal-k))?k:-k;break}}WD.goal=goal}
  const look=6+v*.85,gx=wdMid(t+look)+WD.goal,e=Math.atan2(-(gx-x),look)-yaw;return clamp(Math.atan2(sin(e),Math.cos(e))*.55,-.046,.046)*clamp((v-2.5)/3)}
+// what lies on the way. A path is driven ahead in the mind, with the same steering the car has; how far it gets is what comes back
+const wdLim=v=>min(.30,16/max(9,v*v)),wdAim=(x,t,yaw,v,g)=>{const look=5+v*.62,e=Math.atan2(-(wdMid(t+look)+g-x),look)-yaw;return clamp(Math.atan2(sin(e),Math.cos(e))*.8,-wdLim(v),wdLim(v))}
+function wdAhead(x,t,yaw,v,far,g,hold){let s=WD.steer,i=0;const q=1.3,k=1.6*q/max(3,v);for(let m=0;m<far;m+=q){const w=hold??wdAim(x,t,yaw,v,g);s+=clamp(w-s,-k,k);yaw+=q*Math.tan(s)/2.82;x-=sin(yaw)*q;t+=Math.cos(yaw)*q;if(m>1&&wdBlocked(x+(i++%2?.26:-.26),t,yaw))return m}return far}
+// grandpa's system: nothing in the way, nothing done. Something in the way: round it by the shorter side, and off the throttle if there is no side
+function wdAvoid(x,t,yaw,v,off,want,dir){
+ const A=WD.av??={on:0,g:0,n:0,cap:99,cue:'',till:0};if(v<2.2||WD.un){A.on=0;A.cap=99;return want}
+ if(--A.n<=0){A.n=3;const far=min(38,8+v*1.75),near=dir?min(far,5+v*1.35):far
+  if(!A.on&&wdAhead(x,t,yaw,v,near,WD.goal??clamp(off,-3.1,3.1),dir?want:undefined)<near){A.on=1;A.g=clamp(off,-5.2,5.2);A.base=A.g}
+  if(A.on){let best=-1,bg=A.g;const H=[A.g];for(let k=.5;k<=7;k+=.5)H.push(A.base+k*(off<0?1:-1),A.base-k*(off<0?1:-1));for(const g of H){if(abs(g)>(abs(off)>5.6?9:5.6))continue;const f=wdAhead(x,t,yaw,v,far,g);if(f>best+.5){best=f;bg=g}if(f>=far)break}
+   A.g=bg;A.cap=best>=far?99:Math.sqrt(max(0,11*(best-3)));if(A.cap<v)A.till=clock+.9,A.cue='减速';else if(abs(bg-off)>.7)A.till=clock+.9,A.cue=bg>off?'右':'左'
+   if(best>=far&&abs(bg-off)<.6&&abs(yaw)<.5&&!(dir&&wdAhead(x,t,yaw,v,near,0,want)<near)){A.on=0;A.cap=99;WD.goal=clamp(off,-3.1,3.1);WD.lt=0}}}
+ if(clock>A.till||A.till>clock+2)A.cue=''
+ return A.on?wdAim(x,t,yaw,v,A.g):want}
 // nose in, tail in, nowhere to go: after a few seconds of trying she works the car out, she is never left there
 function wdWedged(dt,trying){
  const x=wagon.position.x;if(WD.un){const u=WD.un,k=ease(u.t=min(1,u.t+dt/1.6));d=mix(u.d0,u.d,k);wagon.position.x=mix(u.x0,u.x,k);wagon.position.z=-d;wagon.rotation.y=mix(u.y0,u.y,k);if(u.t>=1)WD.un=null;return}
@@ -37,11 +50,13 @@ function wdDrive(dt){
  else if(acc){target=19*wet;rate=v<0?6:2.2+1.5*ease(v/4)}
  else if(cruise||NI.cg){target=(NI.cg?11:12.5)*wet;rate=v>target?1.4:2.4}
  if(grass&&target>7.5)target=7.5;if(grass&&v>7.5)rate=max(rate,3)
+ if(WD.av&&WD.av.on&&!NI.cg&&target>0&&WD.av.cap<max(v,target)){target=max(1.7,WD.av.cap);if(v>target)rate=max(rate,7.5)}
  v+=clamp(target-v,-rate*dt,rate*dt)
  // steering: quick at walking pace, calm at speed; the wheel comes back by itself, the car does not turn by itself
  WD.free=dir?0:WD.free+dt;let want=dir*.52*BD.hand/(1+Math.pow(abs(v)/8.5,1.35))
- if(!dir&&NI.cg&&v>3){const look=7+v*.9,gx=wdMid(t0+look),e=Math.atan2(-(gx-x0),look)-yaw0;want=clamp(Math.atan2(sin(e),Math.cos(e))*1.1,-.12,.12)}else if(!dir&&WD.free>.45&&v>2.5&&!WD.off)want=wdLean(x0,t0,yaw0,v,off)
- const k=dir?1.25:1.9;WD.steer+=clamp(want-WD.steer,-k*dt,k*dt);const cur=Math.tan(WD.steer)/2.82;for(const tire of tires){const j=tire.parent;if(j.position.z<0)j.rotation.y=Math.atan2(2.82*cur,1+j.position.x*cur)}
+ if(!dir&&NI.cg&&v>3){const look=7+v*.9,gx=wdMid(t0+look),e=Math.atan2(-(gx-x0),look)-yaw0;want=clamp(Math.atan2(sin(e),Math.cos(e))*1.1,-.12,.12)}else if(!dir&&WD.free>.45&&v>2.5)want=wdLean(x0,t0,yaw0,v,off)
+ if(!NI.cg)want=wdAvoid(x0,t0,yaw0,v,off,want,dir)
+ const k=WD.av&&WD.av.on?2.4:dir?1.25:1.9;WD.steer+=clamp(want-WD.steer,-k*dt,k*dt);const cur=Math.tan(WD.steer)/2.82;for(const tire of tires){const j=tire.parent;if(j.position.z<0)j.rotation.y=Math.atan2(2.82*cur,1+j.position.x*cur)}
  const ds=v*dt;let yaw=yaw0+ds*cur;let x=x0-sin(yaw)*ds,t=t0+Math.cos(yaw)*ds;const m=wdMid(t),end=wdEnd()
  if(x-m>R){x=m+R;v*=1-2.5*dt}if(x-m<-L){x=m-L;v*=1-2.5*dt}if(t>end){t=end;v=min(v,0);if(clock-WD.said>6){WD.said=clock;say(niIs('after','end')?NI.radio===2?'再往前是河。今天先到这儿。':'收音机还在水文站呢，先回去拿。':'前面的路整个淹了，过不去。',4)}}if(t<-43){t=-43;v=max(v,0);if(clock-WD.said>6){WD.said=clock;say('隧道那头过不去，桥断了。',4)}}
  let h=wdBlocked(x,t,yaw)

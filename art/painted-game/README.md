@@ -84,3 +84,10 @@ Checked with emulated touch: start, seat, throttle + steer together, look, chase
 - `fx.js`：只在过场里用的特效（火球、冲击波、坠落物、余烬、火花、尘墙、镜头畸变），全部由公式生成。
 
 检查过：只按油门 3 公里不卡；乱打方向 4 分钟会蹭但都能自己出来；脚本全程走通；触屏模拟走通。没有做：真机、帧率。这一轮场景物件和特效明显变多，手机上可能更吃力。
+
+## This round (watch, avoidance, installs)
+- `wild.js` `wdAvoid`: drives candidate paths ahead and goes round what is in the way, also against a hand on the wheel; slows down when no side is free. The windscreen shows it for a moment.
+- `body.js`: the watch is drawn on two layers (strap, case) with a lit screen; also lies in grandfather's box. The arm hides during work.
+- `refit.js`: every install opens with its drawing; scenes inside the car use her own eyes and hands (`rfEyes`), no body among the furniture. Battery moved 9 cm back, off the heater's feet.
+- `glass.js`: rear window panel is smaller and appears for about 4.6 s when looked at.
+- `notebook.js`: pencil writes without a hand; letter and plan page say the car is never finished.
