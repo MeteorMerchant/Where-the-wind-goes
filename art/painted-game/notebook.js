@@ -250,7 +250,7 @@ function pnWalk(dt){
 {const f=forecast;forecast=a=>niIs('pre')?{...climate.calm,key:'calm',label:'晴',next:'',remaining:900,cloud:.26,wind:.18}:f(a)}
 {const l=locatedName;locatedName=()=>niIs('pre')?'老周修车':l()}
 // ---------- the system he built wakes up on the glass
-const PN_BOOT=[[.5,70,118,86,'07 号车',700],[.9,70,206,50,'自制辅助　第 11 年',500],[1.5,610,112,50,'自检　　　　正常',500],[2.1,610,200,50,'燃油 32.6 升　电瓶 12.4 伏',500],[2.8,1330,112,50,'旧件图谱　1284 种',500],[4.6,1330,200,54,'司机：孙女',700]]
+const PN_BOOT=[[.5,70,118,86,'07 号车',700],[.9,70,206,50,'自制辅助　第 11 年',500],[1.5,610,112,50,'自检　　　　正常',500],[2.1,610,200,50,'燃油 32.6 升　电瓶 12.4 伏',500],[2.8,1330,112,50,'旧地图　坏了四块　其余可读',500],[4.6,1330,200,54,'司机：孙女',700]]
 {const g0=ghDraw;ghDraw=()=>{if(PN.boot==null)return g0();const t=PN.boot,c=GH.c.getContext('2d'),k=GH.c.width/2048;GH.sig='';c.setTransform(1,0,0,1,0,0);c.fillStyle='#000';c.fillRect(0,0,GH.c.width,288);c.setTransform(k,0,0,1,0,0);for(const [at,x,y,z,s,w] of PN_BOOT){if(t<at)continue;const n=min(s.length,Math.ceil((t-at)*22)),warm=s[0]==='司';c.fillStyle=c.shadowColor=warm?'#ffd37a':'#dcf2cf';c.shadowBlur=10;c.font=w+' '+z+'px GlassHUD,sans-serif';c.textAlign='left';c.globalAlpha=t-at<.12?.4:1;c.fillText(s.slice(0,n)+(n<s.length?'▌':''),x,y)}c.globalAlpha=t<.5?.9:.10;c.fillStyle='#dcf2cf';c.fillRect(40,250,1960*clamp(t/.5),3);c.globalAlpha=1;c.setTransform(1,0,0,1,0,0);GH.map.needsUpdate=true}}
 const pnSeat=[-.41,1.212,.135],pnCab=()=>{glassHUD.visible=true;view.visible=true;player.armRig.visible=true;pose(0,0)}
 function pnBoot(){

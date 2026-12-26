@@ -3,32 +3,34 @@
    it goes round it, and slows down where there is no way round; the glass says so for a moment. Things that are hit are slid past, not stuck to.
    drive3/'s advance() stays in use for its own practice modes. */
 const WD={v:0,steer:0,hit:0,free:0,said:0,obs:[],groups:[],shake:0,h:0,roll:0,pitch:0,arr:{}}
-const wdMid=t=>t<300?route(t):nrX(t),wdLane=t=>wdMid(t)+(t>143&&t<181?mix(0,3.2,ease((t-143)/30)):0)
+const wdMid=t=>t<300?route(t):t>5170?nrX(t)+goDetour(t):nrX(t),wdLane=t=>wdMid(t)+(t>143&&t<181?mix(0,3.2,ease((t-143)/30)):0)
 function wdHalf(t){ // how far from the middle she can get
- if(t>158&&t<218)return [13.5,24];for(const s of NI_STOPS)if(abs(s.d-t)<20)return [13.5,s.d===NI.SHED?13.2:17];return [13.5,13.5]}
-const wdEnd=()=>niIs('after','end')&&NI.radio===2?NI.LAST+26:NI.SHED+46
+ if(t>158&&t<218)return [13.5,24];if(t>4110)return goHalf(t);for(const s of NI_STOPS)if(abs(s.d-t)<20)return [13.5,s.d===NI.SHED?13.2:17];return [13.5,13.5]}
+const wdEnd=()=>niIs('gorge')?GO.END+26:niIs('after','end','gorge')&&NI.radio===2?NI.LAST+26:NI.SHED+46
 function wdRough(x,t,road){let h=.012*sin(t*1.9+x)+.009*sin(t*4.7+x*2.1);h*=road?.5:2.6;for(const b of WD.bumps||[]){const q=abs(b.t-t);if(q<b.r&&abs(x-b.x)<b.w)h+=b.h*Math.cos(q/b.r*PI/2)}return h}
 const WD_P=[[-.80,-2.15],[.80,-2.15],[-.82,2.0],[.82,2.0],[-.82,-.7],[.82,-.7],[-.82,.7],[.82,.7],[0,-2.2]],WD_Q=[[0,-2.15],[-.5,-2.05],[.5,-2.05],[0,2.05],[0,0]]
 function wdBlocked(x,t,yaw){
- const s=sin(yaw),c=Math.cos(yaw),z=-t
+ const s=sin(yaw),c=Math.cos(yaw),z=-t;if(t>5180&&t<5330){const q=goDeep(x,t);if(q)return q}
  for(const o of obstacles){if(o.wd||o[0]>x+3.4||o[1]<x-3.4||o[2]>z+3.4||o[3]<z-3.4)continue;for(const [a,b] of o[1]-o[0]<1.1&&o[3]-o[2]<1.1?WD_Q:WD_P){const px=x+a*c+b*s,pz=z-a*s+b*c;if(px>o[0]&&px<o[1]&&pz>o[2]&&pz<o[3])return o}}
  for(const o of WD.obs){const Dx=x-o.x,Dz=z-o.z;if(abs(Dz)>12||abs(Dx)>12)continue;for(const [a,b] of WD_P){const dx=Dx+a*c+b*s,dz=Dz-a*s+b*c,u=dx*o.c-dz*o.s,v=dx*o.s+dz*o.c;if(abs(u)<o.w&&abs(v)<o.l)return o}}
  return null}
 // what the system would do with the wheel: along the road, a little aside if something lies ahead
 function wdLean(x,t,yaw,v,off){
- WD.lt=(WD.lt||0)-1;if(WD.lt<=0){WD.lt=8;let goal=clamp(off,-3.1,3.1);const free=o=>{for(let q=5;q<8+v*1.7;q+=2.4)if(wdBlocked(wdMid(t+q)+o,t+q,-Math.atan2(wdMid(t+q+1)-wdMid(t+q-1),2)))return false;return true};if(abs(off)<7&&!free(goal))for(let k=.6;k<6.5;k+=.6){const a=free(goal+k)&&abs(goal+k)<5.6,b=free(goal-k)&&abs(goal-k)<5.6;if(a||b){goal+=a&&(!b||off+k*.1<0||abs(goal+k)<=abs(goal-k))?k:-k;break}}WD.goal=goal}
+ WD.lt=(WD.lt||0)-1;if(WD.lt<=0){WD.lt=8;let goal=clamp(off,-2.4,2.4);const free=o=>{for(let q=5;q<8+v*1.7;q+=2.4)if(wdBlocked(wdMid(t+q)+o,t+q,-Math.atan2(wdMid(t+q+1)-wdMid(t+q-1),2)))return false;return true};if(abs(off)<7&&!free(goal))for(let k=.6;k<6.5;k+=.6){const a=free(goal+k)&&abs(goal+k)<5.6,b=free(goal-k)&&abs(goal-k)<5.6;if(a||b){goal+=a&&(!b||off+k*.1<0||abs(goal+k)<=abs(goal-k))?k:-k;break}}WD.goal=goal}
  const look=6+v*.85,gx=wdMid(t+look)+WD.goal,e=Math.atan2(-(gx-x),look)-yaw;return clamp(Math.atan2(sin(e),Math.cos(e))*.55,-.046,.046)*clamp((v-2.5)/3)}
 // what lies on the way. A path is driven ahead in the mind, with the same steering the car has; how far it gets is what comes back
 const wdLim=v=>min(.30,16/max(9,v*v)),wdAim=(x,t,yaw,v,g)=>{const look=5+v*.62,e=Math.atan2(-(wdMid(t+look)+g-x),look)-yaw;return clamp(Math.atan2(sin(e),Math.cos(e))*.8,-wdLim(v),wdLim(v))}
 function wdAhead(x,t,yaw,v,far,g,hold){let s=WD.steer,i=0;const q=1.3,k=1.6*q/max(3,v);for(let m=0;m<far;m+=q){const w=hold??wdAim(x,t,yaw,v,g);s+=clamp(w-s,-k,k);yaw+=q*Math.tan(s)/2.82;x-=sin(yaw)*q;t+=Math.cos(yaw)*q;if(m>1&&wdBlocked(x+(i++%2?.26:-.26),t,yaw))return m}return far}
+// coming in to stop somewhere: beside a place, off the road, braking or already slow. Nobody wants the wheel pulled then
+const wdParking=(x,t,v,off)=>{const s=t<240?{d:181,len:22}:NI_STOPS.find(s=>abs(s.d-t)<s.len+30);if(underRoof(x,-t))return true;if(s&&t>s.d-6&&(keys.w||keys.arrowup)&&abs(off)<6)return false;return !!s&&(v<7||off>2.6&&s.side!==-1||off<-2.6&&s.side===-1||!!(keys.s||keys.arrowdown||keys[' ']))}
 // grandpa's system: nothing in the way, nothing done. Something in the way: round it by the shorter side, and off the throttle if there is no side
 function wdAvoid(x,t,yaw,v,off,want,dir){
- const A=WD.av??={on:0,g:0,n:0,cap:99,cue:'',till:0};if(v<2.2||WD.un){A.on=0;A.cap=99;return want}
+ const A=WD.av??={on:0,g:0,n:0,cap:99,cue:'',till:0};if(v<2.2||WD.un||wdParking(x,t,v,off)){A.on=0;A.cap=99;A.cue='';return want}
  if(--A.n<=0){A.n=3;const far=min(38,8+v*1.75),near=dir?min(far,5+v*1.35):far
-  if(!A.on&&wdAhead(x,t,yaw,v,near,WD.goal??clamp(off,-3.1,3.1),dir?want:undefined)<near){A.on=1;A.g=clamp(off,-5.2,5.2);A.base=A.g}
+  if(!A.on&&wdAhead(x,t,yaw,v,near,WD.goal??clamp(off,-2.4,2.4),dir?want:undefined)<near){A.on=1;A.g=clamp(off,-5.2,5.2);A.base=A.g}
   if(A.on){let best=-1,bg=A.g;const H=[A.g];for(let k=.5;k<=7;k+=.5)H.push(A.base+k*(off<0?1:-1),A.base-k*(off<0?1:-1));for(const g of H){if(abs(g)>(abs(off)>5.6?9:5.6))continue;const f=wdAhead(x,t,yaw,v,far,g);if(f>best+.5){best=f;bg=g}if(f>=far)break}
    A.g=bg;A.cap=best>=far?99:Math.sqrt(max(0,11*(best-3)));if(A.cap<v)A.till=clock+.9,A.cue='减速';else if(abs(bg-off)>.7)A.till=clock+.9,A.cue=bg>off?'右':'左'
-   if(best>=far&&abs(bg-off)<.6&&abs(yaw)<.5&&!(dir&&wdAhead(x,t,yaw,v,near,0,want)<near)){A.on=0;A.cap=99;WD.goal=clamp(off,-3.1,3.1);WD.lt=0}}}
+   if(best>=far&&abs(bg-off)<.6&&abs(yaw)<.5&&!(dir&&wdAhead(x,t,yaw,v,near,0,want)<near)){A.on=0;A.cap=99;WD.goal=clamp(off,-2.4,2.4);WD.lt=0}}}
  if(clock>A.till||A.till>clock+2)A.cue=''
  return A.on?wdAim(x,t,yaw,v,A.g):want}
 // nose in, tail in, nowhere to go: after a few seconds of trying she works the car out, she is never left there
@@ -54,11 +56,12 @@ function wdDrive(dt){
  v+=clamp(target-v,-rate*dt,rate*dt)
  // steering: quick at walking pace, calm at speed; the wheel comes back by itself, the car does not turn by itself
  WD.free=dir?0:WD.free+dt;let want=dir*.52*BD.hand/(1+Math.pow(abs(v)/8.5,1.35))
- if(!dir&&NI.cg&&v>3){const look=7+v*.9,gx=wdMid(t0+look),e=Math.atan2(-(gx-x0),look)-yaw0;want=clamp(Math.atan2(sin(e),Math.cos(e))*1.1,-.12,.12)}else if(!dir&&WD.free>.45&&v>2.5)want=wdLean(x0,t0,yaw0,v,off)
+ if(!dir&&NI.cg&&v>3){const look=7+v*.9,gx=wdMid(t0+look),e=Math.atan2(-(gx-x0),look)-yaw0;want=clamp(Math.atan2(sin(e),Math.cos(e))*1.1,-.12,.12)}else if(!dir&&WD.free>.45&&v>2.5&&!wdParking(x0,t0,v,off))want=wdLean(x0,t0,yaw0,v,off)
  if(!NI.cg)want=wdAvoid(x0,t0,yaw0,v,off,want,dir)
  const k=WD.av&&WD.av.on?2.4:dir?1.25:1.9;WD.steer+=clamp(want-WD.steer,-k*dt,k*dt);const cur=Math.tan(WD.steer)/2.82;for(const tire of tires){const j=tire.parent;if(j.position.z<0)j.rotation.y=Math.atan2(2.82*cur,1+j.position.x*cur)}
- const ds=v*dt;let yaw=yaw0+ds*cur;let x=x0-sin(yaw)*ds,t=t0+Math.cos(yaw)*ds;const m=wdMid(t),end=wdEnd()
- if(x-m>R){x=m+R;v*=1-2.5*dt}if(x-m<-L){x=m-L;v*=1-2.5*dt}if(t>end){t=end;v=min(v,0);if(clock-WD.said>6){WD.said=clock;say(niIs('after','end')?NI.radio===2?'再往前是河。今天先到这儿。':'收音机还在水文站呢，先回去拿。':'前面的路整个淹了，过不去。',4)}}if(t<-43){t=-43;v=max(v,0);if(clock-WD.said>6){WD.said=clock;say('隧道那头过不去，桥断了。',4)}}
+ if(t0>4100)v=goPull(v,x0,t0,yaw0,dt,acc||brk);const ds=v*dt;let yaw=yaw0+ds*cur;let x=x0-sin(yaw)*ds,t=t0+Math.cos(yaw)*ds;const m=wdMid(t),end=wdEnd()
+ if(x-m>R||x-m<-L){const sd=x-m>R?1:-1,rd=-Math.atan2(wdMid(t+1)-wdMid(t-1),2)+.05*sd,a=Math.atan2(sin(rd-yaw),Math.cos(rd-yaw));x=m+(sd>0?R:-L);if(v>0&&a*sd>0)yaw+=a*min(1,dt*2.6);v*=1-(abs(a)>.1?1.6:.25)*dt} // along the edge, not stuck on it
+if(t>end){t=end;v=min(v,0);if(clock-WD.said>6){WD.said=clock;say(niIs('gorge')?'前面太晚了，今天先到这儿。':niIs('after','end')?NI.radio===2?'先去台里看看吧。':'收音机还在水文站呢，先回去拿。':'前面的路整个淹了，过不去。',4)}}if(t<-43){t=-43;v=max(v,0);if(clock-WD.said>6){WD.said=clock;say('隧道那头过不去，桥断了。',4)}}
  let h=wdBlocked(x,t,yaw)
  if(h&&abs(v)<4&&!wdBlocked(x0,t0,yaw0)){const X=x0-sin(yaw0)*ds,Z=t0+Math.cos(yaw0)*ds;if(!wdBlocked(X,Z,yaw0)){h=null;x=X;t=Z;yaw=yaw0}} // the tail would swing into it: roll straight first
  if(h&&abs(v)>.2&&!wdBlocked(x0,t0,yaw0)){ // glance off: shoved sideways along it, losing some speed
@@ -71,7 +74,7 @@ function wdDrive(dt){
  // the body: what the wheels go over
  const cx=Math.cos(yaw),sx=sin(yaw),g=(a,b)=>wdRough(x+a*cx+b*sx,t+a*sx-b*cx,!grass),q=min(1,abs(v)/5),fl=g(-.75,-1.4),fr=g(.75,-1.4),rl=g(-.75,1.4),rr=g(.75,1.4),K=1-Math.exp(-dt*13)
  WD.h+=((fl+fr+rl+rr)/4*q-WD.h)*K;WD.roll+=(((fr+rr)-(fl+rl))/3*q-WD.steer*v*.012-WD.roll)*K;WD.pitch+=(((rl+rr)-(fl+fr))/5.6*q*-1-WD.pitch)*K;WD.shake*=Math.exp(-dt*5)
- wagon.position.y=.012+WD.h+WD.shake*.02*sin(clock*71);wagon.rotation.order='YXZ';wagon.rotation.x=WD.pitch+WD.shake*.012*sin(clock*63);wagon.rotation.z=WD.roll+WD.shake*.014*sin(clock*57)
+ wagon.position.y=.012+WD.h+WD.shake*.02*sin(clock*71);wagon.rotation.order='YXZ';const GR=t>4100?goTilt(x,t,yaw):[0,0];wagon.rotation.x=GR[0]+WD.pitch+WD.shake*.012*sin(clock*63);wagon.rotation.z=GR[1]+WD.roll+WD.shake*.014*sin(clock*57)
  if(shift>0){shift+=dt/1.1;if(shift>=1)shift=0}else if(speed>5.3&&gearNo===1||speed>11.4&&gearNo===2||speed>16.8&&gearNo===3){gearNo++;shift=.001}else if(gearNo>1&&speed<[0,0,3.6,9.5,15.2][gearNo]){gearNo--;shift=.001}
  pose(turn,shift);action(speed<.18&&!acc&&!brk?'E　下车':null,enterWalk);wdPlaces()
 }
@@ -101,7 +104,7 @@ const WD_SMOKE=[],WD_FIRE=[]
 // thousands walked along here: the tall grass beside the road is trodden down, more so where they stopped
 {const t0=rlTuft;rlTuft=function(x,z,w,h,...r){const m=z<-300?nrX(-z):route(-z),e=abs(x-m),k=ease((16.5-e)/5)*(.55+.45*ease((noise(x*.09+4,z*.05)-.25)/.3));return t0(x,z,w,h*(1-.68*k),...r)}}
 // smoke lies in the valley: less sun, a dull sky at the edges, ash in the air
-{const a0=advanceJourney;advanceJourney=(dt,w)=>{a0(dt,w);if(!niIs('road','race','hit','after','end'))return;const L=daylightAt(),k=niIs('after','end')?.55:1;scene.fog.color.lerp(WD.hzc??=new T.Color(0x8c7f78),.42*k*L);scene.fog.density+=.0021*k;sun.intensity*=1-.20*k;hemi.intensity*=1-.06*k;frontSky.cover.value=max(frontSky.cover.value,.60*k);frontSky.storm.value=max(frontSky.storm.value,.26*k)}}
+{const a0=advanceJourney;advanceJourney=(dt,w)=>{a0(dt,w);if(!niIs('road','race','hit','after','end','gorge'))return;const L=daylightAt(),k=niIs('after','end','gorge')?.55:1;scene.fog.color.lerp(WD.hzc??=new T.Color(0x8c7f78),.42*k*L);scene.fog.density+=.0021*k;sun.intensity*=1-.20*k;hemi.intensity*=1-.06*k;frontSky.cover.value=max(frontSky.cover.value,.60*k);frontSky.storm.value=max(frontSky.storm.value,.26*k)}}
 function wdSmokeMat(){return WD.sm??=new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,uniforms:{t:{value:0},n:{value:null},f:{value:new T.Color()},d:{value:1},g:{value:0}},vertexShader:`attribute float s;varying vec2 u;varying float S,D;uniform float t;void main(){u=uv;S=s;vec3 o=vec3(modelMatrix*vec4(0.,0.,0.,1.));vec3 r=normalize(cross(vec3(0.,1.,0.),cameraPosition-o));float h=length(modelMatrix[1].xyz),w=length(modelMatrix[0].xyz);float y=uv.y;vec3 p=o+vec3(0.,y*h,0.)+r*(uv.x-.5)*w*(.34+1.5*y)+vec3(1.,0.,.35)*h*.34*y*y;vec4 q=viewMatrix*vec4(p,1.);D=-q.z;gl_Position=projectionMatrix*q;}`,
  fragmentShader:`uniform sampler2D n;uniform float t,d,g;uniform vec3 f;varying vec2 u;varying float S,D;void main(){vec2 q=vec2(u.x*.42+S*.37,u.y*.62-t*.026+S*.61);float a=texture2D(n,q*.75).b,b=texture2D(n,q*1.7+vec2(t*.006,-t*.012)).b,c=texture2D(n,q*1.25-vec2(0.,t*.016)).g;float k=a*.55+b*.32+c*.18;float e=abs(u.x-.5)*2.;float m=smoothstep(1.02,.30,e+(k-.5)*1.5)*smoothstep(0.,.05,u.y)*smoothstep(1.,.38,u.y+(k-.5)*.6);vec3 col=mix(vec3(.055,.055,.065),vec3(.30,.30,.32),clamp(u.y*.8+(k-.45)*1.1,0.,1.))*mix(.35,1.,d);col+=vec3(1.,.36,.08)*g*smoothstep(.20,.0,u.y)*(.4+k);col=mix(col,f,clamp(1.-exp(-D*.0016),0.,.66));gl_FragColor=vec4(col,m*.88*smoothstep(3.,16.,D));}`})}
 const wdQuad=()=>WD.qd??=(()=>{const g=new T.PlaneGeometry(1,1);g.translate(0,.5,0);g.setAttribute('s',new T.Float32BufferAttribute([0,0,0,0],1));return g})()
@@ -191,10 +194,10 @@ function wdScene(){
 }
 function wdLife(){
  const sm=WD.sm,on=!niIs('pre');if(sm){sm.uniforms.t.value=clock;sm.uniforms.n.value=SK.mat.uniforms.n.value;sm.uniforms.f.value.copy(scene.fog.color);sm.uniforms.d.value=clamp(daylightAt()*1.05);sm.uniforms.g.value=1-daylightAt()*.6}if(WD.fm){WD.fm.uniforms.t.value=clock;WD.fm.uniforms.n.value=SK.mat.uniforms.n.value}if(WD.hz)WD.hz.visible=on
- if(WD.birds){const [m,S]=WD.birds,M=new T.Matrix4(),Q=new T.Quaternion(),E=new T.Euler(),t=clock,base=Math.floor((mode==='walk'?-walkPos.z:d)/340)*340+190;m.visible=on&&wetness<.75&&daylightAt()>.25;if(m.visible){if(WD.bt)WD.bt.value=t;S.forEach(([a,b,c,e],i)=>{const w=.16+.10*b,an=t*w*(i%2?1:-1)+a*6.283,r=14+c*34,x=wdMid(clamp(base,0,4000))+(i%2?26:-30)+Math.cos(an)*r,z=-base+sin(an)*r*.8,y=11+e*15+2*sin(t*.6+a*9);M.compose(V(x,y,z),Q.setFromEuler(E.set(.1,-an+(i%2?PI:0),i%2?-.35:.35,'YXZ')),V(1.25,1.25,1.25));m.setMatrixAt(i,M)});m.instanceMatrix.needsUpdate=true}}
+ if(WD.birds){const [m,S]=WD.birds,M=new T.Matrix4(),Q=new T.Quaternion(),E=new T.Euler(),t=clock,base=Math.floor((mode==='walk'?-walkPos.z:d)/340)*340+190;m.visible=on&&wetness<.75&&daylightAt()>.25;if(m.visible){if(WD.bt)WD.bt.value=t;S.forEach(([a,b,c,e],i)=>{const w=.16+.10*b,an=t*w*(i%2?1:-1)+a*6.283,r=14+c*34,x=wdMid(clamp(base,0,5800))+(i%2?26:-30)+Math.cos(an)*r,z=-base+sin(an)*r*.8,y=11+e*15+2*sin(t*.6+a*9);M.compose(V(x,y,z),Q.setFromEuler(E.set(.1,-an+(i%2?PI:0),i%2?-.35:.35,'YXZ')),V(1.25,1.25,1.25));m.setMatrixAt(i,M)});m.instanceMatrix.needsUpdate=true}}
 }
 // flakes that never quite come down
 function wdAsh(){const n=touch?110:220;if(!WD.ash){const g=new T.BufferGeometry(),P=[];for(let i=0;i<n;i++)P.push(Math.random(),Math.random(),Math.random());g.setAttribute('position',new T.Float32BufferAttribute(P,3));const m=new T.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{t:{value:0},c:{value:new T.Vector3()},k:{value:1},l:{value:1},s:{value:1}},vertexShader:'uniform float t,s;uniform vec3 c;varying float a;void main(){vec3 b=vec3(26.,11.,26.),p=position*b;p+=vec3(t*(.7+.6*position.y)+sin(t*.7+position.x*40.)*.5,-t*(.22+.25*position.z),t*.3+cos(t*.6+position.z*50.)*.5);p=mod(p-c,b)-b*.5+c;p.y=max(p.y,.02);vec4 q=viewMatrix*vec4(p,1.);a=smoothstep(13.,7.,-q.z)*smoothstep(1.1,2.6,-q.z);gl_PointSize=s*(1.6+2.4*fract(position.x*37.))/max(1.,-q.z)*6.;gl_Position=projectionMatrix*q;}',fragmentShader:'uniform float k,l;varying float a;void main(){vec2 p=gl_PointCoord-.5;if(dot(p,p)>.22)discard;gl_FragColor=vec4(vec3(.62,.60,.58)*l,a*k*.75);}'});WD.ash=new T.Points(g,m);WD.ash.frustumCulled=false;WD.ash.renderOrder=6;scene.add(WD.ash)}
- const U=WD.ash.material.uniforms;WD.ash.visible=niIs('road','race','after','end')&&wetness<.6;U.t.value=clock;U.c.value.copy(cam.position);U.l.value=mix(.25,1,daylightAt());U.s.value=innerHeight/420*renderer.getPixelRatio();U.k.value=(mode==='walk'||chase||CG.on?1:.55)*(1-wetness)}
+ const U=WD.ash.material.uniforms;WD.ash.visible=niIs('road','race','after','end','gorge')&&wetness<.6;U.t.value=clock;U.c.value.copy(cam.position);U.l.value=mix(.25,1,daylightAt());U.s.value=innerHeight/420*renderer.getPixelRatio();U.k.value=(mode==='walk'||chase||CG.on?1:.55)*(1-wetness)}
 {const u=discoveryUpdate;discoveryUpdate=()=>{u();if(NI.ready){wdLife();wdAsh()}}}
-{const n0=niTick;niTick=dt=>{n0(dt);const t=mode==='walk'?-walkPos.z:d;for(const [g,q] of WD.groups)g.visible=abs(q-t)<330&&!niIs('pre');if(WD.flood)WD.flood.visible=!niIs('after','end')&&abs(t-3370)<400}}
+{const n0=niTick;niTick=dt=>{n0(dt);const t=mode==='walk'?-walkPos.z:d;for(const [g,q] of WD.groups)g.visible=abs(q-t)<330&&!niIs('pre');if(WD.flood)WD.flood.visible=!niIs('after','end','gorge')&&abs(t-3370)<400}}

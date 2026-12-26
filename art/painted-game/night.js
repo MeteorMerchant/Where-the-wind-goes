@@ -2,9 +2,9 @@
    what was found and fitted decides the night, and a light far off gives a reason to drive on.
    phase: road (as before) > race > hit > night > sleep > dawn > after > end */
 const NI_KEY="wind-road-first-night-1"
-const NI={phase:'road',f:-1e4,v:10.4,t:0,still:0,flash:0,next:5,halt:0,built:0,lit:0,answer:0,said:0,look:{},groups:[],roofs:[],START:810,SHED:3290,LAST:4060,line:{}}
+const NI={map:{},snork:0,got:{},phase:'road',f:-1e4,v:10.4,t:0,still:0,flash:0,next:5,halt:0,built:0,lit:0,answer:0,said:0,look:{},groups:[],roofs:[],START:810,SHED:3290,LAST:4060,line:{}}
 const niOn=()=>!campSample&&!routeSample,niIs=(...p)=>niOn()&&p.includes(NI.phase),niGap=()=>d-NI.f,niShed=()=>underRoof(wagon.position.x,wagon.position.z)
-const NI_STOPS=[{d:905,name:'翻倒的货车',len:13,wide:17,side:1},{d:1650,name:'旧加油站',len:17,wide:22,side:1},{d:2400,name:'弃营',len:13,wide:19,side:1},{d:3290,name:'水文站',len:17,wide:19,side:1},{d:4060,name:'七号中继台',len:9,wide:12,side:1}]
+const NI_STOPS=[{d:905,name:'翻倒的货车',len:13,wide:17,side:1},{d:1650,name:'旧加油站',len:17,wide:22,side:1},{d:2400,name:'弃营',len:13,wide:19,side:1},{d:3290,name:'水文站',len:17,wide:19,side:1},{d:4060,name:'七号中继台',len:9,wide:12,side:1},{d:4262,name:'观景台',len:11,wide:12,side:1},{d:5050,name:'抽水房',len:12,wide:18,side:1},{d:5860,name:'六号中继台',len:9,wide:12,side:1}]
 NR.stops.push(...NI_STOPS)
 const niYaw=t=>-Math.atan2(nrX(t+1)-nrX(t-1),2)
 // ---------- places
@@ -51,14 +51,15 @@ function niScene(){
   box(g,plaster,11.75,1.4,0,.2,2.8,10.6);solid(11.75,0,.3,10.6,.15);box(g,petrol,8.2,2.76,5.48,4.8,.52,.05);label(g,'河 道 / 水 文 站',8.2,2.76,5.52,4.6,.46,'#46504c','#f6e7c2');box(g,wood,11.1,.46,-1.8,.55,.10,3.0);for(const z of [-3,-.6])box(g,trim,11.1,.22,z,.45,.44,.1);solid(11.1,-1.8,.5,3.0,.05)
   box(g,cream,11.6,1.45,3.3,.06,2.6,.36);for(let j=0;j<18;j++)box(g,j%5?trim:rust,11.55,.30+j*.13,3.3,.03,.03,j%5?.15:.30);label(g,'那年夏天',11.55,2.35,2.6,.8,.22,'#8c4a38','#f5e5c4',60).rotation.y=-PI/2
   kit('barrel',10.8,-4.4);kit('tyre',10.9,4.4,{yaw:.7});look(10.7,2.9,'看看水位线','水都涨到这儿过？比图册上写的高了快两米。','别的东西都搬空了，就剩长凳上那台收音机，没人要。')})
- niPlace(NI_STOPS[4],({g,top,solid,kit,look})=>{ // a relay station that runs by itself
+ const relay=six=>({g,top,solid,kit,look})=>{ // a relay station that runs by itself
   pad(g,9,0,8,9);const con=paint(1,0xbabca6);for(const [x,z,w,l] of [[12.2,0,.2,4],[10.4,-1.9,3.6,.2],[10.4,1.9,3.6,.2],[8.6,-1.35,.2,1.3],[8.6,1.35,.2,1.3]]){box(g,con,x,1.25,z,w,2.5,l);solid(x,z,w,l,.12)}box(g,con,8.6,2.3,0,.2,.4,1.5);box(g,paint(0,0x5f7f7c),10.4,2.58,0,4.3,.16,4.5)
-  const dr=group(g,8.6,0,.70);dr.rotation.y=-2.2;box(dr,petrol,0,1.05,-.68,.06,2.1,1.36);label(g,'07 / 中 继 台',8.48,2.32,0,1.3,.30,'#46504c','#f6e7c2').rotation.y=-PI/2
+  const dr=group(g,8.6,0,.70);dr.rotation.y=-2.2;box(dr,petrol,0,1.05,-.68,.06,2.1,1.36);label(g,six?'06 / 中 继 台':'07 / 中 继 台',8.48,2.32,0,1.3,.30,'#46504c','#f6e7c2').rotation.y=-PI/2
   for(const [a,b] of [[-.5,-.5],[.5,-.5],[.5,.5],[-.5,.5]])rod(g,trim,[7.0+a*1.3,0,-4.2+b*1.3],[7.0+a*.35,11.5,-4.2+b*.35],.045,6);for(let k=0;k<8;k++){const u=k/8,v=(k+1)/8,w=q=>.65-.47*q,q=k%2?1:-1;for(const [c,e] of [[[-1,-1],[1,-1]],[[1,-1],[1,1]],[[1,1],[-1,1]],[[-1,1],[-1,-1]]]){rod(g,trim,[7+c[0]*w(u),u*11.5,-4.2+c[1]*w(u)],[7+e[0]*w(v),v*11.5,-4.2+e[1]*w(v)],.022,5);rod(g,trim,[7+c[0]*w(v),v*11.5,-4.2+c[1]*w(v)],[7+e[0]*w(v),v*11.5,-4.2+e[1]*w(v)],.022,5)}}solid(7,-4.2,1.6,1.6)
   for(const y of [9.2,10.3])for(const x of [-1,1])rod(g,chrome,[7,y,-4.2],[7+x*1.2,y+.1,-4.2],.02,5);const p=group(g,10.4,2.7,0);p.rotation.x=-.5;box(p,0x24344e,0,.45,0,2.6,.05,1.5);for(let i=0;i<5;i++)box(p,0x8fa2b8,-1.04+i*.52,.48,0,.02,.01,1.5)
-  const l=mesh(top,ball,new T.MeshBasicMaterial({color:0xffc46a,fog:false}),7,11.75,-4.2);l.scale.setScalar(.17);NI.lantern=l;l.castShadow=false
+  const l=mesh(top,ball,new T.MeshBasicMaterial({color:0xffc46a,fog:false}),7,11.75,-4.2);l.scale.setScalar(.17);six?GO.lamp=l:NI.lantern=l;l.castShadow=false
   for(const [y,w] of [[.9,.7],[1.35,.7]])rounded(g,paint(0,0x596a70),11.7,y,-.9,.55,.40,w,.02);for(let i=0;i<5;i++)box(g,[0x9ddc9a,0xffc46a][i%2],11.41,1.35,-1.15+i*.11,.02,.03,.04);solid(11.7,-.9,.6,.8,.05);box(g,wood,11.4,.75,1.0,.9,.06,1.0);solid(11.4,1.0,.9,1.0,.02);cylinder(g,cream,11.4,.83,1.2,.045,.09)
-  look(9.6,.2,'看看里面',()=>{setTimeout(()=>auVo('z1'),30);return VO_T.z1},()=>{setTimeout(()=>auVo('z2'),30);return VO_T.z2})})
+  six?look(9.6,.2,'看看里面',()=>VO_T.y1,()=>{GO.fin=1;setTimeout(goEnd,5200);return VO_T.y2}):look(9.6,.2,'看看里面',()=>VO_T.z1,()=>VO_T.z2)}
+ niPlace(NI_STOPS[4],relay(0));niPlace(NI_STOPS[7],relay(1))
  // signs along the way
  const s=group(scene);for(const [t,x,text] of [[1235,6.4,'旧风塔　封路　←']]){const g=group(s,nrX(t),0,-t);g.rotation.y=niYaw(t);niBoard(g,text,x,0)}batch(s)
  // the light in the hills and the rain that comes in through a broken window
@@ -70,16 +71,16 @@ function niScene(){
 {const u=underRoof,q=V();underRoof=(x,z)=>{if(z>-600)return u(x,z);for(const [g,X,Z,w,l] of NI.roofs){if(abs(z-g.position.z)>40)continue;g.worldToLocal(q.set(x,0,z));if(abs(q.x-X)<w/2-.1&&abs(q.z-Z)<l/2-.1)return true}return false}}
 {const h=homeScene;homeScene=()=>{h();NI.ready=NR.ready;if(NI.ready)niScene();try{const c=JSON.parse(localStorage.getItem(NI_KEY)||'null');checkpoint=validCheckpoint(c)&&c.night?c:null}catch{checkpoint=null}$('continueHome').hidden=!checkpoint;$('continueHome').textContent='继续旅程'}}
 // ---------- the road's own rules
-nextStop=()=>{if(!niOn())return routeStops[leg]||endRoad;if(leg===0)return 181;if(niIs('night','sleep','dawn'))return d;if(NI.halt)return NI.halt;return niIs('after','end')&&(NI.radio===2||d>NI.SHED+1)?NI.LAST:NI.SHED}
-stopName=()=>leg===0?'白草坡':nextStop()===NI.LAST?'七号中继台':'水文站'
-locatedName=()=>{if(d<195)return d<12?'西原':d<166?'七号公路':'白草坡';const s=NI_STOPS.find(s=>abs(s.d-d)<45);return s?s.name:d<700?'风口原野':d<1700?'林边公路':d<2550?'洪水漫过的低地':'河滩'}
+nextStop=()=>{if(!niOn())return routeStops[leg]||endRoad;if(leg===0)return 181;if(niIs('night','sleep','dawn'))return d;if(NI.halt)return NI.halt;if(niIs('gorge'))return GO.END;return niIs('after','end')&&(NI.radio===2||d>NI.SHED+1)?NI.LAST:NI.SHED}
+stopName=()=>leg===0?'白草坡':nextStop()===GO.END?'六号中继台':nextStop()===NI.LAST?'七号中继台':'水文站'
+locatedName=()=>{if(d<195)return d<12?'西原':d<166?'七号公路':'白草坡';const s=NI_STOPS.find(s=>abs(s.d-d)<45);return s?s.name:d<700?'风口原野':d<1700?'林边公路':d<2550?'洪水漫过的低地':d<4120?'河滩':d<4830?'下坡路':d<5200?'河谷':d<5320?'渡口':'北坡'}
 NR.aim=t=>{const u=ease((t-(NI.SHED-62))/46)*(1-ease((t-NI.SHED-16)/46));return nrX(t)+mix(lane,7.4,u)}
 routeArrival=()=>{if(niIs('night','sleep','dawn'))return;discovered.fork=true;if(leg===0){seen=true;discovered.white=true;say('到了。先进维修间翻翻，找点能补窗户的东西。',6)}else if(niIs('after')&&NI.radio===2){NI.phase='end';say('原来是这座塔。灯是它自己在闪啊。',6)}else if(!NI.halt){discovered.water=true;say(niIs('race')?'赶上了赶上了。棚子还在，刚好停得下一辆车。':niIs('after')?'总算到水文站了，雨都停了我才到。':'总算到棚子底下了。',6)}saveCamp();buttons()}
 {const n=departNext;departNext=b=>{if(!niOn())return n(b);if(leg!==0)return false;const r=n();if(r)discovered.fork=true;if(r)say(fixed?'走吧。水文站那边有棚，天黑前最好能到。':'窗户还没补呢……算了，先去水文站再说。',6);return r}}
 {const n=routeButton;routeButton=()=>niOn()&&leg>0?'':n()}
 {const n=renderAtlas;renderAtlas=()=>{n();if(niOn()&&leg>0)$('routeChoices').hidden=true}}
 siteAction=dist=>{for(const k in NI.look){const q=NI.look[k];if(dist(q.x,q.z)<2.6){if(q.done>1)continue;action('E　'+q.text,()=>{q.done=(q.done||0)+1;const s=q.say[q.done-1];say(typeof s==='function'?s():s,6.5);if(NI.phase==='end'&&q.done>1)NI.fin=1});return true}}return false}
-{const e=enterWalk;enterWalk=()=>{if(niIs('night','sleep','dawn')){say('外面这雨，出去站都站不住。',3);return}e();if(mode==='walk'&&d>200){const s=NI_STOPS.find(s=>abs(s.d-d)<40),q=wagon.localToWorld(V(1.62,1.58,-1.0));if(canStand(q.x,q.z))walkPos.copy(q);head=s?Math.atan2(-(nrX(s.d)+9-walkPos.x),-(-s.d-walkPos.z)):wagon.rotation.y-.6;say(s?{905:'东西撒了一地啊。找找有没有能用的。',1650:'这加油站好几年前就关了，屋里说不定还有东西。',2400:'有人在这儿住过一晚，好像刚走没多久。',3290:'有棚，还有张长凳。',4060:'除了我，好像没别人来过。'}[s.d]:'车留在原地。走近车门可以回去。',4)}}}
+{const e=enterWalk;enterWalk=()=>{if(niIs('night','sleep','dawn')){say('外面这雨，出去站都站不住。',3);return}e();if(mode==='walk'&&d>200){const s=NI_STOPS.find(s=>abs(s.d-d)<40),q=wagon.localToWorld(V(1.62,1.58,-1.0));if(canStand(q.x,q.z))walkPos.copy(q);head=s?Math.atan2(-(nrX(s.d)+9-walkPos.x),-(-s.d-walkPos.z)):wagon.rotation.y-.6;say(s?{905:'东西撒了一地啊。找找有没有能用的。',1650:'这加油站好几年前就关了，屋里说不定还有东西。',2400:'有人在这儿住过一晚，好像刚走没多久。',3290:'有棚，还有张长凳。',4060:'除了我，好像没别人来过。',4262:'站在这儿能看到整条河。',5050:'抽水房，门锁早就锈断了。',5860:'这座比七号还旧。'}[s.d]:'车留在原地。走近车门可以回去。',4)}}}
 {const p0=drive;drive=dt=>{p0(dt);const k=niOn()&&leg===1&&abs(lane)>2.3&&speed>12;if(k)integrity=max(1,integrity-dt*.5)}}
 shelterGoal=(o=>()=>{if(!niOn()||leg===0)return o();const p=mode==='walk'?walkPos:workshopOpen&&shopSaved?shopSaved.p:wagon.position,back=NI_STOPS[1],s=-p.z<back.d+30?back:NI_STOPS[3],x=nrX(s.d)+8.5,D=Math.hypot(x-p.x,-s.d-p.z);return {x,z:-s.d,name:s.name+'棚',distance:D,arrow:s.d+p.z>=-8?'↑':'↓',covered:shelterState().covered}})(shelterGoal)
 // ---------- weather belongs to the front
@@ -91,6 +92,7 @@ shelterGoal=(o=>()=>{if(!niOn()||leg===0)return o();const p=mode==='walk'?walkPo
  if(NI.phase==='hit'){const h=ease(NI.t/6)*(1-ease((NI.t-50)/14));return W(h>.3?'hail':'downpour',{next:'找个能停的地方',remaining:600,rain:.90,hail:.93*h,cloud:1,wind:1})}
  if(niIs('night','sleep'))return W('downpour',{next:'天亮前不会停',remaining:600,rain:mix(.94,.62,ease((NI.t-60)/80)),cloud:1,wind:.75})
  return W('calm',{label:'雨后放晴',next:'路上还有积水',remaining:900,cloud:.20,wind:.12})}}
+const niOpen=s=>s.d<=NI.SHED||s.d===NI.LAST&&niIs('after','end')||s.d>4100&&niIs('gorge')
 const niFar=x=>x>950?(x/1000).toFixed(1)+' 公里':max(0,Math.round(x/10)*10)+' 米'
 {const i0=initWeatherSky;initWeatherSky=()=>{i0();frontSky.wall={value:0};frontSky.bolt={value:0};frontSky.aur={value:0};{const i=$('skWall'),x=new T.Texture(i);x.colorSpace=T.SRGBColorSpace;x.anisotropy=4;x.needsUpdate=true;frontSky.wallTex={value:x}}const m=scene.userData.sky.material;m.fragmentShader=m.fragmentShader.replace('uniform float t,','uniform sampler2D wallTex;uniform float wall,bolt,aur,t,').replace(' float star=',` if(aur>.001){float up=clamp((r.y+.02)*1.25,0.,1.);vec3 g=vec3(0.);for(int i=0;i<3;i++){float f=float(i),n=texture2D(noiseTex,vec2(az*3.+f*.31+t*.0030,f*.27+t*.0012)).r,w=az*6.2832*(1.4+f*.5)+n*7.+f*2.;float base=.10+.10*f+.13*sin(w)+.10*n,hh=(r.y-base)/(.42+.1*f),ray=.45+.75*texture2D(noiseTex,vec2(az*26.+n*2.+t*.006,.2+f*.3)).r;float c=smoothstep(0.,.07,hh)*pow(max(0.,1.-hh),2.2)*ray;g+=c*mix(vec3(.10,.95,.48),vec3(.55,.22,.85),clamp(hh*1.5-.1,0.,1.))*(1.-.25*f);}color+=g*aur*.85*(1.-daylight);}
  float star=`).replace(' color=mix(vec3(.025,.045,.105)',`
@@ -112,7 +114,7 @@ const niFar=x=>x>950?(x/1000).toFixed(1)+' 公里':max(0,Math.round(x/10)*10)+' 
  journeyMinutes=j-dt*.75;a0(dt,w);frontSky.wall.value=NI.phase==='race'?clamp(1-(niGap()-40)/1750)*.9+.10:NI.phase==='hit'?1-ease(NI.t/7):0;if(NI.phase==='race')scene.fog.density=mix(.0056,.0125,clamp(1-niGap()/1100))
  if(NI.phase==='race'){const n=clamp(1-niGap()/900);scene.fog.color.lerp(new T.Color(0x5b6a7c),n*.55*daylightAt());sun.intensity*=1-.45*n}
  if(niIs('night','hit')){hemi.intensity+=2.4*NI.flash;sun.intensity+=1.6*NI.flash}
- if(niIs('dawn','after','end')){scene.fog.color.lerp(new T.Color(0xd9b7a0),.42*(1-clamp((journeyMinutes-1822)/120)));scene.fog.density=.0066}
+ if(niIs('dawn','after','end','gorge')){scene.fog.color.lerp(new T.Color(0xd9b7a0),.42*(1-clamp((journeyMinutes-1822)/120)));scene.fog.density=.0066}
  frontSky.bolt.value=NI.flash}}
 function niSay(k,text,s=5.5){if(NI.line[k])return false;NI.line[k]=1;say(text,s);return true}
 function niTick(dt){
@@ -129,7 +131,7 @@ function niTick(dt){
   if(mode==='walk'&&!shelterState().covered){warmth=max(8,warmth-dt*.6);if(NI.t>18)niSay('in','再淋下去要生病了，赶紧回车里。',5)}}
  if(p==='night')niNightTick(dt)
  if(niIs('hit','night')){NI.next-=dt;if(NI.next<0){NI.next=3.5+Math.random()*8;NI.flash=.55+.45*Math.random();niThunder(.5+Math.random()*2.2);if(Math.random()<.6)stBolt()}}else if(p==='race'&&!NI.cg){NI.next-=dt;if(NI.next<0){const g=niGap();NI.next=5+Math.random()*9;NI.flash=.45+.5*Math.random();if(Math.random()<.5)stBolt();niThunder(1+g/340)}}NI.flash=NI.flash>.02?NI.flash*Math.exp(-dt*(6+4*sin(clock*60))):0
- if(niIs('after','end')){const s=NI.star,l=NI.lantern.getWorldPosition(V()),D=l.distanceTo(cam.position),k=max(1.1,min(D,420)*.030);s.visible=true;s.material.blending=T.NormalBlending;s.material.opacity=1;s.scale.set(k,k,1);s.position.copy(cam.position).add(l.sub(cam.position).multiplyScalar(min(1,420/D)));if(D>420)s.position.y+=2.5}
+ if(niIs('after','end','gorge')){const s=NI.star,l=(p==='gorge'?GO.lamp:NI.lantern).getWorldPosition(V()),D=l.distanceTo(cam.position),k=max(1.1,min(D,420)*.030);s.visible=true;s.material.blending=T.NormalBlending;s.material.opacity=1;s.scale.set(k,k,1);s.position.copy(cam.position).add(l.sub(cam.position).multiplyScalar(min(1,420/D)));if(D>420)s.position.y+=2.5}
  if(p==='end'&&NI.fin&&NI.fin!==2){NI.fin=2;setTimeout(niEnd,6800)}
  // rain through the broken window
  const L=NI.leak,on=!fixed&&wetness>.12&&inCar&&!chase&&!niShed();L.visible=on;if(on){const a=L.geometry.attributes.position.array;NI.leakR.forEach(([u,v,w],i)=>{const q=(clock*(1.1+u*.7)+w)%1,x=.86-q*(.35+.75*v),y=1.40-.18*v-q*q*(.62+.2*u),z=.72+w*.66-q*.12;a.set([x,y,z,x-.030,y-.022-.05*q,z-.004],i*6)});L.geometry.attributes.position.needsUpdate=true}
@@ -183,23 +185,23 @@ function niCard(){
  niPage('第三天，夜里',[[null,NI.shed?'天黑之前赶到水文站了，车就停在棚子底下。':abs(NI.SHED-NI.at)<60?'都到水文站了，车没开进棚子底下，在外面淋了一晚上。':'没赶到水文站，在路边睡的。就差 '+niFar(NI.SHED-NI.at)+'，气死了。'],[fixed||NI.shed,fixed?'窗户补好了，一滴都没漏，我真厉害。':NI.shed?'窗户还是破的，幸好头上有棚。':'窗户没补，后座全湿了，毯子也湿了。'],[NI.lamp,NI.lamp?'有灯，还趴着写了会儿日记。':'没有灯，一晚上黑漆漆的，有点怕。'],[built.heater,NI.heat?'暖风开了一晚上，太舒服了。':built.heater?'暖风机装是装了，忘了开。':NI.warm>70?'没有暖风，好在裹着毯子，不算太冷。':'没有暖风，车里才 '+Math.round(mix(3,22,NI.warm/100))+' 度。'],[NI.bed,NI.bed?'有床就是不一样，躺平睡的。':'缩在座位上睡的，起来腿都麻了。'],NI.radio===2?[true,'收音机修好了！只能听，不能说话。']:[null,abs(NI.SHED-NI.at)<60?'棚子里好像有台收音机，等会儿去看看。':'水文站还没到，待会儿先往前开。']],[['继续上路',niGo],['重新过这一晚',niAgain]])
 }
 function niGo(){niTo('after');mode='drive';stopped=true;NI.halt=0;buttons();say(NI.radio===2?'往北再开 '+niFar(NI.LAST-d)+'，去看看是谁在放广播。':'水文站就在前面了，'+niFar(NI.SHED-d)+'。',6);saveCamp()}
-function niEnd(){niPage('第四天',[[null,'广播是录音，台里一个人都没有。'],[null,'值班本上最后一句是停电那晚写的：备用电源自己接上了，我回家看看。'],[null,'墙上有张图，这样的台一共七座，我全描到图册里了。'],[null,'下一座在河那边。不知道亮没亮着，我想去看看。']],[['再待一会儿',()=>{}],['重新开始',niAgain]])}
+function niEnd(){niPage('第四天',[[null,'广播是录音，台里一个人都没有。'],[null,'值班本上最后一句是停电那晚写的：备用电源自己接上了，我回家看看。'],[null,'墙上有张图，这样的台一共七座，我全补进地图里了。'],[null,'下一座在河那边。不知道亮没亮着，我想去看看。']],[['往河那边开',goStart],['再待一会儿',goStart]])}
 // menus, sleep and pages stop the world; the picture keeps its last frame
 {const f=drive,w=walk;drive=dt=>{if(document.body.classList.contains('nicard')){speed=0;return}f(dt)};walk=dt=>{if(document.body.classList.contains('nicard'))return;w(dt);if(niOn()&&leg>0&&!fixed&&!(filmFound&&tapeFound)&&!$('prompt').hidden&&/破损/.test($('prompt').textContent))action('E　坐回驾驶位',seat)}}
 {const u=underRoof;const b=begin;begin=()=>{b();if(niOn()){bdLoad();life.rations=6;BD.w=warmth=84;BD.curl=0;journeyMinutes=NI.START;niTo('road');NI.halt=0;NI.radio=0;NI.line={}}}}
 // ---------- windscreen
 {const p0=paintGlassHUD;paintGlassHUD=function(){p0();if(!hudCanvas||!niOn()||leg===0||!NI.ready)return
- const s=NI_STOPS.find(s=>s.d>d+4&&s.d-d<520&&(s.d<=NI.SHED||niIs('after','end')))||(niIs('after','end')?NI_STOPS[4]:NI_STOPS[3]),far=niFar(max(0,s.d-d)),g=niGap(),race=NI.phase==='race',hit=niIs('hit','night'),alt=touch&&clock%7<3.5
+ const s0=NI_STOPS.find(s=>s.d>d+4&&s.d-d<520&&niOpen(s))||(niIs('gorge')?NI_STOPS[7]:niIs('after','end')?NI_STOPS[4]:NI_STOPS[3]),s={d:s0.d,name:emName(s0)},far=niFar(max(0,s.d-d)),g=niGap(),race=NI.phase==='race',hit=niIs('hit','night'),alt=touch&&clock%7<3.5
  GH.set({sky:'放晴',storm:race?1:hit?1:null,stormName:touch&&alt?s.name:race?'云墙':'大雨',stormText:touch&&alt?far:race?'身后 '+niFar(g):'找地方停车',out:BD.out,cabin:BD.cabin,calmText:touch?s.name+' '+far:'车况 '+Math.round(integrity)+'%',goal:touch?null:[s.name,far,s.d===NI.SHED||s.d===1650?1:0]})}}
 // ---------- her map: the same page, this road
 {const A=SK_ATLAS;atlasMarkup=()=>{
  const P=A.P,k=!!discovered.white||leg>0,u=clamp(d/181),v=clamp((d-181)/1050),w=clamp((d-1231)/(NI.SHED-1231)),pa=(q,c,x='')=>'<path d="'+q+'" fill="none" stroke="'+c+'" stroke-width="13" stroke-linecap="round" '+x+'/>',E=q=>{const e=document.createElementNS('http://www.w3.org/2000/svg','path');e.setAttribute('d',q);return e},on=(q,s)=>{const e=E(q),p=e.getPointAtLength(e.getTotalLength()*s);return [p.x,p.y]}
  const R=[A.R.walked[0],A.R.north[0],A.R.south[0]],me=d<181?on(R[0],u):d<1231?on(R[1],v):on(R[2],w),z=touch?92:66,tx=(x,y,s)=>'<text x="'+x+'" y="'+y+'" text-anchor="middle" font-size="'+z+'" fill="#2b303c" stroke="#f3ecd9" stroke-width="12" paint-order="stroke" stroke-linejoin="round">'+s+'</text>',at=t=>t<1231?on(R[1],(t-181)/1050):on(R[2],(t-1231)/(NI.SHED-1231)),dash='stroke-dasharray="30 26" opacity=".85"'
- const dot=(t,s,dx,dy)=>{const p=at(t),seen=d>t-250;return '<circle cx="'+p[0]+'" cy="'+p[1]+'" r="17" fill="'+(seen?'#f2c33f':'#efe6cf')+'" stroke="#2b303c" stroke-width="5"/>'+tx(p[0]+dx,p[1]+dy,seen?s:'？')}
+ const dot=(t,s,dx,dy)=>{const p=at(t),seen=d>t-250||emKnown(t);return '<circle cx="'+p[0]+'" cy="'+p[1]+'" r="17" fill="'+(seen?'#f2c33f':'#efe6cf')+'" stroke="#2b303c" stroke-width="5"/>'+tx(p[0]+dx,p[1]+dy,seen?s:'？')}
  const st=NI.phase==='race'?at(clamp(NI.f,181,3200)):null
  return '<div class="skMap"><svg viewBox="0 0 2400 1500" role="img" aria-label="手绘旅程图册，虚线表示今天要走的路"><image href="'+A.img+'" width="2400" height="1500"/>'+(k?'':pa(R[0],'#d0383c',dash))+(k?pa(R[1],'#2d6fb4',dash)+pa(R[2],'#2d6fb4',dash):'')+[[R[0],u],[R[1],v],[R[2],w]].map(([q,s])=>s>0?pa(q,'#d0383c','pathLength="1000" stroke-dasharray="'+(s*1000).toFixed(1)+' 2000"'):'').join('')+tx(P.xiyuan[0]+10,P.xiyuan[1]+96,'西原')+tx(P.baicao[0]-150,P.baicao[1]+84,'白草坡')+(k?dot(905,'货车',40,100)+dot(1650,'加油站',90,-50)+dot(2400,'弃营',150,30)+tx(P.hydro[0]+160,P.hydro[1]+70,'水文站'):'')
   +(st?'<g transform="translate('+(st[0]-60)+' '+(st[1]-40)+') scale(2.6)"><path d="M2 34q-6-12 6-15 1-15 15-13 9-9 17 2 13-1 12 12 9 8-2 14z" fill="#7f8fb0" stroke="#2b303c" stroke-width="2"/><path d="M12 40l-4 9M24 40l-4 9M36 40l-4 9" stroke="#2d6fb4" stroke-width="2.4"/></g>':'')
-  +'<g transform="translate('+me[0].toFixed(0)+' '+me[1].toFixed(0)+') scale(3.1) translate(-27 -31)"><ellipse cx="27" cy="26" rx="25" ry="16.5" fill="#f6efddb0" stroke="#cf2f35" stroke-width="2.6"/><path d="M11 31v-8l5-1 4-8h17l5 8 2 1v8z" fill="#efb52c" stroke="#2b303c" stroke-width="1.8"/><path d="M19 21l3-5h6v5zM31 21v-5h5l3 5z" fill="#d5e6ea" stroke="#2b303c"/><path d="M21 13h14v-4H23z" fill="#b94a3a" stroke="#2b303c"/><circle cx="18" cy="31" r="3.6" fill="#4a4f59" stroke="#2b303c"/><circle cx="37" cy="31" r="3.6" fill="#4a4f59" stroke="#2b303c"/></g></svg><p>'+(campSample?'营地练习不写进图册。':!k?'从西原出发，先去白草坡修窗。':NI.phase==='race'?'云墙在身后 '+niFar(niGap())+'，水文站还有 '+niFar(max(0,NI.SHED-d))+'。':niIs('after','end')?'闪灯的地方，在水文站再往北。':'天黑前到水文站，那里有棚。')+'</p></div>'}}
+  +'<g transform="translate('+me[0].toFixed(0)+' '+me[1].toFixed(0)+') scale(3.1) translate(-27 -31)"><ellipse cx="27" cy="26" rx="25" ry="16.5" fill="#f6efddb0" stroke="#cf2f35" stroke-width="2.6"/><path d="M11 31v-8l5-1 4-8h17l5 8 2 1v8z" fill="#efb52c" stroke="#2b303c" stroke-width="1.8"/><path d="M19 21l3-5h6v5zM31 21v-5h5l3 5z" fill="#d5e6ea" stroke="#2b303c"/><path d="M21 13h14v-4H23z" fill="#b94a3a" stroke="#2b303c"/><circle cx="18" cy="31" r="3.6" fill="#4a4f59" stroke="#2b303c"/><circle cx="37" cy="31" r="3.6" fill="#4a4f59" stroke="#2b303c"/></g></svg><p>'+(campSample?'营地练习不写进图册。':!k?'从西原出发，先去白草坡修窗。':NI.phase==='race'?'云墙在身后 '+niFar(niGap())+'，水文站还有 '+niFar(max(0,NI.SHED-d))+'。':niIs('gorge')?'过了河，六号中继台在北坡上。':niIs('after','end')?'闪灯的地方，在水文站再往北。':'天黑前到水文站，那里有棚。')+'</p></div>'}}
 // ---------- sound: rain on the roof, thunder, a dead channel
 function niSound(){if(!ac)return;if(!NI.rainG){const n=ac.createBufferSource(),f=ac.createBiquadFilter(),h=ac.createBiquadFilter();n.buffer=ac.createBuffer(1,ac.sampleRate*3,ac.sampleRate);const a=n.buffer.getChannelData(0);let k=0;for(let i=0;i<a.length;i++){if(Math.random()<.004)k=.5+Math.random();k*=.985;a[i]=(Math.random()*2-1)*(.22+k)}f.type='bandpass';f.frequency.value=1500;f.Q.value=.35;h.type='highshelf';h.frequency.value=3500;h.gain.value=-9;NI.rainG=ac.createGain();NI.rainG.gain.value=0;n.loop=true;n.connect(f).connect(h).connect(NI.rainG).connect(ac.destination);n.start()}
  const on=!muted&&!document.hidden&&mode!=='cover';NI.rainG.gain.setTargetAtTime(on?wetness*(mode==='walk'?.05:niShed()?.10:.085)+hail*.10:0,ac.currentTime,.4)}
@@ -210,6 +212,6 @@ function niStatic(){if(!ac||muted)return;const n=ac.createBufferSource(),f=ac.cr
  if(!niOn()||niIs('hit','night','sleep','dawn'))return
  let old=null;try{old=localStorage.getItem(HOME_KEY)}catch{return}const was=checkpoint;s0();if(checkpoint===was)return
  const look={};for(const k in NI.look)if(NI.look[k].done)look[k]=NI.look[k].done
- checkpoint.night={phase:NI.phase,gap:niGap(),radio:NI.radio,look,said:NI.line,body:bdSave()};try{localStorage.setItem(NI_KEY,JSON.stringify(checkpoint));old===null?localStorage.removeItem(HOME_KEY):localStorage.setItem(HOME_KEY,old)}catch{}}
- const r0=resumeCamp;resumeCamp=()=>{const c=checkpoint,n=c?.night;if(!n)return r0();NI.halt=99999;r0();NI.halt=0;d=c.d;wagon.position.z=-d;leg=c.leg?1:0;NI.phase=n.phase==='end'?'after':n.phase;NI.t=0;NI.f=d-max(520,n.gap||1500);NI.radio=n.radio||0;bdLoad(n.body);NI.line=n.said||{};NI.built=Object.values(built).filter(Boolean).length;for(const k in n.look||{})if(NI.look[k])NI.look[k].done=n.look[k];nrTick(true)}
+ checkpoint.night={phase:NI.phase,gap:niGap(),radio:NI.radio,map:NI.map,snork:NI.snork,got:NI.got,ford:!!GO.over,look,said:NI.line,body:bdSave()};try{localStorage.setItem(NI_KEY,JSON.stringify(checkpoint));old===null?localStorage.removeItem(HOME_KEY):localStorage.setItem(HOME_KEY,old)}catch{}}
+ const r0=resumeCamp;resumeCamp=()=>{const c=checkpoint,n=c?.night;if(!n)return r0();NI.halt=99999;r0();NI.halt=0;d=c.d;wagon.position.z=-d;leg=c.leg?1:0;NI.phase=n.phase==='end'?'after':n.phase;NI.t=0;NI.f=d-max(520,n.gap||1500);NI.radio=n.radio||0;NI.map=n.map||{};NI.snork=n.snork||0;NI.got=n.got||{};GO.over=!!n.ford;goSnork();if(d>3400)say('接着上回停的地方走。',4);bdLoad(n.body);NI.line=n.said||{};NI.built=Object.values(built).filter(Boolean).length;for(const k in n.look||{})if(NI.look[k])NI.look[k].done=n.look[k];nrTick(true)}
  $('continueHome').onclick=()=>resumeCamp()}

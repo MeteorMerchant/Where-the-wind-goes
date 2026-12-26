@@ -91,3 +91,10 @@ Checked with emulated touch: start, seat, throttle + steer together, look, chase
 - `refit.js`: every install opens with its drawing; scenes inside the car use her own eyes and hands (`rfEyes`), no body among the furniture. Battery moved 9 cm back, off the heater's feet.
 - `glass.js`: rear window panel is smaller and appears for about 4.6 s when looked at.
 - `notebook.js`: pencil writes without a hand; letter and plan page say the car is never finished.
+
+## This round (valley, old map, finder, notebook workshop)
+- `gorge.js`: 4100–5960 m. First road with real height: hillside descent (46 m), flood plain, broken bridge with a ford, climb, second relay station. The ground is moved under the car (`GO.O`), `drive3/` and everything before 4100 m stay at y = 0. Water depth slows, pushes and can drown the engine; the raised intake (`NI.snork`) is a new part with its own scene.
+- `emap.js`: things are found by the watch (part finder), places come from the old electronic map; dead blocks are copied in at kilometre stones. Saved in the night slot (`map`, `snork`, `got`).
+- `shop.js` + `skin.css`: the workshop is a page of the notebook; the real car goes through the pencil-and-wash finish.
+- `body.js`: square watch, one line per need, last line says what to do or points to the nearest find; the button shows the four levels.
+- `wild.js` `wdParking`: no steering help when stopping at a place, in a shed, or slow beside one. Road edges slide instead of jamming.

@@ -1,0 +1,43 @@
+/* Two ways of knowing where things are, and neither is a game marker: the watch hears usable parts nearby (grandpa's part finder), and the old
+   electronic map in the car still has some of its blocks. The dead blocks she copies in by hand at the kilometre stones, one after another. */
+const EM={said:0,pc:null,on:null}
+const EM_B=[{t:181,a:-60,b:560,n:'白草坡',ok:1,s:'旧地图：维修间'},{t:905,a:560,b:1270,n:'翻倒的货车'},{t:1650,a:1270,b:2030,n:'旧加油站',ok:1,s:'旧地图：加油，有顶棚'},{t:2400,a:2030,b:2860,n:'弃营'},{t:3290,a:2860,b:3680,n:'水文站',ok:1,s:'能停车避雨'},{t:4060,a:3680,b:4160,n:'七号中继台'},{t:4262,a:4160,b:4860,n:'观景台'},{t:5050,a:4860,b:5190,n:'抽水房',ok:1,s:'旧地图：抽水房，过桥往北'},{t:5860,a:5190,b:6000,n:'六号中继台'}]
+const emBlock=t=>EM_B.find(b=>b.t===t),emKnown=t=>{const b=emBlock(t);return !b||!!b.ok||!!NI.map[t]},emName=s=>emKnown(s.d)?s.name:'缺一块',emNote=t=>{const b=emBlock(t);return !b?'':b.ok?b.s:NI.map[t]?'补进地图了':'图上没有，得自己去补'}
+const EM_POST={905:[5.7,-5.4],2400:[5.7,-6.2],4262:[5.6,-6.4]}
+function emScene(){EM.post=[];for(const [t,[x,z]] of Object.entries(EM_POST)){const s=NI_STOPS.find(s=>s.d===+t),e=NI.groups.find(g=>g[1]===s.d)[0],g=group(e,x,rlHeight(nrX(s.d)+x,-s.d+z)-nrY(s.d)>-.4?0:0,z);box(g,paint(1,0xd9d0ba),0,.42,0,.30,.84,.20);box(g,paint(0,0xb5402f),0,.92,0,.31,.18,.21);label(g,'K'+(s.d/1000).toFixed(1),0,.50,.103,.26,.16,'#d9d0ba','#2b303c',64);const p=g.getWorldPosition(V());EM.post.push({id:'map'+t,t:+t,s:+t,name:'里程桩：补地图',root:g,x:p.x,z:p.z,map:1,done:()=>!!NI.map[t]})}}
+const emPosts=()=>niOn()&&EM.post&&leg>0?EM.post.filter(q=>niOpen({d:q.t})):[]
+// the nearest thing the watch can hear, and which way it is from where she is looking
+function emNear(){if(!niOn()||mode!=='walk'||niIs('night','sleep','dawn'))return null;let b=null;for(const q of gdItems()){if(q.done())continue;const D=Math.hypot(q.x-walkPos.x,q.z-walkPos.z);if(D<60&&(!b||D<b.D))b={name:q.name,D,a:head-Math.atan2(-(q.x-walkPos.x),-(q.z-walkPos.z))}}return b}
+function emPing(){if(EM.lp&&clock-EM.lp<60&&clock>=EM.lp)return;EM.lp=clock;emBeep();BD.btn?.classList.add('ping');setTimeout(()=>BD.btn?.classList.remove('ping'),2600)}
+function emBeep(n=2){if(!ac||muted)return;for(let i=0;i<n;i++){const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.16;o.type='triangle';o.frequency.value=1320;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.05,t+.01);g.gain.exponentialRampToValueAtTime(.0004,t+.13);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.15)}}
+{const e0=enterWalk;enterWalk=()=>{e0();if(mode==='walk'&&niOn()&&!niIs('pre')&&!EM.said&&emNear()){EM.said=1;emBeep();setTimeout(()=>mode==='walk'&&!CG.on&&think('ping'),4200)}}}
+// ---------- the screen itself: a scrap of dashboard with the map still glowing in places
+{const e=document.createElement('div');e.id='emap';e.hidden=true;const c=EM.c=document.createElement('canvas');c.width=1280;c.height=660;const p=document.createElement('p'),b=document.createElement('button');b.type='button';b.textContent='收起来';e.append(c,p,b);document.body.append(e);EM.el=e;EM.p=p;b.onclick=()=>emClose();e.addEventListener('pointerdown',v=>v.stopPropagation())
+ addEventListener('keydown',v=>{if(e.hidden||v.repeat)return;if(['e','escape','enter',' '].includes(v.key.toLowerCase())){v.stopImmediatePropagation();v.preventDefault();if(!EM.on||EM.on.u>=1)emClose()}},true)
+ const o=document.createElement('button');o.type='button';o.id='emOpen';o.textContent='车上那块旧地图';o.onclick=()=>{$('dialog').close();emOpen()};$('journal').after(o)}
+function emOpen(fix=0){if(CG.on)return;EM.on={fix,u:fix?0:1,l:performance.now()};EM.el.hidden=false;document.body.classList.add('nicard');keys={};releasePad();EM.p.textContent=fix?'照着里程桩抄进去……':'亮的是还能读的，黄的是我补的。';emDraw(EM.on.u);const f=()=>{if(EM.el.hidden)return;const n=performance.now();EM.on.u=min(1,EM.on.u+(n-EM.on.l)/3600);EM.on.l=n;emDraw(EM.on.u);if(fix&&EM.on.u>=1&&!EM.on.d){EM.on.d=1;EM.p.textContent=emNext(fix)}EM.tm=setTimeout(f,50)};EM.tm=setTimeout(f,50)}
+function emClose(){clearTimeout(EM.tm);EM.el.hidden=true;document.body.classList.remove('nicard');const f=EM.on?.then;EM.on=null;f?.()}
+function emNext(t){const i=EM_B.findIndex(b=>b.t===t),n=EM_B[i+1];return !n?'补上了。':'补上了。往前 '+niFar(n.t-t)+(emKnown(n.t)?'，'+n.n+'。':'，又缺一块。')}
+function emFix(t,then){if(NI.map[t])return;NI.map[t]=1;SP_ON.sig='';saveCamp();emOpen(t);if(EM.on)EM.on.then=then;auPlay('book',.5)}
+function emDraw(u){
+ const c=EM.c.getContext('2d'),W=1280,H=660,on='#a9f0cd',am='#ffc25a',X=t=>96+(t+60)/6060*1088,Y=t=>330-(t<300?route(t)*1.2:nrX(t)*(t>4100?.9:2.6)),fix=EM.on?.fix,R=(n=>()=>(n=n*16807%2147483647)/2147483647)
+ c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,W,H);c.shadowBlur=0;const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#5b5a52');g.addColorStop(1,'#34342f');c.fillStyle=g;c.beginPath();c.roundRect(6,6,W-12,H-12,34);c.fill();c.strokeStyle='#17171a';c.lineWidth=9;c.stroke()
+ for(const [a,b] of [[36,36],[W-36,36],[36,H-36],[W-36,H-36]]){c.fillStyle='#b9b2a0';c.beginPath();c.arc(a,b,13,0,7);c.fill();c.lineWidth=4;c.stroke();c.beginPath();c.moveTo(a-8,b-5);c.lineTo(a+8,b+5);c.stroke()}
+ c.save();c.beginPath();c.roundRect(62,62,W-124,H-124,16);c.fillStyle='#07110f';c.fill();c.clip()
+ const inB=(b,f)=>{c.save();c.beginPath();c.rect(X(b.a),62,X(b.b)-X(b.a),H-124);c.clip();f();c.restore()},line=(b,k,w,jit,to=b.b)=>{const q=R(b.t*7+3);c.strokeStyle=c.shadowColor=k;c.lineWidth=w;c.lineJoin=c.lineCap='round';c.shadowBlur=jit?3:12;c.beginPath();for(let t=max(-60,b.a);t<=to;t+=22){const y=Y(t)+(jit?(q()-.5)*jit:0);t===max(-60,b.a)?c.moveTo(X(t),y):c.lineTo(X(t),y)}c.stroke();c.shadowBlur=0}
+ const contours=(b,k)=>{c.strokeStyle=k;c.lineWidth=1.6;for(let j=-6;j<7;j++){if(!j)continue;c.beginPath();for(let x=X(b.a);x<=X(b.b)+6;x+=8){const y=330+j*42+34*(noise(x*.012+j*.5,j*.42)-.5)*Math.sign(j)*(1+abs(j)*.5);x===X(b.a)?c.moveTo(x,y):c.lineTo(x,y)}c.stroke()}}
+ const river=(b,k,w)=>{if(b.b<4800)return;c.strokeStyle=k;c.lineWidth=w;c.beginPath();let f=1;for(let t=max(b.a,4200);t<=b.b;t+=20){const y=Y(t)-goRiv(t)*.9;if(y<40||y>H-40){f=1;continue}f?c.moveTo(X(t),y):c.lineTo(X(t),y);f=0}c.stroke()}
+ for(const b of EM_B){const fixed=NI.map[b.t],now=fix===b.t,k=now?u:1,old=b.ok,x0=X(b.a),x1=X(b.b)
+  inB(b,()=>{
+   if(old){c.fillStyle='#0c1d19';c.fillRect(x0,62,x1-x0,H);contours(b,'#2c5a4b');river(b,'#4f9fc0',14);line(b,on,7,0)}
+   if(!old&&(!fixed||now)){const q=R(1+Math.floor(performance.now()/140)*13%9999+b.t);for(let i=0;i<150;i++){const x=x0+(x1-x0)*q(),y=62+(H-124)*q();if(now&&x<mix(x0,x1,k))continue;c.fillStyle=['#1d3a32','#2e5c4d','#0f201c','#47806b'][i%4];c.fillRect(x,y,6+46*q(),3+5*q())}if(!now&&x1-x0>70){c.fillStyle='#5d8f7c';c.font='26px Hand';c.textAlign='center';c.fillText('缺',(x0+x1)/2,345)}}
+   if(!old&&fixed){const xe=mix(x0,x1,k);c.save();c.beginPath();c.rect(x0,62,xe-x0,H);c.clip();c.fillStyle='#1a1609';c.fillRect(x0,62,x1-x0,H);contours(b,'#5f4a1f');river(b,'#5b93ad',12);line(b,am,6,5,mix(b.a,b.b,k));c.restore();if(now&&k<1){c.fillStyle='#fff3cf';c.shadowColor=am;c.shadowBlur=20;c.fillRect(xe-2,62,3,H-124);c.shadowBlur=0}}})
+  c.strokeStyle='#2c4a40';c.lineWidth=2;c.setLineDash([5,9]);c.beginPath();c.moveTo(x1,62);c.lineTo(x1,H-62);c.stroke();c.setLineDash([])}
+ let up=0;for(const b of EM_B){const open=niOpen({d:b.t})||b.t<900,k=fix===b.t?clamp((u-.7)/.25):1;if(!emKnown(b.t))continue;const x=X(b.t),y=Y(b.t),K=b.ok?on:am;c.globalAlpha=k;c.fillStyle=c.shadowColor=K;c.shadowBlur=10;c.beginPath();c.arc(x,y,9,0,7);c.fill();c.shadowBlur=0;const o=up++%2?68:-50;c.strokeStyle=K;c.lineWidth=2;c.beginPath();c.moveTo(x,y+(o>0?12:-12));c.lineTo(x,y+o*.62);c.stroke();c.font=b.ok?'500 25px GlassHUD':'29px Hand';c.textAlign='center';c.fillText(b.n,clamp(x,130,W-150),y+o);c.globalAlpha=1}
+ {const t=mode==='walk'?-walkPos.z:d,x=X(t),y=Y(t);c.fillStyle='#fff6de';c.strokeStyle='#17171a';c.lineWidth=4;c.beginPath();c.moveTo(x+17,y);c.lineTo(x-11,y-12);c.lineTo(x-5,y);c.lineTo(x-11,y+12);c.closePath();c.stroke();c.fill()}
+ c.fillStyle='#ffffff08';for(let y=62;y<H-62;y+=5)c.fillRect(62,y,W,2);c.restore();c.fillStyle='#cfc8b4';c.font='22px Hand';c.textAlign='left';c.fillText('07 号车　旧地图',74,50);c.textAlign='right';c.fillText('北 →',W-76,50)}
+// ---------- picking up what is not one of the game's own parts, and the stones
+{const a0=siteAction;siteAction=dist=>{if(niOn()&&leg>0){
+ for(const q of GO.items||[])if(!q.done()&&dist(q.x,q.z)<2.0){action('E　拿上'+q.name.split('（')[0],()=>{NI.got[q.id]=1;q.root.visible=false;auPlay('book',.5);q.take();saveCamp()});return true}
+ for(const q of emPosts())if(!q.done()&&dist(q.x,q.z)<2.3){action('E　把这里补进地图',()=>{action(null,null);if(!EM.t1){EM.t1=1;think('em1')}emFix(q.t)});return true}}
+ return a0(dist)}}

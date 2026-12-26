@@ -6,7 +6,7 @@ const RF_GET={bed:'木板和旧毯子，能搭一张床。',lamp:'旧灯，还�
 Object.assign(GD_NAME,{bed:'木板旧毯（做床）',lamp:'旧灯（做灯）',battery:'电瓶（做电源）',heater:'风机（做暖风）',water:'水罐（接雨水）',locker:'旧箱子（做柜子）',meal:'干粮和水',film:'棚膜（补窗）',tape:'胶带（补窗）'})
 {const p=supplyPlans.find(p=>p.id==='meal');p.name='干粮和水';p.detail='罐头两个，水两瓶'}
 const rfReady=()=>plans.filter(p=>stash[p.id]&&!built[p.id]&&(!isUtility(p.id)||utilityReady(p.id)))
-{const s0=say;say=(t,s)=>{if(niOn()&&typeof t==='string'){const m=/^(.+)收好了，待会儿停下来装上。$/.exec(t)||/^收好了。停车后打开「家园」即可安装(.+)。$/.exec(t);const p=m&&plans.find(p=>p.name===m[1]);if(p){s0(RF_GET[p.id],5.5);return}if(/^冰雹来了。棚下比车内/.test(t)){s0('下冰雹了！躲好别出去。',4);return}}s0(t,s)}}
+{const s0=say;say=(t,s)=>{if(niOn()&&typeof t==='string'){if(/^沿旧公路前行|^沿路边到测站棚下/.test(t))return;const m=/^(.+)收好了，待会儿停下来装上。$/.exec(t)||/^收好了。停车后打开「家园」即可安装(.+)。$/.exec(t);const p=m&&plans.find(p=>p.name===m[1]);if(p){s0(RF_GET[p.id],5.5);return}if(/^冰雹来了。棚下比车内/.test(t)){s0('下冰雹了！躲好别出去。',4);return}}s0(t,s)}}
 // ---------- into the workshop from where she stands
 {const o=openWorkshop,c=closeWorkshop
  openWorkshop=()=>{
