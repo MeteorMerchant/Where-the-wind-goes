@@ -133,7 +133,7 @@ function niTick(dt){
  if(p==='end'&&NI.fin&&NI.fin!==2){NI.fin=2;setTimeout(niEnd,6800)}
  // rain through the broken window
  const L=NI.leak,on=!fixed&&wetness>.12&&inCar&&!chase&&!niShed();L.visible=on;if(on){const a=L.geometry.attributes.position.array;NI.leakR.forEach(([u,v,w],i)=>{const q=(clock*(1.1+u*.7)+w)%1,x=.86-q*(.35+.75*v),y=1.40-.18*v-q*q*(.62+.2*u),z=.72+w*.66-q*.12;a.set([x,y,z,x-.030,y-.022-.05*q,z-.004],i*6)});L.geometry.attributes.position.needsUpdate=true}
- const cold=clamp((46-warmth)/34)*(niIs('hit','night')?1:0);if(abs(cold-(NI.cold||0))>.02){NI.cold=cold;document.getElementById('niFrost').style.opacity=cold.toFixed(2)}
+
  niSound()
 }
 const niTo=p=>{NI.phase=p;NI.t=0;NI.still=0}
@@ -142,7 +142,7 @@ function niNight(){
 }
 function niNightTick(dt){
  const t=NI.t,shed=NI.where==='shed',dry=fixed||shed,lamp=built.lamp&&lampOn,inside=mode==='rear'||mode==='drive'
- warmth=clamp(warmth+dt*(utilities.heat?.55:0)+dt*(dry?(built.bed?-.09:-.30):-.75),4,100);if(utilities.heat)utilities.charge=max(0,utilities.charge-dt*.10)
+
  if(t>9&&!fixed&&!shed)niSay('win',filmFound&&tapeFound?'对了，棚膜和胶带都带着呢，现在补也来得及。':'没东西能挡啊……先拿毯子堵一下吧。')
  if(t>17)niSay('lamp',built.lamp?lamp?'灯一开，感觉像在自己房间里一样。':'灯都装好了，怎么忘了开。':'什么都看不见。打闪电的时候才能看到自己的手。')
  if(t>26)niSay('heat',built.heater?utilities.heat?'暖风机嗡嗡响，手总算不僵了。':fixed&&utilities.charge>1?'有暖风机啊，开一下吧。':'暖风机转不起来……白装了。':built.bed?'有点冷。裹紧一点，应该能撑到天亮。':'好冷……哈口气都是白的。')
@@ -186,11 +186,11 @@ function niGo(){niTo('after');mode='drive';stopped=true;NI.halt=0;buttons();say(
 function niEnd(){niPage('第四天',[[null,'广播是录音，台里一个人都没有。'],[null,'值班本上最后一句是停电那晚写的：备用电源自己接上了，我回家看看。'],[null,'墙上有张图，这样的台一共七座，我全描到图册里了。'],[null,'下一座在河那边。不知道亮没亮着，我想去看看。']],[['再待一会儿',()=>{}],['重新开始',niAgain]])}
 // menus, sleep and pages stop the world; the picture keeps its last frame
 {const f=drive,w=walk;drive=dt=>{if(document.body.classList.contains('nicard')){speed=0;return}f(dt)};walk=dt=>{if(document.body.classList.contains('nicard'))return;w(dt);if(niOn()&&leg>0&&!fixed&&!(filmFound&&tapeFound)&&!$('prompt').hidden&&/破损/.test($('prompt').textContent))action('E　坐回驾驶位',seat)}}
-{const u=underRoof;const b=begin;begin=()=>{b();if(niOn()){journeyMinutes=NI.START;niTo('road');NI.halt=0;NI.radio=0;NI.line={}}}}
+{const u=underRoof;const b=begin;begin=()=>{b();if(niOn()){bdLoad();life.rations=6;BD.w=warmth=84;BD.curl=0;journeyMinutes=NI.START;niTo('road');NI.halt=0;NI.radio=0;NI.line={}}}}
 // ---------- windscreen
 {const p0=paintGlassHUD;paintGlassHUD=function(){p0();if(!hudCanvas||!niOn()||leg===0||!NI.ready)return
  const s=NI_STOPS.find(s=>s.d>d+4&&s.d-d<520&&(s.d<=NI.SHED||niIs('after','end')))||(niIs('after','end')?NI_STOPS[4]:NI_STOPS[3]),far=niFar(max(0,s.d-d)),g=niGap(),race=NI.phase==='race',hit=niIs('hit','night'),alt=touch&&clock%7<3.5
- GH.set({sky:'放晴',storm:race?1:hit?1:null,stormName:touch&&alt?s.name:race?'云墙':'大雨',stormText:touch&&alt?far:race?'身后 '+niFar(g):'找地方停车',calmText:touch?s.name+' '+far:'内 '+cabinTemperature()+'°　车况 '+Math.round(integrity)+'%',goal:touch?null:[s.name,far,s.d===NI.SHED||s.d===1650?1:0]})}}
+ GH.set({sky:'放晴',storm:race?1:hit?1:null,stormName:touch&&alt?s.name:race?'云墙':'大雨',stormText:touch&&alt?far:race?'身后 '+niFar(g):'找地方停车',out:BD.out,cabin:BD.cabin,calmText:touch?s.name+' '+far:'车况 '+Math.round(integrity)+'%',goal:touch?null:[s.name,far,s.d===NI.SHED||s.d===1650?1:0]})}}
 // ---------- her map: the same page, this road
 {const A=SK_ATLAS;atlasMarkup=()=>{
  const P=A.P,k=!!discovered.white||leg>0,u=clamp(d/181),v=clamp((d-181)/1050),w=clamp((d-1231)/(NI.SHED-1231)),pa=(q,c,x='')=>'<path d="'+q+'" fill="none" stroke="'+c+'" stroke-width="13" stroke-linecap="round" '+x+'/>',E=q=>{const e=document.createElementNS('http://www.w3.org/2000/svg','path');e.setAttribute('d',q);return e},on=(q,s)=>{const e=E(q),p=e.getPointAtLength(e.getTotalLength()*s);return [p.x,p.y]}
@@ -210,6 +210,6 @@ function niStatic(){if(!ac||muted)return;const n=ac.createBufferSource(),f=ac.cr
  if(!niOn()||niIs('hit','night','sleep','dawn'))return
  let old=null;try{old=localStorage.getItem(HOME_KEY)}catch{return}const was=checkpoint;s0();if(checkpoint===was)return
  const look={};for(const k in NI.look)if(NI.look[k].done)look[k]=NI.look[k].done
- checkpoint.night={phase:NI.phase,gap:niGap(),radio:NI.radio,look,said:NI.line};try{localStorage.setItem(NI_KEY,JSON.stringify(checkpoint));old===null?localStorage.removeItem(HOME_KEY):localStorage.setItem(HOME_KEY,old)}catch{}}
- const r0=resumeCamp;resumeCamp=()=>{const c=checkpoint,n=c?.night;if(!n)return r0();NI.halt=99999;r0();NI.halt=0;d=c.d;wagon.position.z=-d;leg=c.leg?1:0;NI.phase=n.phase==='end'?'after':n.phase;NI.t=0;NI.f=d-max(520,n.gap||1500);NI.radio=n.radio||0;NI.line=n.said||{};NI.built=Object.values(built).filter(Boolean).length;for(const k in n.look||{})if(NI.look[k])NI.look[k].done=n.look[k];nrTick(true)}
+ checkpoint.night={phase:NI.phase,gap:niGap(),radio:NI.radio,look,said:NI.line,body:bdSave()};try{localStorage.setItem(NI_KEY,JSON.stringify(checkpoint));old===null?localStorage.removeItem(HOME_KEY):localStorage.setItem(HOME_KEY,old)}catch{}}
+ const r0=resumeCamp;resumeCamp=()=>{const c=checkpoint,n=c?.night;if(!n)return r0();NI.halt=99999;r0();NI.halt=0;d=c.d;wagon.position.z=-d;leg=c.leg?1:0;NI.phase=n.phase==='end'?'after':n.phase;NI.t=0;NI.f=d-max(520,n.gap||1500);NI.radio=n.radio||0;bdLoad(n.body);NI.line=n.said||{};NI.built=Object.values(built).filter(Boolean).length;for(const k in n.look||{})if(NI.look[k])NI.look[k].done=n.look[k];nrTick(true)}
  $('continueHome').onclick=()=>resumeCamp()}

@@ -20,7 +20,7 @@ function rrRepair(){
  b.addEventListener('pointerdown',e=>e.stopPropagation())}
 const RR_ST=[[88.7,0],[91.3,1]]
 function rrTune(g){const i=RR.box.querySelector('i');i.style.left=((RR.f-87)/17*100)+'%';RR.box.querySelector('b').textContent=RR.f.toFixed(1)+' 兆赫';const n=RR_ST.find(s=>abs(s[0]-RR.f)<.36);radioState.on=!!n;if(n){radioState.channel=n[1];radioState.volume=mix(.42,.10,clamp((abs(n[0]-RR.f)-.05)/.3))}RR.on=n?n[1]:-1;if(g)radioPlay(true)}
-function rrOpen(){if(NI.radio!==2)return;RR.open=true;RR.box.hidden=false;document.body.classList.add('rron');keys={};releasePad();RR.box.querySelector('input').value=RR.f;rrTune(true);if(!RR.m)RR.text='全是沙沙声。左右转转看。'}
+function rrOpen(){if(NI.radio!==2)return;RR.open=true;RR.box.hidden=false;document.body.classList.add('rron');if(mode!=='drive'){keys={};releasePad()}RR.box.querySelector('input').value=RR.f;rrTune(true);if(!RR.m)RR.text='全是沙沙声。左右转转看。'}
 function rrClose(){RR.open=false;RR.box.hidden=true;document.body.classList.remove('rron');if(RR.on<0){radioState.on=false}radioPlay(true);if(RR.done&&!RR.told){RR.told=1;say(niIs('night')?'信号是从北边来的。明天去看看吧。':'信号是从北边来的。去看看吧。',6)}saveCamp()}
 function rrTick(dt){
  if(!niOn())return;if(radioBody)radioBody.visible=NI.radio===2&&!CG.on;if(RR.mesh)RR.mesh.visible=!NI.radio&&abs((mode==='walk'?-walkPos.z:d)-NI.SHED)<300;if(NI.radio!==2)$('radioHotspot').hidden=true

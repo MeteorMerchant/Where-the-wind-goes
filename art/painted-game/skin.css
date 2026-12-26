@@ -76,3 +76,18 @@ body:not(.skquiet) :is(#tools,#action,#prompt,#resetLook,#zoom,#traveller,#pad b
 #pnList i{font-style:normal;font-size:.78em;color:#a83a34;margin-top:4px;line-height:1.2}
 #pnArt{position:fixed;inset:0;z-index:33;background:#0b0e16cc;display:grid;place-items:center;align-content:center;gap:12px;font-family:Hand;cursor:pointer}#pnArt[hidden]{display:none}#pnArt canvas{max-width:92vw;max-height:78dvh;box-shadow:0 16px 50px #000c;transform:rotate(-1.1deg);border-radius:2px}#pnArt p{margin:0;color:#fbf5e6;font-size:clamp(17px,1.7vw,26px);text-align:center;padding:0 5vw}
 @media(max-height:460px){#pnList i{margin-top:0;grid-column:1/3}}
+/* a story shows its own words only */
+.cgon #msg,.workshop #gd,.workshop #shelterHotspot{visibility:hidden}
+#cg .pen{position:absolute;left:0;top:0;width:clamp(110px,13vw,230px);height:auto;z-index:4;pointer-events:none;transform-origin:3% 97%;filter:drop-shadow(-5px 9px 4px #2b303c55)}#cg .pen[hidden]{display:none}
+/* the watch, what she can do about it, red dots, the dial on the move */
+#bdVeil{position:fixed;inset:0;z-index:2;pointer-events:none;opacity:0;background:radial-gradient(ellipse at center,#0000 34%,#0a0d18cc 78%,#0a0d18f5 100%)}
+#bdWatch{position:fixed;left:max(14px,env(safe-area-inset-left));bottom:max(14px,env(safe-area-inset-bottom));z-index:5;min-height:36px;padding:6px 16px;font:19px Hand;background:#f3ebd6e6;color:#2b303c;border:0;border-radius:4px 7px 3px 6px;box-shadow:0 2px 5px #0d162466}#bdWatch.low{background:#c9433c;color:#fff6e6}#bdWatch[hidden]{display:none}
+#bdPanel{position:fixed;left:61%;top:50%;transform:translateY(-50%);z-index:5;display:flex;flex-direction:column;align-items:stretch;gap:7px;font-family:Hand}#bdPanel[hidden]{display:none}
+#bdPanel button{font:clamp(16px,1.35vw,21px) Hand;min-height:42px;padding:6px 16px;background:#f3ebd6ee;color:#2b303c;border:0;border-radius:4px 7px 3px 6px;box-shadow:0 2px 5px #0d162466}#bdPanel button.need{background:#f2c33f}#bdPanel button:disabled{opacity:.5}
+.niday #traveller,.niday :is(#life-pour,#life-pourHint,#life-collect,#lifeCollectHint){display:none!important}.cgon :is(#bdWatch,#bdPanel),.nicard :is(#bdWatch,#bdPanel),.workshop :is(#bdWatch,#bdPanel){visibility:hidden}
+.touch #bdWatch{left:auto;right:calc(max(10px,env(safe-area-inset-right)) + 168px);bottom:max(8px,env(safe-area-inset-bottom));min-height:40px;font-size:17px}.touch[data-mode=walk] #bdWatch{right:max(12px,env(safe-area-inset-right));bottom:auto;top:44%}.touch #bdPanel{top:44%;gap:5px}.touch #bdPanel button{padding:4px 12px;min-height:36px}
+.skquiet #bdWatch:not(.low){opacity:0;transition:opacity .7s}.niday #help{bottom:62px}
+.rfdot{position:relative}#tools .rfdot,.sk #skShop.rfdot{position:relative}.rfdot::after{content:"";position:absolute;right:-4px;top:-4px;width:13px;height:13px;border-radius:50%;background:#e0382c;box-shadow:0 0 0 2px #f1ebd9;pointer-events:none}
+.sk.niday[data-mode=walk] #skShop{display:inline-block}.pn #skShop{display:none!important}
+.rrsmall #rr{width:min(520px,60vw);padding:6px 16px 8px;bottom:auto;top:max(10px,env(safe-area-inset-top));left:42%}.rrsmall #rr p{font-size:18px;margin:0}.rrsmall #rr .d{height:56px}.rrsmall #rr button{min-height:34px;font-size:17px}.rrsmall.rron :is(#pad,#prompt){visibility:visible}.touch.rrsmall #rr{width:46vw;left:36%}
+#rr .hint{font-size:15px;color:#7d7565}
