@@ -15,7 +15,7 @@ function emBeep(n=2){if(!ac||muted)return;for(let i=0;i<n;i++){const o=ac.create
 {const e=document.createElement('div');e.id='emap';e.hidden=true;const c=EM.c=document.createElement('canvas');c.width=1280;c.height=660;const p=document.createElement('p'),b=document.createElement('button');b.type='button';b.textContent='收起来';e.append(c,p,b);document.body.append(e);EM.el=e;EM.p=p;b.onclick=()=>emClose();e.addEventListener('pointerdown',v=>v.stopPropagation())
  addEventListener('keydown',v=>{if(e.hidden||v.repeat)return;if(['e','escape','enter',' '].includes(v.key.toLowerCase())){v.stopImmediatePropagation();v.preventDefault();if(!EM.on||EM.on.u>=1)emClose()}},true)
  const o=document.createElement('button');o.type='button';o.id='emOpen';o.textContent='车上那块旧地图';o.onclick=()=>{$('dialog').close();emOpen()};$('journal').after(o)}
-function emOpen(fix=0){if(CG.on)return;EM.on={fix,u:fix?0:1,l:performance.now()};EM.el.hidden=false;document.body.classList.add('nicard');keys={};releasePad();EM.p.textContent=fix?'照着里程桩抄进去……':'亮的是还能读的，黄的是我补的。';emDraw(EM.on.u);const f=()=>{if(EM.el.hidden)return;const n=performance.now();EM.on.u=min(1,EM.on.u+(n-EM.on.l)/3600);EM.on.l=n;emDraw(EM.on.u);if(fix&&EM.on.u>=1&&!EM.on.d){EM.on.d=1;EM.p.textContent=emNext(fix)}EM.tm=setTimeout(f,50)};EM.tm=setTimeout(f,50)}
+function emOpen(fix=0){if(CG.on)return;EM.on={fix,u:fix?0:1,l:performance.now()};EM.el.hidden=false;document.body.classList.add('nicard');keys={};releasePad();EM.p.textContent=fix?'照着画的抄进去……':'亮的是还能读的，黄的是我补的。';emDraw(EM.on.u);const f=()=>{if(EM.el.hidden)return;const n=performance.now();EM.on.u=min(1,EM.on.u+(n-EM.on.l)/3600);EM.on.l=n;emDraw(EM.on.u);if(fix&&EM.on.u>=1&&!EM.on.d){EM.on.d=1;EM.p.textContent=emNext(fix)}EM.tm=setTimeout(f,50)};EM.tm=setTimeout(f,50)}
 function emClose(){clearTimeout(EM.tm);EM.el.hidden=true;document.body.classList.remove('nicard');const f=EM.on?.then;EM.on=null;f?.()}
 function emNext(t){const i=EM_B.findIndex(b=>b.t===t),n=EM_B[i+1];return !n?'补上了。':'补上了。往前 '+niFar(n.t-t)+(emKnown(n.t)?'，'+n.n+'。':'，又缺一块。')}
 function emFix(t,then){if(NI.map[t])return;NI.map[t]=1;SP_ON.sig='';saveCamp();emOpen(t);if(EM.on)EM.on.then=then;auPlay('book',.5)}
@@ -39,5 +39,5 @@ function emDraw(u){
 // ---------- picking up what is not one of the game's own parts, and the stones
 {const a0=siteAction;siteAction=dist=>{if(niOn()&&leg>0){
  for(const q of GO.items||[])if(!q.done()&&dist(q.x,q.z)<2.0){action('E　拿上'+q.name.split('（')[0],()=>{NI.got[q.id]=1;q.root.visible=false;auPlay('book',.5);q.take();saveCamp()});return true}
- for(const q of emPosts())if(!q.done()&&dist(q.x,q.z)<2.3){action('E　把这里补进地图',()=>{action(null,null);if(!EM.t1){EM.t1=1;think('em1')}emFix(q.t)});return true}}
+ for(const q of emPosts())if(!q.done()&&dist(q.x,q.z)<2.3){action('E　在这儿画一张',()=>{action(null,null);sbStone(q.t)});return true}}
  return a0(dist)}}

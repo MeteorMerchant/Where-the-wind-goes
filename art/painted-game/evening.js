@@ -75,11 +75,11 @@ function evDraw(){ // tonight's car, from the road, through the pencil half of t
  c2.position.copy(on);c2.lookAt(at);c2.updateMatrixWorld(true);const s=[hemi.intensity,sun.intensity,outside.visible,view.visible,cabinHero.armRig.visible],out=new T.WebGLRenderTarget(w,h),K=['nb','nz','nw','k','ev','r'].map(n=>[n,U[n].value]),ar=renderer.shadowMap.autoUpdate
  hemi.intensity=2.4;sun.intensity=.6;outside.visible=true;view.visible=false;cabinHero.armRig.visible=false;for(const p of EV.panes)p.visible=false;renderer.setRenderTarget(rt);renderer.render(scene,c2);[hemi.intensity,sun.intensity,outside.visible,view.visible,cabinHero.armRig.visible]=s
  U.t.value=rt.texture;U.z.value=rt.depthTexture;U.px.value.set(1/w,1/h);U.nb.value=1;U.nz.value=0;U.nw.value=3;U.k.value=.8;U.ev.value=0;U.r.value=3;renderer.setRenderTarget(out);renderer.render(SK.scene,SK.cam);const b=new Uint8Array(w*h*4);renderer.readRenderTargetPixels(out,0,0,w,h,b);renderer.setRenderTarget(null);for(const [n,v] of K)U[n].value=v
- const x=EV.book.querySelector('canvas').getContext('2d'),I=x.createImageData(w,h);for(let y=0;y<h;y++)I.data.set(b.subarray((h-1-y)*w*4,(h-y)*w*4),y*w*4);for(let i=3;i<I.data.length;i+=4)I.data[i]=255;x.putImageData(I,0,0);x.lineCap='round';x.strokeStyle='#2b303c66';x.lineWidth=1.6;const R=(n=>()=>(n=n*16807%2147483647)/2147483647)(5);for(let i=0;i<90;i++){const X=w*R(),Y=h*R(),l=16+26*R();x.beginPath();x.moveTo(X,Y);x.lineTo(X-l*.22,Y+l);x.stroke()}rt.dispose();rt.depthTexture.dispose();out.dispose()}
+ const x=EV.book.querySelector('canvas').getContext('2d'),I=x.createImageData(w,h);for(let y=0;y<h;y++)I.data.set(b.subarray((h-1-y)*w*4,(h-y)*w*4),y*w*4);for(let i=3;i<I.data.length;i+=4)I.data[i]=255;x.putImageData(I,0,0);x.lineCap='round';x.strokeStyle='#2b303c66';x.lineWidth=1.6;const R=(n=>()=>(n=n*16807%2147483647)/2147483647)(5);for(let i=0;i<(EV.camp?0:90);i++){const X=w*R(),Y=h*R(),l=16+26*R();x.beginPath();x.moveTo(X,Y);x.lineTo(X-l*.22,Y+l);x.stroke()}rt.dispose();rt.depthTexture.dispose();out.dispose()}
 function evWrite(){
  const e=EV.book,p=e.querySelector('p'),n=e.querySelector('nav');try{evDraw()}catch{}e.hidden=false;document.body.classList.add('nicard');keys={};releasePad();p.textContent='';n.innerHTML='';const btn=(t,f)=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=f;n.append(b)},close=()=>{clearInterval(EV.wi);e.hidden=true;document.body.classList.remove('nicard')}
- if(NI.diary){p.textContent=NI.diary;btn('合上',close);return}
- for(const [k,[t,f]] of Object.entries(EV_W))btn(t,()=>{const s=f();n.innerHTML='';let i=0;EV.did.write=1;NI.diary=s;NI.diaryK=k;btn('合上',()=>{p.textContent=s;close();saveCamp()});EV.wi=setInterval(()=>{p.textContent=s.slice(0,++i);if(i%5===1)auPlay('book',.05,{rate:2.6+Math.random()});if(i>=s.length)clearInterval(EV.wi)},85)})
+ e.querySelector('h2').textContent=sbDay()+'，夜里';if(NI.diary){p.textContent=NI.diary;btn('合上',close);return}
+ for(const [k,[t,f]] of Object.entries(EV.camp?AW_W:EV_W))btn(t,()=>{const s=f();n.innerHTML='';let i=0;EV.did.write=1;NI.diary=s;NI.diaryK=k;btn('合上',()=>{p.textContent=s;close();saveCamp()});EV.wi=setInterval(()=>{p.textContent=s.slice(0,++i);if(i%5===1)auPlay('book',.05,{rate:2.6+Math.random()});if(i>=s.length)clearInterval(EV.wi)},85)})
 }
 // ---------- what can be touched, and where
 EV.L=[
@@ -92,7 +92,7 @@ EV.L=[
  ['heat',()=>{const p=cabinLocal('heater');return [p.x,p.y+.12,p.z]},()=>built.heater?utilities.heat?'关暖风':'开暖风':'',()=>bdWarm()],
  ['sit',()=>built.bed?[.26*evM(),.93,1.55]:[.4*evM(),.80,1.1],()=>EV.sit?'':built.bed?'坐回床上':'坐下',()=>evSit()],
  ['locker',()=>{const p=cabinLocal('locker');return [p.x,p.y+.05,p.z]},()=>built.locker?cabinDrawerTarget?'推回抽屉':'翻翻抽屉':'',()=>{EV.sit=0;cabinUse('locker')}],
- ['bed',()=>built.bed?[.26*evM(),.93,1.18]:[.45*evM(),.80,.80],()=>built.bed?'躺下听雨':'蜷着睡',()=>built.bed?(EV.sit=1,cabinLie()):niSleep()]]
+ ['bed',()=>built.bed?[.26*evM(),.93,1.18]:[.45*evM(),.80,.80],()=>built.bed?EV.camp?'躺下听水声':'躺下听雨':'蜷着睡',()=>built.bed?(EV.sit=1,cabinLie()):niSleep()]]
 function evSpots(){
  const box=$('cabinHotspots');if(!EV.b)EV.b=EV.L.map(([id])=>{const b=document.createElement('button');b.type='button';b.className='cabinHotspot evspot';b.hidden=true;box.append(b);return b})
  const on=evOn()&&mode==='rear'&&!cabinResting&&!cabinTween&&!EV.a&&!transfer&&!lifeJob&&!BD.act&&!document.body.classList.contains('nicard')&&!RR.open;if(on)cabinTargets.forEach(t=>t.b.hidden=true)
@@ -102,9 +102,9 @@ function evSpots(){
  const p0=niPrompt;niPrompt=function(){if(EV.a){evSpots();action(null,null);return}if(mode==='rear'&&!cabinResting&&NI.radio!==1){if(!transfer)evSpots();return}evSpots();if(cabinResting){if(!lifeJob||lifeJob.id==='rest')action(NI.lie>2||NI.t>8?'E　睡吧':null,NI.lie>2||NI.t>8?niSleep:null);NI.lie=(NI.lie||0)+min(.1,elapsed);if(NI.lie>45)niSleep();return}p0()}
  const a0=cabinAnimate;cabinAnimate=function(dt){a0(dt);evTick(min(.1,dt||0))}}
 function evTick(dt){
- if(!EV.root)return;const night=evOn(),A=EV.a;if(A&&!night){EV.a=null}else if(A){A.t+=dt;if(A.t>=0){A.f(min(A.t,A.sec),A.eye,A.look);if(A.t>=A.sec){EV.a=null;cabinHero.armRig.visible=false;const w=A.id==='wipe';A.done();if(!w)evBack();else setTimeout(()=>{if(evOn()&&!EV.a&&!cabinTween&&!cabinResting&&EV.sit)evBack()},9000)}}}
+ if(!EV.root)return;const night=evOn(),A=EV.a;if(!niIs('night')&&EV.b&&EV.bn)for(const b of EV.b)b.hidden=true;EV.bn=niIs('night');if(A&&!night){EV.a=null}else if(A){A.t+=dt;if(A.t>=0){A.f(min(A.t,A.sec),A.eye,A.look);if(A.t>=A.sec){EV.a=null;cabinHero.armRig.visible=false;const w=A.id==='wipe';A.done();if(!w)evBack();else setTimeout(()=>{if(evOn()&&!EV.a&&!cabinTween&&!cabinResting&&EV.sit)evBack()},9000)}}}
  if(EV.cook>0&&(!A||A.id!=='eat'))EV.cook+=dt;const boil=EV.cook>7;if(EV.cook>=18&&!EV.told){EV.told=1;if(!A)think('ev_hot')}if(!EV.cook)EV.told=0
- EV.fog=mix(EV.fog,night?clamp(.46+(utilities.heat?.16:0)+(boil?.30:0)+NI.t/900,0,1):0,1-Math.exp(-dt*(night?.10:.8)));if(EV.setK!==EV.cur||EV.cur>0&&EV.sway>.01)EV.set(EV.cur)
+ EV.fog=mix(EV.fog,night?clamp((EV.camp?.06:.46)+(utilities.heat?.16:0)+(boil?.30:0)+NI.t/900,0,1):0,1-Math.exp(-dt*(night?.10:.8)));if(EV.setK!==EV.cur||EV.cur>0&&EV.sway>.01)EV.set(EV.cur)
  EV.sway=night&&!NI.day?.35+.65*noise(clock*.5,3):0
 }
 // ---------- the light, just before the picture is taken

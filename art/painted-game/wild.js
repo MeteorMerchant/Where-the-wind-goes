@@ -177,6 +177,7 @@ function wdScene(){
    wdSmoke(g,s*36,Y(s*36,0)+2,-2,70,24,.8);wdSmoke(g,s*21,Y(s*21,-13)+.5,-13,36,12,.3);wdFire(g,s*36,Y(s*36,0)+.5,-3,3.4,3.6);wdFire(g,s*20,Y(s*20,-13)+.4,-12.4,2.0,2.2);scorch(g,at,s*30,0,12)})}
  }
  // ---- out of the shelter, up to 白草坡: the densest stretch
+ WD.subj=[];for(const n in P){const p=P[n];P[n]=(t,q,...r)=>{WD.subj.push([n,t,q]);return p(t,q,...r)}} // what her sketchbook may recognise (sketch.js)
  trail(20,-7.2,10,20);hulk(30,'sedan',5.9,.35,'#6f5a4a',3);ruin(40,-15.5,.3,11);spot(26,(S,g,at)=>note(S,at,7.4,0,'小雨　妈妈去水文站了',-.4,2.5,'#c9b48a','#2b303c'))
  P.fire(58,-1,1);trail(52,7.0,11,24);ruin(52,24,-.2,12);tree(66,-8.4,.10,8.6,'dead_a');P.heap(84,1,3);slab(82,-1.4,6);skid(74,-1.5,2.8,18);P.mast(92,-1,1);pole(98,7.2,PI+.16,7.4);hulk(107,'van',-7.2,.5,'#74766a',7,PI/2);pit(114,1.7);P.coach(128,-1,2);trail(118,7.4,9,22);hulk(131,'wagon',-3.1,PI-.45,'#59463a',9);P.hamlet(120,1,2);rocks(143,3.6,6);hulk(151,'pickup',-6.4,.2,'#5f6d72',15);P.block(160,-1,4)
  // ---- and on: every sixty metres or so somebody's story, on both sides, near and far

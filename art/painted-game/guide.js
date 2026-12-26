@@ -33,7 +33,7 @@ function gdTick(){
  if(on&&mode==='walk'){
   const L=[...gdItems(),...emPosts()].filter(q=>!q.done()&&Math.hypot(q.x-walkPos.x,q.z-walkPos.z)<55).map(q=>({...q,name:q.name,x:q.x,z:q.z,D:Math.hypot(q.x-walkPos.x,q.z-walkPos.z)})).sort((a,b)=>a.D-b.D)
   for(const q of L){const y=q.root.getWorldPosition(V()).y+(q.D<4?.62:1.0);gdMark(n++,q.x,y,q.z,q.name,q.D>3?Math.round(q.D)+' 米':'','item'+(q.map?' map':'')+(q.D<3?' near':''))}
-  if(!L.length&&!(NI.phase==='pre'&&PN.step!=='load')&&Math.hypot(wagon.position.x-walkPos.x,wagon.position.z-walkPos.z)>4&&(!niIs('end')||NI.fin)&&!(niIs('gorge')&&d>5800&&!GO.fin))gdMark(n++,wagon.position.x,2.3,wagon.position.z,NI.phase==='pre'?'都装好了，上车':'这里都拿完了，回车上','','here')}
+  if(!L.length&&!(NI.phase==='pre'&&PN.step!=='load')&&Math.hypot(wagon.position.x-walkPos.x,wagon.position.z-walkPos.z)>4&&(!niIs('end')||NI.fin)&&!(niIs('gorge')&&d>5800&&!GO.fin)&&!AW.to&&!NI_STOPS.every(s=>abs(s.d-d)>40))gdMark(n++,wagon.position.x,2.3,wagon.position.z,NI.phase==='pre'?'都装好了，上车':'这里都拿完了，回车上','','here')}
  for(let i=n;i<GD.pool.length;i++)GD.pool[i].hidden=true
  for(const m of discoveryMarks)if(niOn())m.tag.visible=false
 }
