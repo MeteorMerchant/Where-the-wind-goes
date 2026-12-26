@@ -21,7 +21,7 @@ function sgInit(){
  // the film behind it: an even, soft-edged sheet
  SG.mat.fragmentShader=SG.mat.fragmentShader.replace(/float e=\(n\(p\*\.35\)[\s\S]*?film\*\(\.88\+\.24\*n\(p\*vec2\(\.12,1\.4\)\)\);[^\n]*/,'float e=(n(p*.35)-.5)*.06,a=smoothstep(.0,.07,u.x+e*.5)*smoothstep(1.,.93,u.x+e*.5)*smoothstep(.0,.16,u.y+e)*smoothstep(1.,.84,u.y+e)*film*(.88+.24*n(p*vec2(.12,1.4)));')
  const quad=(q)=>{const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(q.flat(),3));g.setAttribute('uv',new T.Float32BufferAttribute([0,0,1,0,1,1,0,1],2));g.setIndex([0,1,2,0,2,3]);const m=new T.Mesh(g,SG.mat);m.frustumCulled=false;m.matrixAutoUpdate=false;SG.scene.add(m);return m}
- const X=-.872,q=(z0,z1,y0,y1)=>quad([[X,y0,z0],[X,y0,z1],[X,y1,z1],[X,y1,z0]]);SG.side=q(-.30,-.86,.952,1.215);SG.back=q(1.17,.71,.965,1.205);SG.at=V(X,1.085,.94)
+ const X=-.872,q=(z0,z1,y0,y1)=>quad([[X,y0,z0],[X,y0,z1],[X,y1,z1],[X,y1,z0]]);SG.side=q(-.30,-.86,.952,1.215);SG.run=q(-.615,-.955,1.045,1.262);SG.back=q(1.17,.71,.965,1.205);SG.at=V(X,1.085,.94)
 }
 function sgData(){
  const U=utilities,load=(U.heat?.030:0)+(built.lamp&&lampOn?.004:0),raining=wetness>.03,roof=underRoof(wagon.position.x,wagon.position.z),used=Object.entries(cargo).filter(([,p])=>p.box==='car').reduce((n,[id,p])=>{const s=cargoSize(id,p.r);return n+s.w*s.h},0),D=cargoDimensions('car')
@@ -45,5 +45,5 @@ function sgGaze(){const f=V(0,0,-1).applyQuaternion(cam.quaternion),c=wagon.loca
 {const h0=skHud;skHud=function(){h0()
  const cg=CG.on&&CG.on.shots[CG.on.i]?.glass,back=mode==='rear'&&!CG.on,front=mode==='drive'&&!chase&&!CG.on,want=niOn()&&GH.ready&&!(back&&niIs('night'))&&(cg||hudEnabled&&!workshopOpen&&!hiddenUI&&!busy&&!niIs('pre')&&(back||front)&&!transfer)
  if(!want){SG.k=0;SG.see=0;SG.gaze=0;return}if(!GH.c)ghInit();if(!SG.c)sgInit();sgDraw();SG.k=min(1,SG.k+.05);if(back&&!cg)sgGaze();const U=SG.mat.uniforms,l=daylightAt(),r=renderer.getDrawingBufferSize(U.res.value)
- U.z.value=printTarget.depthTexture;U.gain.value=mix(.70,1.0,l)*(front&&speed>4?.80:1)*(back&&!cg?SG.see:1);U.film.value=mix(.30,.50,l)*(back&&!cg?SG.see*.8:1);if(front&&!cg){const h=rdHud()*(1-RD.w);U.gain.value*=h;U.film.value*=h;if(h<.01)return}if(back&&!cg&&SG.see<=.004)return;U.sweep.value=cg?cg(CG.on.t):SG.k*1.05
- SG.side.visible=cg?true:front;SG.back.visible=!cg&&back;for(const m of [SG.side,SG.back])m.matrixWorld.copy(wagon.matrixWorld);const a=renderer.autoClear;renderer.autoClear=false;renderer.setRenderTarget(null);renderer.render(SG.scene,cam);renderer.autoClear=a}}
+ U.z.value=printTarget.depthTexture;U.gain.value=mix(.70,1.0,l)*(front&&speed>4?.80:1)*(back&&!cg?SG.see:1);U.film.value=mix(.30,.50,l)*(back&&!cg?SG.see*.8:1);if(front&&!cg){const f=RD.fv,h=abs(f*2-1);SG.fr=f>.5;U.gain.value*=h;U.film.value*=h*(1-RD.w)}if(back&&!cg&&SG.see<=.004)return;U.sweep.value=cg?cg(CG.on.t):SG.k*1.05
+ SG.side.visible=cg?true:front&&!SG.fr;SG.run.visible=!cg&&front&&!!SG.fr;SG.back.visible=!cg&&back;for(const m of [SG.side,SG.run,SG.back])m.matrixWorld.copy(wagon.matrixWorld);const a=renderer.autoClear;renderer.autoClear=false;renderer.setRenderTarget(null);renderer.render(SG.scene,cam);renderer.autoClear=a}}

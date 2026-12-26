@@ -5,7 +5,9 @@
 const WD={v:0,steer:0,hit:0,free:0,said:0,obs:[],groups:[],shake:0,h:0,roll:0,pitch:0,arr:{}}
 const wdMid=t=>t<300?route(t):t>5170?nrX(t)+goDetour(t):nrX(t),wdLane=t=>wdMid(t)+(t>143&&t<181?mix(0,3.2,ease((t-143)/30)):0)
 function wdHalf(t){ // how far from the middle she can get
- if(t>158&&t<218)return [13.5,24];if(t>4110)return goHalf(t);for(const s of NI_STOPS)if(abs(s.d-t)<20)return [13.5,s.d===NI.SHED?13.2:17];return [13.5,13.5]}
+ if(t>158&&t<218)return [13.5,24];if(t>4110)return goHalf(t);for(const s of NI_STOPS)if(abs(s.d-t)<20)return [13.5,s.d===NI.SHED?13.2:17];if(t<240)return [13.5,13.5];const c=nrPass(t);return [mix(24,9.6,c),mix(24,9.6,c)]}
+// which way along the road she is going, and whether she is going along it at all
+const wdSide=(t,yaw)=>{const r=-Math.atan2(wdMid(t+2)-wdMid(t-2),4),c=Math.cos(yaw-r);WD.s=c<0?-1:1;return abs(c)}
 const wdEnd=()=>niIs('gorge')?GO.END+26:niIs('after','end','gorge')&&NI.radio===2?NI.LAST+26:NI.SHED+46
 function wdRough(x,t,road){let h=.012*sin(t*1.9+x)+.009*sin(t*4.7+x*2.1);h*=road?.5:2.6;for(const b of WD.bumps||[]){const q=abs(b.t-t);if(q<b.r&&abs(x-b.x)<b.w)h+=b.h*Math.cos(q/b.r*PI/2)}return h}
 const WD_P=[[-.80,-2.15],[.80,-2.15],[-.82,2.0],[.82,2.0],[-.82,-.7],[.82,-.7],[-.82,.7],[.82,.7],[0,-2.2]],WD_Q=[[0,-2.15],[-.5,-2.05],[.5,-2.05],[0,2.05],[0,0]]
@@ -16,16 +18,19 @@ function wdBlocked(x,t,yaw){
  return null}
 // what the system would do with the wheel: along the road, a little aside if something lies ahead
 function wdLean(x,t,yaw,v,off){
- WD.lt=(WD.lt||0)-1;if(WD.lt<=0){WD.lt=8;let goal=clamp(off,-2.4,2.4);const free=o=>{for(let q=5;q<8+v*1.7;q+=2.4)if(wdBlocked(wdMid(t+q)+o,t+q,-Math.atan2(wdMid(t+q+1)-wdMid(t+q-1),2)))return false;return true};if(abs(off)<7&&!free(goal))for(let k=.6;k<6.5;k+=.6){const a=free(goal+k)&&abs(goal+k)<5.6,b=free(goal-k)&&abs(goal-k)<5.6;if(a||b){goal+=a&&(!b||off+k*.1<0||abs(goal+k)<=abs(goal-k))?k:-k;break}}WD.goal=goal}
- const look=6+v*.85,gx=wdMid(t+look)+WD.goal,e=Math.atan2(-(gx-x),look)-yaw;return clamp(Math.atan2(sin(e),Math.cos(e))*.55,-.046,.046)*clamp((v-2.5)/3)}
+ WD.lt=(WD.lt||0)-1;if(WD.lt<=0){WD.lt=8;let goal=clamp(off,-2.4,2.4);const s=WD.s||1,free=o=>{for(let q=5;q<8+v*1.7;q+=2.4)if(wdBlocked(wdMid(t+s*q)+o,t+s*q,-Math.atan2(wdMid(t+s*q+1)-wdMid(t+s*q-1),2)))return false;return true};if(abs(off)<7&&!free(goal))for(let k=.6;k<6.5;k+=.6){const a=free(goal+k)&&abs(goal+k)<5.6,b=free(goal-k)&&abs(goal-k)<5.6;if(a||b){goal+=a&&(!b||off+k*.1<0||abs(goal+k)<=abs(goal-k))?k:-k;break}}WD.goal=goal}
+ const look=6+v*.85,s=WD.s||1,gx=wdMid(t+s*look)+WD.goal,e=Math.atan2(-(gx-x),s*look)-yaw;return clamp(Math.atan2(sin(e),Math.cos(e))*.55,-.046,.046)*clamp((v-2.5)/3)}
 // what lies on the way. A path is driven ahead in the mind, with the same steering the car has; how far it gets is what comes back
-const wdLim=v=>min(.30,16/max(9,v*v)),wdAim=(x,t,yaw,v,g)=>{const look=5+v*.62,e=Math.atan2(-(wdMid(t+look)+g-x),look)-yaw;return clamp(Math.atan2(sin(e),Math.cos(e))*.8,-wdLim(v),wdLim(v))}
+const wdLim=v=>min(.30,16/max(9,v*v)),wdAim=(x,t,yaw,v,g)=>{const look=5+v*.62,s=WD.s||1,e=Math.atan2(-(wdMid(t+s*look)+g-x),s*look)-yaw;return clamp(Math.atan2(sin(e),Math.cos(e))*.8,-wdLim(v),wdLim(v))}
 function wdAhead(x,t,yaw,v,far,g,hold){let s=WD.steer,i=0;const q=1.3,k=1.6*q/max(3,v);for(let m=0;m<far;m+=q){const w=hold??wdAim(x,t,yaw,v,g);s+=clamp(w-s,-k,k);yaw+=q*Math.tan(s)/2.82;x-=sin(yaw)*q;t+=Math.cos(yaw)*q;if(m>1&&wdBlocked(x+(i++%2?.26:-.26),t,yaw))return m}return far}
 // coming in to stop somewhere: beside a place, off the road, braking or already slow. Nobody wants the wheel pulled then
 const wdParking=(x,t,v,off)=>{const s=t<240?{d:181,len:22}:NI_STOPS.find(s=>abs(s.d-t)<s.len+30);if(underRoof(x,-t))return true;if(s&&t>s.d-6&&(keys.w||keys.arrowup)&&abs(off)<6)return false;return !!s&&(v<7||off>2.6&&s.side!==-1||off<-2.6&&s.side===-1||!!(keys.s||keys.arrowdown||keys[' ']))}
 // grandpa's system: nothing in the way, nothing done. Something in the way: round it by the shorter side, and off the throttle if there is no side
 function wdAvoid(x,t,yaw,v,off,want,dir){
- const A=WD.av??={on:0,g:0,n:0,cap:99,cue:'',till:0};if(v<2.2||WD.un||wdParking(x,t,v,off)){A.on=0;A.cap=99;A.cue='';return want}
+ const A=WD.av??={on:0,g:0,n:0,cap:99,cue:'',till:0};if(v<2.2||WD.un||wdParking(x,t,v,off)){A.on=A.soft=0;A.cap=99;A.cue='';return want}
+ // her hands are on the wheel, or she is turning round, or out on the grass: the wheel is hers. It only takes the speed off before something solid
+ if(dir||WD.free<.8||!WD.along||abs(off)>6.4){A.on=0;if(--A.n<=0){A.n=3;const near=min(30,3+v*.35+v*v/12),f=wdAhead(x,t,yaw,v,near,0,want);A.soft=f<near;A.cap=A.soft?Math.sqrt(max(0,10*(f-1.6))):99;if(A.soft&&A.cap<v)A.till=clock+.7,A.cue='减速'}if(clock>A.till||A.till>clock+2)A.cue='';return want}
+ A.soft=0
  if(--A.n<=0){A.n=3;const far=min(40,17+v*1.75),near=dir?min(far,5+v*1.35):far
   if(!A.on&&wdAhead(x,t,yaw,v,near,WD.goal??clamp(off,-2.4,2.4),dir?want:undefined)<near){A.on=1;A.g=clamp(off,-5.2,5.2);A.base=A.g}
   if(A.on){let best=-1,bg=A.g;const H=[A.g];for(let k=.5;k<=7;k+=.5)H.push(A.base+k*(off<0?1:-1),A.base-k*(off<0?1:-1));for(const g of H){if(abs(g)>(abs(off)>5.6?9:5.6))continue;const f=wdAhead(x,t,yaw,v,far,g);if(f>best+.5){best=f;bg=g}if(f>=far)break}
@@ -44,24 +49,24 @@ function wdWedged(dt,trying){
 function wdDrive(dt){
  const held=niIs('night','sleep','dawn')||!!NI.halt||document.body.classList.contains('nicard'),acc=!held&&(keys.w||keys.arrowup),brk=keys.s||keys[' ']||keys.arrowdown,dir=Number(!!(keys.a||keys.arrowleft))-Number(!!(keys.d||keys.arrowright)),t0=d,x0=wagon.position.x,yaw0=wagon.rotation.y
  if(acc)stopped=false;if(brk&&cruise){cruise=false;buttons()}
- const [L,R]=wdHalf(t0),off=x0-wdMid(t0),grass=abs(off)>4.6&&!(t0>158&&t0<218&&off>0)&&!niShed(),wet=wetness>.2?mix(1,.72,wetness):1
- let v=WD.v,target=0,rate=.62+(grass?1.5:0) // rolling on, a long way
+ const [L,R]=wdHalf(t0),off=x0-wdMid(t0),_a=(WD.along=wdSide(t0,yaw0)>.80),grass=abs(off)>4.6&&!(t0>158&&t0<218&&off>0)&&!niShed(),wet=wetness>.2?mix(1,.72,wetness):1
+ let v=WD.v,target=0,rate=.62+(grass?.9:0) // rolling on, a long way
  if(fuel<=0||held){rate=held?5:1.2}
  else if(brk){if(v>.12){rate=6.6*clamp(.30+v/3.2)}else{target=-2.7;rate=1.9}}
  else if(stopped){rate=6}
  else if(acc){target=19*wet;rate=v<0?6:3.9*(1-.58*clamp(v/19))*ease(.45+v/2.5)}
  else if(cruise||NI.cg){target=(NI.cg?11:12.5)*wet;rate=v>target?1.4:2.4}
- if(grass&&target>7.5)target=7.5;if(grass&&v>7.5)rate=max(rate,3)
- if(WD.av&&WD.av.on&&!NI.cg&&target>0&&WD.av.cap<max(v,target)){target=max(1.7,WD.av.cap);if(v>target)rate=max(rate,7.5)}
- {const hard=WD.av&&WD.av.on||rate>=7,A=clamp((target-v)*(hard?20:1.6+3*(1-clamp(abs(target-v)/3))),-rate,rate);WD.a=mix(WD.a||0,A,1-Math.exp(-dt/(hard?.05:brk?.13:.24)));const u=v+WD.a*dt;if(target===0&&u*v<=0||abs(target-u)<.02&&target===0){v=0;WD.a=0}else v=u} // force comes on and goes off, it is not switched
+ if(grass&&target>11.5)target=11.5
+ if(WD.av&&(WD.av.on||WD.av.soft)&&!NI.cg&&target>0&&WD.av.cap<max(v,target)){target=max(1.7,WD.av.cap);if(v>target)rate=max(rate,7.5)}
+ {const hard=WD.av&&(WD.av.on||WD.av.soft)&&WD.av.cap<max(v,3)||rate>=7,A=clamp((target-v)*(hard?20:1.6+3*(1-clamp(abs(target-v)/3))),-rate,rate);WD.a=mix(WD.a||0,A,1-Math.exp(-dt/(hard?.05:brk?.13:.24)));const u=v+WD.a*dt;if(target===0&&u*v<=0||abs(target-u)<.02&&target===0){v=0;WD.a=0}else v=u} // force comes on and goes off, it is not switched
  WD.in=clamp((WD.in||0)+clamp(dir-(WD.in||0),-dt/.26,dt/.34),-1,1)
  // steering: quick at walking pace, calm at speed; the wheel comes back by itself, the car does not turn by itself
  WD.free=dir?0:WD.free+dt;let want=WD.in*.52*BD.hand/(1+Math.pow(abs(v)/8.5,1.35))
- if(!dir&&NI.cg&&v>3){const look=7+v*.9,gx=wdMid(t0+look),e=Math.atan2(-(gx-x0),look)-yaw0;want=clamp(Math.atan2(sin(e),Math.cos(e))*1.1,-.12,.12)}else if(!dir&&WD.free>.45&&v>2.5&&!wdParking(x0,t0,v,off))want=wdLean(x0,t0,yaw0,v,off)
+ if(!dir&&NI.cg&&v>3){const look=7+v*.9,gx=wdMid(t0+look),e=Math.atan2(-(gx-x0),look)-yaw0;want=clamp(Math.atan2(sin(e),Math.cos(e))*1.1,-.12,.12)}else if(!dir&&WD.free>.8&&v>2.5&&WD.along&&abs(off)<6.4&&!wdParking(x0,t0,v,off))want=wdLean(x0,t0,yaw0,v,off)
  if(!NI.cg)want=wdAvoid(x0,t0,yaw0,v,off,want,dir)
  const k=WD.av&&WD.av.on?2.4:dir?1.25:1.9;if(WD.av&&WD.av.on){const s=WD.steer;WD.steer+=clamp(want-s,-k*dt,k*dt);WD.sv=(WD.steer-s)/dt}else{const w=10;WD.sv=clamp(((WD.sv||0)+w*w*(want-WD.steer)*dt)/(1+2*w*dt+w*w*dt*dt),-k,k);WD.steer+=WD.sv*dt}const cur=Math.tan(WD.steer)/2.82;for(const tire of tires){const j=tire.parent;if(j.position.z<0)j.rotation.y=Math.atan2(2.82*cur,1+j.position.x*cur)}
  if(t0>4100)v=goPull(v,x0,t0,yaw0,dt,acc||brk);const ds=v*dt;let yaw=yaw0+ds*cur;let x=x0-sin(yaw)*ds,t=t0+Math.cos(yaw)*ds;const m=wdMid(t),end=wdEnd()
- if(x-m>R||x-m<-L){const sd=x-m>R?1:-1,rd=-Math.atan2(wdMid(t+1)-wdMid(t-1),2)+.05*sd,a=Math.atan2(sin(rd-yaw),Math.cos(rd-yaw));x=m+(sd>0?R:-L);if(v>0&&a*sd>0)yaw+=a*min(1,dt*2.6);v*=1-(abs(a)>.1?1.6:.25)*dt} // along the edge, not stuck on it
+ if(x-m>R||x-m<-L){const sd=x-m>R?1:-1,rd=-Math.atan2(wdMid(t+1)-wdMid(t-1),2)+.05*sd,a=Math.atan2(sin(rd-yaw),Math.cos(rd-yaw));x=m+(sd>0?R:-L);if(t0>4100&&v>0&&a*sd>0&&abs(a)<1.2)yaw+=a*min(1,dt*2.6);v*=1-(abs(a)>.1?.8:.2)*dt} // along the edge, not stuck on it
 if(t>end){t=end;v=min(v,0);if(clock-WD.said>6){WD.said=clock;say(niIs('gorge')?'前面太晚了，今天先到这儿。':niIs('after','end')?NI.radio===2?'先去台里看看吧。':'收音机还在水文站呢，先回去拿。':'前面的路整个淹了，过不去。',4)}}if(t<-43){t=-43;v=max(v,0);if(clock-WD.said>6){WD.said=clock;say('隧道那头过不去，桥断了。',4)}}
  let h=wdBlocked(x,t,yaw)
  if(h&&abs(v)<4&&!wdBlocked(x0,t0,yaw0)){const X=x0-sin(yaw0)*ds,Z=t0+Math.cos(yaw0)*ds;if(!wdBlocked(X,Z,yaw0)){h=null;x=X;t=Z;yaw=yaw0}} // the tail would swing into it: roll straight first
@@ -75,7 +80,7 @@ if(t>end){t=end;v=min(v,0);if(clock-WD.said>6){WD.said=clock;say(niIs('gorge')?'
  // the body: what the wheels go over
  const cx=Math.cos(yaw),sx=sin(yaw),g=(a,b)=>wdRough(x+a*cx+b*sx,t+a*sx-b*cx,!grass),q=min(1,abs(v)/5),fl=g(-.75,-1.4),fr=g(.75,-1.4),rl=g(-.75,1.4),rr=g(.75,1.4),lat=clamp(v*v*Math.tan(WD.steer)/2.82,-5,5),sp=(k,to,w,z)=>{const q=k+'v';WD[q]=((WD[q]||0)+w*w*(to-WD[k])*dt)/(1+2*z*w*dt+w*w*dt*dt);WD[k]+=WD[q]*dt};WD.lat=lat // springs and dampers: it leans, settles, comes back once
  sp('h',(fl+fr+rl+rr)/4*q,13,.42);sp('roll',((fr+rr)-(fl+rl))/3*q-lat*.0105,9,.40);sp('pitch',((fl+fr)-(rl+rr))/5.6*q+clamp(WD.a||0,-7,4)*.0066,9,.42);WD.shake*=Math.exp(-dt*5)
- wagon.position.y=.012+WD.h+WD.shake*.02*sin(clock*71);wagon.rotation.order='YXZ';const GR=t>4100?goTilt(x,t,yaw):[0,0];wagon.rotation.x=GR[0]+WD.pitch+WD.shake*.012*sin(clock*63);wagon.rotation.z=GR[1]+WD.roll+WD.shake*.014*sin(clock*57)
+ wagon.position.y=.012+(t<4100&&t>480?max(0,rlHeight(x,-t)-.02):0)+WD.h+WD.shake*.02*sin(clock*71);wagon.rotation.order='YXZ';const GR=t>4100?goTilt(x,t,yaw):[0,0];wagon.rotation.x=GR[0]+WD.pitch+WD.shake*.012*sin(clock*63);wagon.rotation.z=GR[1]+WD.roll+WD.shake*.014*sin(clock*57)
  if(shift>0){shift+=dt/1.1;if(shift>=1)shift=0}else if(speed>5.3&&gearNo===1||speed>11.4&&gearNo===2||speed>16.8&&gearNo===3){gearNo++;shift=.001}else if(gearNo>1&&speed<[0,0,3.6,9.5,15.2][gearNo]){gearNo--;shift=.001}
  pose(turn,shift);action(speed<.18&&!acc&&!brk?'E　下车':null,enterWalk);wdPlaces()
 }
@@ -112,7 +117,8 @@ const wdQuad=()=>WD.qd??=(()=>{const g=new T.PlaneGeometry(1,1);g.translate(0,.5
 function wdSmoke(p,x,y,z,h,w,s=0){const g=new T.PlaneGeometry(1,1,4,14);g.setAttribute('s',new T.Float32BufferAttribute(new Array(g.attributes.uv.count).fill(s),1));const m=new T.Mesh(g,wdSmokeMat());m.position.set(x,y,z);m.scale.set(w,h,1);m.frustumCulled=false;m.renderOrder=3;p.add(m);WD_SMOKE.push(m);return m}
 function wdFireMat(){return WD.fm??=new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,blending:T.AdditiveBlending,toneMapped:false,uniforms:{t:{value:0},n:{value:null}},vertexShader:'varying vec2 u;varying float S;void main(){u=uv;vec4 o=modelMatrix*vec4(0.,0.,0.,1.);S=o.x*.37+o.z*.71;vec3 r=normalize(cross(vec3(0.,1.,0.),cameraPosition-o.xyz));vec3 p=o.xyz+vec3(0.,position.y*length(modelMatrix[1].xyz),0.)+r*position.x*length(modelMatrix[0].xyz);gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}',fragmentShader:'uniform sampler2D n;uniform float t;varying vec2 u;varying float S;void main(){float a=texture2D(n,vec2(u.x*.26+S,u.y*.20-t*.16+S)).b,b=texture2D(n,vec2(u.x*.24-S,u.y*.16-t*.17)).g;float k=a*.68+b*.40;float e=abs(u.x-.5)*2.;float m=smoothstep(0.,.35,(1.-e*(.8+u.y))*1.25-u.y*1.05+(k-.52)*1.7);vec3 c=mix(vec3(1.,.20,.03),vec3(1.,.72,.22),smoothstep(.25,.9,m*(1.2-u.y)));gl_FragColor=vec4(c*m*1.5,1.);}'})}
 function wdFire(p,x,y,z,h,w){const m=new T.Mesh(wdQuad(),wdFireMat());m.position.set(x,y,z);m.scale.set(w,h,1);m.renderOrder=4;p.add(m);WD_FIRE.push(m);return m}
-function wdScene(){
+const wdNone=()=>null
+function wdScene(sm=wdSmoke){const wdFire=wdNone,wdSmoke=wdNone // nothing burns any more
  WD.bumps=[];const R=vlRnd(4711),tar=pavement(false),plaster=[0xcbb894,0xb9b3a2,0xa9b0a6,0xc4a58c].map(c=>paint(1,c)),brick=paint(1,0x9a5f49),dirt=mat(0x5b5140),cl=[0xb9644e,0x5d7a86,0xd7a53a,0x6d7a58,0x8a5a78,0xe0d6bd,0x46566b].map(c=>pnCloth(c)),C=mat
  const spot=(t,f)=>{const g=group(scene,wdMid(t),0,-t);g.rotation.y=-Math.atan2(wdMid(t+1)-wdMid(t-1),2);g.updateMatrixWorld(true);const s=group(g);f(s,g,(x,z)=>g.localToWorld(V(x,0,z)));batch(s);WD.groups.push([g,t]);return g}
  const gy=(at,x,z)=>{const p=at(x,z);return max(0,abs(x)<5?0:rlHeight(p.x,p.z))}
@@ -179,16 +185,16 @@ function wdScene(){
  }
  // ---- out of the shelter, up to 白草坡: the densest stretch
  WD.subj=[];for(const n in P){const p=P[n];P[n]=(t,q,...r)=>{WD.subj.push([n,t,q]);return p(t,q,...r)}} // what her sketchbook may recognise (sketch.js)
- trail(20,-7.2,10,20);hulk(30,'sedan',5.9,.35,'#6f5a4a',3);ruin(40,-15.5,.3,11);spot(26,(S,g,at)=>note(S,at,7.4,0,'小雨　妈妈去水文站了',-.4,2.5,'#c9b48a','#2b303c'))
- P.fire(58,-1,1);trail(52,7.0,11,24);ruin(52,24,-.2,12);tree(66,-8.4,.10,8.6,'dead_a');P.heap(84,1,3);slab(82,-1.4,6);skid(74,-1.5,2.8,18);P.mast(92,-1,1);pole(98,7.2,PI+.16,7.4);hulk(107,'van',-7.2,.5,'#74766a',7,PI/2);pit(114,1.7);P.coach(128,-1,2);trail(118,7.4,9,22);hulk(131,'wagon',-3.1,PI-.45,'#59463a',9);P.hamlet(120,1,2);rocks(143,3.6,6);hulk(151,'pickup',-6.4,.2,'#5f6d72',15);P.block(160,-1,4)
+ hulk(30,'sedan',5.9,.35,'#6f5a4a',3);spot(26,(S,g,at)=>note(S,at,7.4,0,'小雨　妈妈去水文站了',-.4,2.5,'#c9b48a','#2b303c'))
+ tree(66,-8.4,.10,8.6,'dead_a');P.mast(96,-1,1);pit(114,1.7);P.coach(134,-1,2);rocks(150,3.6,6)
  // ---- and on: every sixty metres or so somebody's story, on both sides, near and far
- const near=['heap','camp','fire','coach','spill','block','board','fire'],far=['hamlet','mast','hamlet'];let k=0
- for(let t=236;t<4020;t+=52+R()*30){if(NI_STOPS.some(s=>abs(s.d-t)<52)){k++;continue}const s=k%2?1:-1,f=near[(k*3+Math.floor(k/8))%8];if(abs(t-640)<48){if(!WD.pl){WD.pl=1;P.plane(640,-1)}}else P[f](t,s,k);trail(t+18,-s*(6.9+R()),5+Math.floor(R()*7),30);if(k%3===0&&abs(t-640)>90)P[far[(k/3)%3]](t+10,-s,k);else if(R()<.6)spot(t+8,(S,g,at)=>{const n=2+Math.floor(R()*2);for(let i=0;i<n;i++)car(g,at,kinds[Math.floor(R()*4)],-s*(7.6+R()*7),(i-1)*6.5+R()*2,(R()-.5)*1.6,col[Math.floor(R()*8)],900+k*5+i,{roll:R()<.18?PI:R()<.14?PI/2:0})})
+ const near=['board','spill','coach','block','camp','heap'],far=['mast','board','mast'];let k=0
+ P.plane(640,-1);for(let t=300;t<4020;t+=175+R()*120){if(NI_STOPS.some(s=>abs(s.d-t)<52)){k++;continue}const s=k%2?1:-1,f=near[k%6];if(abs(t-640)<90||nrPass(t)>.05){k++;continue}P[f](t,s,k);if(k%3===0)P[far[(k/3)%3]](t+10,-s,k);else if(R()<.6)spot(t+8,(S,g,at)=>{const n=2+Math.floor(R()*2);for(let i=0;i<n;i++)car(g,at,kinds[Math.floor(R()*4)],-s*(7.6+R()*7),(i-1)*6.5+R()*2,(R()-.5)*1.6,col[Math.floor(R()*8)],900+k*5+i,{roll:R()<.18?PI:R()<.14?PI/2:0})})
   // on the tarmac itself: enough to steer round, never a wall
   const q=R(),u=t+28;if(NI_STOPS.some(s=>abs(s.d-u)<46)){k++;continue}if(q<.24)hulk(u,kinds[k%5],s*(2.5+R()*.8),(R()-.5)*.9,col[k%8],40+k);else if(q<.36)tree(u,s>0?-8.4:8.4,s>0?(R()-.5)*.2:PI+(R()-.5)*.2,8.4+R(),['dead_a','dead_b','elm_a','dead_c'][k%4]);else if(q<.50)pole(u,s>0?7.0:-7.0,s>0?PI+(R()-.5)*.5:(R()-.5)*.5,7.2+R()*.6);else if(q<.66)slab(u,s*1.5,4+Math.floor(R()*4));else if(q<.80)pit(u,s*(1.4+R()),1.2+R()*.7);else if(q<.88)rocks(u,s*3.6,7);else skid(u,-s*1.5,s*4.5,22)
   if(k%4===1)spot(t-12,(S,g,at)=>note(S,at,s*6.7,0,['等你到七点　爸','加油站没油了','有水　来敲门','桥断了　别往回走','阿哲　我们先走了','别停　快走'][Math.floor(k/4)%6],s>0?-.4:.4,2.2,['#c9b48a','#d8d0bc'][k%2],['#8a2a22','#2b303c'][Math.floor(k/4)%2]));k++}
  // smoke on the horizon wherever there is a town
- WD.hz=group(scene);[[-420,-260,150,60,.1],[520,-900,180,70,.5],[-560,-1500,200,80,.9],[610,-2200,170,66,.33],[-480,-2900,190,72,.71],[430,-3700,170,64,.05],[-300,300,140,56,.6]].forEach(([x,z,h,w,s])=>wdSmoke(WD.hz,x,8,z,h,w,s))
+ WD.hz=group(scene);[[-480,-2900,150,46,.71]].forEach(([x,z,h,w,s])=>sm(WD.hz,x,8,z,h,w,s))
  // crows
  {const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute([0,0,-.22, .10,0,.04, -.10,0,.04, .08,0,-.05, .62,0,.10, .06,0,.12, -.08,0,-.05, -.06,0,.12, -.62,0,.10, 0,0,.10, .07,0,.30, -.07,0,.30],3));const n=touch?26:44,m=new T.InstancedMesh(g,new T.MeshBasicMaterial({color:0x14151b,side:T.DoubleSide,fog:true}),n);m.frustumCulled=false;const S=Array.from({length:n},()=>[R(),R(),R(),R()]);m.material.onBeforeCompile=q=>{q.uniforms.bt=WD.bt={value:0};q.vertexShader='uniform float bt;\n'+q.vertexShader.replace('#include <begin_vertex>','vec3 transformed=position;float id=instanceMatrix[3][0]*.7+instanceMatrix[3][2];transformed.y+=abs(position.x)*sin(bt*9.+float(gl_InstanceID)*1.7)*.75;')};scene.add(m);WD.birds=[m,S]}
  // the sheet of water past the shed

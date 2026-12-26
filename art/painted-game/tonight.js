@@ -1,8 +1,12 @@
 /* The first day, without a clock on it. The storm is a forecast, not a pursuer: it will rain tonight, from the west, and night falls when she decides
    to stop. What the player decides is what goes into the two free places in the car, and where the car stands. The same rain then makes a different
    night, and a different morning. Nothing is ever lost for good; a bad choice is a damp blanket and something to laugh about. */
-const TN={LATE:1040,r:{},big:['lamp','heater','water'],N:{lamp:'灯',heater:'暖风机',water:'接雨水的'}}
-const tnGap=()=>mix(1500,930,clamp((journeyMinutes-NI.START)/(TN.LATE-NI.START)))
+const TN={LATE:1050,r:{},big:['lamp','heater','water'],N:{lamp:'灯',heater:'暖风机',water:'接雨水的'}}
+// the front keeps her company: it closes in within the first minutes, hangs just behind, falls back a little when she drives and comes over her when she stops
+const tnGap=()=>{const u=d-205,v=speed,to=u<50?1500:mix(1300,170+70*sin(d/150)+v*6-(v<.3?80:0),ease((u-50)/380));TN.gp??=1500;TN.gp+=clamp(to-TN.gp,-30*elapsed,14*elapsed);return max(115,TN.gp)}
+const tnRain=g=>clamp((1150-g)/420)*(.08+.80*Math.exp(-max(0,g-100)/330))
+// showers of the days after: a stretch of road that has rain on it
+const tnShower=()=>{const t=mode==='walk'?-walkPos.z:d,q=(a,b)=>ease((t-a)/90)*ease((b-t)/90);return niIs('after','end')?q(3420,3960)*.42:niIs('gorge')&&!EV.camp?max(q(4480,4900)*.55,q(5390,5760)*.40):0}
 const tnDay=()=>niOn()&&leg>0&&niIs('road','race'),tnHas=id=>!!(stash[id]||built[id]),tnTook=()=>TN.big.filter(tnHas)
 const tnSpot=()=>({1650:'gas',2400:'camp',3290:'hydro'})[NI_STOPS.find(s=>abs(s.d-d)<28)?.d]||'road'
 // ---------- two free places
@@ -50,7 +54,7 @@ niCard=function(){const r=TN.r,L=[[null,{gas:'睡在加油站的棚子底下。�
  if(!r.roof&&built.water)L.push([true,'雨水接了满满一罐。']);if(r.pot)L.push([true,'车顶漏了一条缝，拿锅接着，叮叮当当响了一晚上。']);if(r.gap)L.push([true,'门缝塞上毯子，一点风都没有了。']);if(r.rise)L.push([null,r.lift?'水涨到车底下又退了。鞋在床上陪我睡了一晚。':'水涨到车底下又退了，鞋漂到了车尾，像条小船。'])
  if(NI.heat)L.push([true,'暖风开了一晚上，外面再冷都不关我的事。']);if(built.lamp)L.push([true,'有灯，像在自己房间里一样。']);if(built.bed)L.push([true,'躺平睡的，一觉到天亮。'])
  const g={gas:'天亮才看见，收银台底下还有半桶油。',camp:'面包车座位底下翻出两个罐头。',hydro:NI.radio===2?'':'长凳上那台收音机，一开门就能拿到。'}[r.spot];if(g)L.push([null,g]);niPage('第三天，夜里',L,[['继续上路',niGo]])}
-{const r0=resumeCamp;resumeCamp=()=>{r0();TN.r={};if(TN.pot)tnHide();if(!tnDay())tnMove()};$('continueHome').onclick=()=>resumeCamp()
+{const r0=resumeCamp;resumeCamp=()=>{r0();TN.r={};TN.gp=undefined;if(TN.pot)tnHide();if(!tnDay())tnMove()};$('continueHome').onclick=()=>resumeCamp()
  const t0=niTick;niTick=dt=>{t0(dt);if(TN.flood?.visible&&!niIs('night','sleep','dawn')&&(abs(d-3290)>150||niIs('race','road')))TN.flood.visible=false}}
 // no lamp: the heater's glow, or the watch face held over what she is doing
 {const e0=evLight;evLight=function(){e0();const on=evOn()&&TN.r.on&&EV.k>0&&!(built.lamp&&lampOn)&&EV.hw<.05&&(utilities.heat||EV.a);if(on){const U=SK.mat.uniforms,h=!EV.a,p=h?cabinLocal('heater'):V(...EV.a.look);p.y+=h?.12:.22;U.hw.value=h?.62+.05*sin(clock*3):.75;U.hp.value.copy(p);PN.lamp.color.setHex(h?0xff8a3c:0xd8f0dc);PN.lamp.intensity=h?1.0:1.3;PN.lamp.position.copy(wagon.localToWorld(p.clone()));TN.pl=1}else if(TN.pl){TN.pl=0;if(!(EV.hw>.03))PN.lamp.intensity=0}}}

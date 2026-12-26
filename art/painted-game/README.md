@@ -120,3 +120,9 @@ Checked with emulated touch: start, seat, throttle + steer together, look, chase
 - `wild.js`: force builds up and fades, a long roll-out, a wheel that turns in and unwinds, heave/roll/pitch on springs. `ride.js`: her head moves with the car and looks into the bend, she leans towards the glass when rolling, readings clear after a few seconds, the window goes down (Z), and engine, tyres, gravel, wet road, wind, joints, birds and the tape.
 - Sounds and the tune `road` are original, synthesised by `art/score/road.py`.
 - Checked: steering and obstacle runs at full throttle, one full automatic run to relay 6, sound levels measured. Nobody has listened yet; no real phone, no frame rate.
+
+## This round (her road, her weather)
+- `wild.js`: hands on the wheel, turning round or out on the grass, the system never steers; it only slows down before something solid. Hands off and along the road (either direction) it keeps the lane and goes round things. 24 m of country on both sides can be driven on.
+- `tonight.js`: the front closes in within the first minutes and hangs 100–350 m behind, nearer when she stops; it never catches her. Showers on two later stretches. Wipers are heard, lamps come on, rain is on the roof while driving.
+- `highway.js`, `land.js`: open plain with a stopped goods train, woods, flooded lowland, a pass between bare hills, a wind farm. Wrecks are about a quarter of what they were and nothing burns.
+- `glass.js`, `ride.js`: both readings stay; in the leaning view the side panel moves forward with her. Arms are posed last in the frame and stray ones are cleared (the left-behind hand was not reproduced; the cause fixed is that the watch arm was placed before the camera had finished moving).

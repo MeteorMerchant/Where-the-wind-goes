@@ -88,10 +88,10 @@ shelterGoal=(o=>()=>{if(!niOn()||leg===0)return o();const p=mode==='walk'?walkPo
  if(!niOn()||NI.phase==='road'&&leg>0)return f0(age)
  const W=(key,o)=>({...climate[key],key,next:'',remaining:0,...o}),g=niGap()
  if(NI.phase==='road')return W('calm',{label:'云隙',next:'西面天边发暗',remaining:900,cloud:.30,wind:.22})
- if(NI.phase==='race'){const n=clamp((1500-g)/600);return W('building',{label:'今晚大雨',next:'今晚大雨，西风',remaining:900,rain:0,hail:0,cloud:mix(.40,.66,n),wind:mix(.3,.55,n)})}
+ if(NI.phase==='race'){const n=clamp((1500-g)/1200);return W(g<330?'shower':'building',{label:'云墙边上',next:'云墙在身后 '+niFar(g),remaining:900,rain:NI.cg?.10:tnRain(g),hail:g<170&&speed<.3?.10:0,cloud:mix(.40,.86,n),wind:mix(.3,.85,n)})}
  if(NI.phase==='hit'){const h=ease(NI.t/6)*(1-ease((NI.t-50)/14));return W(h>.3?'hail':'downpour',{next:'找个能停的地方',remaining:600,rain:.90,hail:.93*h,cloud:1,wind:1})}
  if(niIs('night','sleep'))return W('downpour',{next:'天亮前不会停',remaining:600,rain:mix(.94,.62,ease((NI.t-60)/80)),cloud:1,wind:.75})
- return W('calm',{label:'雨后放晴',next:'路上还有积水',remaining:900,cloud:.20,wind:.12})}}
+ {const r=tnShower();if(r>.01)return W(r>.2?'shower':'clearing',{label:'过路雨',next:'前面就晴了',remaining:300,rain:r,cloud:mix(.20,.72,min(1,r*2)),wind:.3})}return W('calm',{label:'雨后放晴',next:'路上还有积水',remaining:900,cloud:.20,wind:.12})}}
 const niOpen=s=>s.d<=NI.SHED||s.d===NI.LAST&&niIs('after','end')||s.d>4100&&niIs('gorge')
 const niFar=x=>x>950?(x/1000).toFixed(1)+' 公里':max(0,Math.round(x/10)*10)+' 米'
 {const i0=initWeatherSky;initWeatherSky=()=>{i0();frontSky.wall={value:0};frontSky.bolt={value:0};frontSky.aur={value:0};{const i=$('skWall'),x=new T.Texture(i);x.colorSpace=T.SRGBColorSpace;x.anisotropy=4;x.needsUpdate=true;frontSky.wallTex={value:x}}const m=scene.userData.sky.material;m.fragmentShader=m.fragmentShader.replace('uniform float t,','uniform sampler2D wallTex;uniform float wall,bolt,aur,t,').replace(' float star=',` if(aur>.001){float up=clamp((r.y+.02)*1.25,0.,1.);vec3 g=vec3(0.);for(int i=0;i<3;i++){float f=float(i),n=texture2D(noiseTex,vec2(az*3.+f*.31+t*.0030,f*.27+t*.0012)).r,w=az*6.2832*(1.4+f*.5)+n*7.+f*2.;float base=.10+.10*f+.13*sin(w)+.10*n,hh=(r.y-base)/(.42+.1*f),ray=.45+.75*texture2D(noiseTex,vec2(az*26.+n*2.+t*.006,.2+f*.3)).r;float c=smoothstep(0.,.07,hh)*pow(max(0.,1.-hh),2.2)*ray;g+=c*mix(vec3(.10,.95,.48),vec3(.55,.22,.85),clamp(hh*1.5-.1,0.,1.))*(1.-.25*f);}color+=g*aur*.85*(1.-daylight);}
@@ -110,7 +110,7 @@ const niFar=x=>x>950?(x/1000).toFixed(1)+' 公里':max(0,Math.round(x/10)*10)+' 
 {const a0=advanceJourney;advanceJourney=(dt,w)=>{
  if(!niOn()||mode==='cover'||!NI.ready){if(frontSky?.wall)frontSky.wall.value=0;return a0(dt,w)}
  const j0=journeyMinutes;niTick(dt);let j=journeyMinutes!==j0?journeyMinutes:j0
- if(NI.phase==='race')j=j<TN.LATE?min(TN.LATE,j+dt*.30):j;else if(NI.phase==='hit')j+=dt*.3;else if(NI.phase==='night')j+=dt*1.6;else if(niIs('dawn','pre'))j+=0;else j+=dt*.75
+ if(NI.phase==='race')j=j<TN.LATE?min(TN.LATE,j+dt*.42):j;else if(NI.phase==='hit')j+=dt*.3;else if(NI.phase==='night')j+=dt*1.6;else if(niIs('dawn','pre'))j+=0;else j+=dt*.75
  journeyMinutes=j-dt*.75;a0(dt,w);frontSky.wall.value=NI.phase==='race'?clamp(1-(niGap()-40)/1750)*.9+.10:NI.phase==='hit'?1-ease(NI.t/7):0;if(NI.phase==='race')scene.fog.density=mix(.0056,.0125,clamp(1-niGap()/1100))
  if(NI.phase==='race'){const n=clamp(1-niGap()/900);scene.fog.color.lerp(new T.Color(0x5b6a7c),n*.55*daylightAt());sun.intensity*=1-.45*n}
  if(niIs('night','hit')){hemi.intensity+=2.4*NI.flash;sun.intensity+=1.6*NI.flash}
@@ -191,7 +191,7 @@ function niEnd(){if(niIs('gorge'))return;niPage('第四天',[[null,'广播是录
 // ---------- windscreen
 {const p0=paintGlassHUD;paintGlassHUD=function(){p0();if(!hudCanvas||!niOn()||leg===0||!NI.ready)return
  const s0=NI_STOPS.find(s=>s.d>d+4&&s.d-d<520&&niOpen(s))||(niIs('gorge')?NI_STOPS[7]:niIs('after','end')?NI_STOPS[4]:NI_STOPS[3]),s={d:s0.d,name:emName(s0)},far=niFar(max(0,s.d-d)),g=niGap(),race=NI.phase==='race',hit=niIs('hit','night'),alt=touch&&clock%7<3.5
- GH.set({sky:'放晴',storm:race?1:hit?1:null,stormName:touch&&alt?s.name:race?'今晚':'大雨',stormText:touch&&alt?far:race?'大雨 西风':'找地方停车',out:BD.out,cabin:BD.cabin,calmText:touch?s.name+' '+far:'车况 '+Math.round(integrity)+'%',goal:touch?null:[s.name,far,s.d===NI.SHED||s.d===1650?1:0]})}}
+ GH.set({sky:'放晴',storm:race?1:hit?1:null,stormName:touch&&alt?s.name:race?'云墙':'大雨',stormText:touch&&alt?far:race?'身后 '+niFar(g):'找地方停车',out:BD.out,cabin:BD.cabin,calmText:touch?s.name+' '+far:'车况 '+Math.round(integrity)+'%',goal:touch?null:[s.name,far,s.d===NI.SHED||s.d===1650?1:0]})}}
 // ---------- her map: the same page, this road
 {const A=SK_ATLAS;atlasMarkup=()=>{
  const P=A.P,k=!!discovered.white||leg>0,u=clamp(d/181),v=clamp((d-181)/1050),w=clamp((d-1231)/(NI.SHED-1231)),pa=(q,c,x='')=>'<path d="'+q+'" fill="none" stroke="'+c+'" stroke-width="13" stroke-linecap="round" '+x+'/>',E=q=>{const e=document.createElementNS('http://www.w3.org/2000/svg','path');e.setAttribute('d',q);return e},on=(q,s)=>{const e=E(q),p=e.getPointAtLength(e.getTotalLength()*s);return [p.x,p.y]}
