@@ -13,8 +13,8 @@ const WT={src:[],n:5,w:0}
    if(wt.x>.02&&land>.5){float flat_=smoothstep(.13,.05,abs(wp.y))*smoothstep(.17,.07,max(c.r,max(c.g,c.b))-min(c.r,min(c.g,c.b)));if(flat_>.01){
     float pat=smoothstep(.30,.66,texture2D(n,wp.xz*vec2(.11,.016)).b),sz=.019*exp2(ceil(log2(max(1.,d0/6.)))),wq2=wt.x*flat_;vec2 gi=floor(wp.xz/vec2(sz,sz*1.6));vec2 gh=fract(sin(vec2(dot(gi,vec2(12.98,78.23)),dot(gi,vec2(39.34,11.13))))*vec2(43758.5,24634.6))-.5;float gd=smoothstep(.62,.18,length(fract(wp.xz/vec2(sz,sz*1.6))-.5));
     c=mix(c,mix(aF*vec3(.80,.86,1.02),aW*1.6,mv.z*smoothstep(-.35,.55,rd.z)),pow(1.-min(1.,abs(rd.y)),6.)*wq2*mix(.16,.42,pat));
-    vec3 N0=vec3(0.,1.,0.),N1=normalize(vec3(gh.x*.20,1.,gh.y*.20));
-    for(int i=0;i<5;i++){if(lP[i].w<=0.)continue;vec3 l=lP[i].xyz-wp;float dl=length(l);l/=dl;vec3 h=normalize(l-rd);float s0=pow(clamp(dot(h,N0),0.,1.),170.),s1=pow(clamp(dot(h,N1),0.,1.),620.);c+=lC[i]*lP[i].w*wS[i].z*(s0*1.0+s1*2.6*gd*smoothstep(70.,14.,d0))*mix(.38,1.15,pat)*wq2/(1.+dl*.035);}}}
+    
+    for(int i=0;i<5;i++){if(lP[i].w<=0.)continue;vec3 l=lP[i].xyz-wp;float dl=length(l);l/=dl;vec3 h=normalize(l-rd);vec2 hd=normalize(wp.xz-cp.xz);float al=dot(h.xz,hd),la=dot(h.xz,vec2(-hd.y,hd.x)),s0=exp(-la*la*900.-al*al*(al>0.?60.:16.)),s1=exp(-pow(la+gh.x*.05,2.)*420.-al*al*11.)*(gh.y+.5);c+=lC[i]*lP[i].w*wS[i].z*(s0*.62+s1*1.9*gd*smoothstep(70.,14.,d0))*mix(.38,1.15,pat)*wq2/(1.+dl*.035);}}}
    // distance
 `)
  R('  // hairs of the brush',`  if(nb<.5)for(int i=0;i<5;i++){if(lP[i].w<=0.||wS[i].z<.02)continue;vec2 dd=(u-wS[i].xy)*vec2(px.y/px.x,1.);float r2=dot(dd,dd),nr=1./(1.+wS[i].w*.05),pw=lP[i].w*wS[i].z*smoothstep(1.5,4.,wS[i].w);
