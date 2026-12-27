@@ -65,7 +65,7 @@ function wdDrive(dt){
  if(!dir&&NI.cg&&v>3){const look=7+v*.9,gx=wdMid(t0+look),e=Math.atan2(-(gx-x0),look)-yaw0;want=clamp(Math.atan2(sin(e),Math.cos(e))*1.1,-.12,.12)}else if(!dir&&WD.free>.8&&v>2.5&&WD.along&&abs(off)<6.4&&!wdParking(x0,t0,v,off))want=wdLean(x0,t0,yaw0,v,off)
  if(!NI.cg)want=wdAvoid(x0,t0,yaw0,v,off,want,dir)
  const k=WD.av&&WD.av.on?2.4:dir?1.25:1.9;if(WD.av&&WD.av.on){const s=WD.steer;WD.steer+=clamp(want-s,-k*dt,k*dt);WD.sv=(WD.steer-s)/dt}else{const w=10;WD.sv=clamp(((WD.sv||0)+w*w*(want-WD.steer)*dt)/(1+2*w*dt+w*w*dt*dt),-k,k);WD.steer+=WD.sv*dt}const cur=Math.tan(WD.steer)/2.82;for(const tire of tires){const j=tire.parent;if(j.position.z<0)j.rotation.y=Math.atan2(2.82*cur,1+j.position.x*cur)}
- if(t0>4100)v=goPull(v,x0,t0,yaw0,dt,acc||brk);const ds=v*dt;let yaw=yaw0+ds*cur;let x=x0-sin(yaw)*ds,t=t0+Math.cos(yaw)*ds;const m=wdMid(t),end=wdEnd()
+ if(t0>4100)v=goPull(v,x0,t0,yaw0,dt,acc||brk);const ds=v*dt;let yaw=yaw0+ds*cur;let x=x0-sin(yaw)*ds+(WD.push||0)*dt,t=t0+Math.cos(yaw)*ds;const m=wdMid(t),end=wdEnd()
  if(x-m>R||x-m<-L){const sd=x-m>R?1:-1,rd=-Math.atan2(wdMid(t+1)-wdMid(t-1),2)+.05*sd,a=Math.atan2(sin(rd-yaw),Math.cos(rd-yaw));x=m+(sd>0?R:-L);if(t0>4100&&v>0&&a*sd>0&&abs(a)<1.2)yaw+=a*min(1,dt*2.6);v*=1-(abs(a)>.1?.8:.2)*dt} // along the edge, not stuck on it
 if(t>end){t=end;v=min(v,0);if(clock-WD.said>6){WD.said=clock;say(niIs('gorge')?'前面太晚了，今天先到这儿。':niIs('after','end')?NI.radio===2?'先去台里看看吧。':'收音机还在水文站呢，先回去拿。':'前面的路整个淹了，过不去。',4)}}if(t<-43){t=-43;v=max(v,0);if(clock-WD.said>6){WD.said=clock;say('隧道那头过不去，桥断了。',4)}}
  let h=wdBlocked(x,t,yaw)
@@ -79,7 +79,7 @@ if(t>end){t=end;v=min(v,0);if(clock-WD.said>6){WD.said=clock;say(niIs('gorge')?'
  v=WD.un?0:v;WD.v=v;speed=abs(v)<.02?0:abs(v);travel+=ds;lane=clamp(x-m,-2.64,2.64);turn=clamp(WD.steer*5.3,-1.15,1.15);if(grass&&abs(v)>6)integrity=max(5,integrity-dt*.12)
  // the body: what the wheels go over
  const cx=Math.cos(yaw),sx=sin(yaw),g=(a,b)=>wdRough(x+a*cx+b*sx,t+a*sx-b*cx,!grass),q=min(1,abs(v)/5),fl=g(-.75,-1.4),fr=g(.75,-1.4),rl=g(-.75,1.4),rr=g(.75,1.4),lat=clamp(v*v*Math.tan(WD.steer)/2.82,-5,5),sp=(k,to,w,z)=>{const q=k+'v';WD[q]=((WD[q]||0)+w*w*(to-WD[k])*dt)/(1+2*z*w*dt+w*w*dt*dt);WD[k]+=WD[q]*dt};WD.lat=lat // springs and dampers: it leans, settles, comes back once
- sp('h',(fl+fr+rl+rr)/4*q,13,.42);sp('roll',((fr+rr)-(fl+rl))/3*q-lat*.0105,9,.40);sp('pitch',((fl+fr)-(rl+rr))/5.6*q+clamp(WD.a||0,-7,4)*.0066,9,.42);WD.shake*=Math.exp(-dt*5)
+ sp('h',(fl+fr+rl+rr)/4*q,13,.42);sp('roll',((fr+rr)-(fl+rl))/3*q-lat*.0105-(WD.push||0)*.045,9,.40);sp('pitch',((fl+fr)-(rl+rr))/5.6*q+clamp(WD.a||0,-7,4)*.0066,9,.42);WD.shake*=Math.exp(-dt*5)
  wagon.position.y=.012+(t<4100&&t>480?max(0,rlHeight(x,-t)-.02):0)+WD.h+WD.shake*.02*sin(clock*71);wagon.rotation.order='YXZ';const GR=t>4100?goTilt(x,t,yaw):[0,0];wagon.rotation.x=GR[0]+WD.pitch+WD.shake*.012*sin(clock*63);wagon.rotation.z=GR[1]+WD.roll+WD.shake*.014*sin(clock*57)
  if(shift>0){shift+=dt/1.1;if(shift>=1)shift=0}else if(speed>5.3&&gearNo===1||speed>11.4&&gearNo===2||speed>16.8&&gearNo===3){gearNo++;shift=.001}else if(gearNo>1&&speed<[0,0,3.6,9.5,15.2][gearNo]){gearNo--;shift=.001}
  pose(turn,shift);action(speed<.18&&!acc&&!brk?'E　下车':null,enterWalk);wdPlaces()

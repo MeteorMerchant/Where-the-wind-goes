@@ -126,3 +126,9 @@ Checked with emulated touch: start, seat, throttle + steer together, look, chase
 - `tonight.js`: the front closes in within the first minutes and hangs 100–350 m behind, nearer when she stops; it never catches her. Showers on two later stretches. Wipers are heard, lamps come on, rain is on the roof while driving.
 - `highway.js`, `land.js`: open plain with a stopped goods train, woods, flooded lowland, a pass between bare hills, a wind farm. Wrecks are about a quarter of what they were and nothing burns.
 - `glass.js`, `ride.js`: both readings stay; in the leaning view the side panel moves forward with her. Arms are posed last in the frame and stray ones are cleared (the left-behind hand was not reproduced; the cause fixed is that the watch arm was placed before the camera had finished moving).
+
+### Storm light, rain, wind, colour (`air.js`)
+
+- One more step inside the full-screen paint pass, worked out from the depth picture: drifting cloud shadows, coloured distance, a small glow, a dark grade under the wall that keeps warm colours, rain falling along one direction in the world at four distances, drops on the ground, pale bands of wind through grass. Under a roof the near rain stops.
+- Added to the scene: headlight beams and tail lamps in dark weather, loose leaves, long strokes of air, a light sideways push on the car in gusts, wind loops.
+- Checked on twelve fixed views, driving runs without a bump, one full run to station six, one touch run. In software rendering the whole frame costs about 3% more than before; no real graphics card or phone has been measured.

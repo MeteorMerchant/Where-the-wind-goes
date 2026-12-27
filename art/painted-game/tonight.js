@@ -4,7 +4,7 @@
 const TN={LATE:1050,r:{},big:['lamp','heater','water'],N:{lamp:'灯',heater:'暖风机',water:'接雨水的'}}
 // the front keeps her company: it closes in within the first minutes, hangs just behind, falls back a little when she drives and comes over her when she stops
 const tnGap=()=>{const u=d-205,v=speed,to=u<50?1500:mix(1300,170+70*sin(d/150)+v*6-(v<.3?80:0),ease((u-50)/380));TN.gp??=1500;TN.gp+=clamp(to-TN.gp,-30*elapsed,14*elapsed);return max(115,TN.gp)}
-const tnRain=g=>clamp((1150-g)/420)*(.08+.80*Math.exp(-max(0,g-100)/330))
+const tnRain=g=>clamp((1150-g)/420)*(.12+.86*Math.exp(-max(0,g-150)/420))
 // showers of the days after: a stretch of road that has rain on it
 const tnShower=()=>{const t=mode==='walk'?-walkPos.z:d,q=(a,b)=>ease((t-a)/90)*ease((b-t)/90);return niIs('after','end')?q(3420,3960)*.42:niIs('gorge')&&!EV.camp?max(q(4480,4900)*.55,q(5390,5760)*.40):0}
 const tnDay=()=>niOn()&&leg>0&&niIs('road','race'),tnHas=id=>!!(stash[id]||built[id]),tnTook=()=>TN.big.filter(tnHas)

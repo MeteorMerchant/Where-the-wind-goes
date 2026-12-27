@@ -85,7 +85,7 @@ function goScene(){
  for(const [t,s] of [[5204,1],[5298,-1]])goSpot(t,({g})=>{for(const e of [-3.6,3.6]){const x=nrX(t)+goFordX(t)+e,p=g.parent.worldToLocal(V(x,0,-t));const y=rlHeight(x,-t)-nrY(t);rod(g,wood,[p.x,y-.2,p.z],[p.x+.05,y+1.5,p.z],.05,6);box(g,red,p.x+.05,y+1.42,p.z,.13,.26,.13)}})
  // cars that did not make the bends, a slide on the far slope
  goSpot(4420,({solid,wreck})=>{wreck('sedan',vlAt(-3.4,.0,2,.35),'#7d8f98',71);solid(-3.4,2,2.6,4.6,.0)});goSpot(4486,({g,wreck})=>{const x=11.5,y=rlHeight(nrX(4486)+x,-4486)-nrY(4486);wreck('hatch',vlAt(x,y+.55,0,1.3,.25,1.0),'#b0604a',72)});goSpot(4705,({solid,wreck,kit})=>{wreck('truck',vlAt(3.0,.0,-3,.12),'#6b7a5c',73);solid(3.0,-3,2.9,8,.0);kit('barrel',.6,3.6,{lean:1.5,y:.25,yaw:.4});kit('litter',1.6,5)})
- goSpot(5470,({g,solid,kit})=>{const R=vlRnd(99);for(let i=0;i<22;i++){const x=6.4-R()*7.2,z=(R()-.5)*13,s=.35+R()*1.1*(x>1?1.25:.6);if(x<.2&&s>.7)continue;kit(['stone_a','stone_b','stone_d','stone_c'][i%4],x,z,{y:-.12*s,yaw:R()*6,s})}solid(4.4,0,4.4,11,.0);solid(1.7,-1.5,1.2,6,.0);kit('log',2.4,5.4,{yaw:.9,s:.8,y:.2})})
+ goSpot(5470,({g,solid,kit})=>{const R=vlRnd(99);for(let i=0;i<22;i++){const x=6.4-R()*7.2,z=(R()-.5)*13,s=.35+R()*1.1*(x>1?1.25:.6);if(x<.2&&s>.7)continue;kit(['stone_a','stone_b','stone_d','stone_c'][i%4],x,z,{y:-.36*s,yaw:R()*6,s})}for(let i=0;i<14;i++)kit("pebbles",5-R()*7.5,(R()-.5)*15,{y:-.02,yaw:R()*6,s:.6+R()*.8});solid(4.4,0,4.4,11,.0);solid(1.7,-1.5,1.2,6,.0);kit('log',2.4,5.4,{yaw:.9,s:.8,y:.2})})
  goSpot(5640,({solid,wreck})=>{wreck('wagon',vlAt(2.9,.0,0,-.2),'#8f8a6a',77);solid(2.9,0,2.4,4.8,.0)})
  niBoardAt(4168,'急弯下坡　3 公里');niBoardAt(5150,'前方大桥')
  // spray
