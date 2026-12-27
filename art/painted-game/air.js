@@ -12,7 +12,7 @@ const AR={g:0,ph:0,st:0,rn:0,wd:0,br:0,lv:1}
    // a gust crossing the grass: the blades turn over and a pale band runs through the field
    {float gr=smoothstep(.0,.10,min(c.r,c.g)-c.b*1.12)*step(wp.y,2.2)*land*smoothstep(3.,9.,d0);float b1=texture2D(n,vec2((wp.x-wx)*.0065+wp.z*.0016,wp.z*.0030)).b,b2=texture2D(n,vec2((wp.x-wx*1.1)*.012,wp.z*.005)).g;float bd=smoothstep(.46,.70,b1*.72+b2*.28);c+=c*bd*gr*smoothstep(.08,.6,at.z)*vec3(.30,.29,.24)*(1.-.55*at.x)*exp(-d0/160.);}
    // distance
-   float bk=smoothstep(-.35,.55,rd.z)*mv.z;far=(1.-exp(-max(0.,d0-14.)/mix(mix(330.,150.,at.x),75.,bk)))*land*exp(-max(0.,wp.y-cp.y-20.)/160.);float gl=pow(max(dot(rd,sD),0.),5.);vec3 ac=mix(aF,aS,gl*.75*(1.-at.x));ac=mix(ac,aW,smoothstep(-.35,.55,rd.z)*mv.z);
+   float bk=smoothstep(-.35,.55,rd.z)*mv.z;far=(1.-exp(-max(0.,d0-14.)/mix(mix(330.,150.,at.x),75.,bk)))*land*exp(-max(0.,wp.y-cp.y-20.)/90.);float gl=pow(max(dot(rd,sD),0.),5.);vec3 ac=mix(aF,aS,gl*.75*(1.-at.x));ac=mix(ac,aW,smoothstep(-.35,.55,rd.z)*mv.z);
    c=mix(c,ac,far*mix(ag.y,.97,max(bk,at.x*.5)));}
   // light to paint:`)
  R('  // hairs of the brush',`  {vec3 b=texture2D(bl,u).rgb;c=1.-(1.-c)*(1.-b*ag.z*(1.-nb));}
@@ -58,7 +58,7 @@ function arWind(dt,race,near){
  if(AR.ga){const t=ac.currentTime,ok=on&&!muted&&!document.hidden&&!workshopOpen&&!niIs('pre'),in_=mode==='drive'&&!chase||mode==='rear',v=ok?Math.pow(AR.wd,1.4):0;AR.ga.g.gain.setTargetAtTime(v*(in_?.40:.62),t,.25);AR.ga.s.playbackRate.setTargetAtTime(.72+.5*AR.wd,t,.3);AR.ga.f.frequency.setTargetAtTime(in_?620+900*(RD.w||0)+500*AR.wd:2600,t,.2);AR.gb.g.gain.setTargetAtTime(v*(in_?.12:.45),t,.3);AR.gb.f.frequency.setTargetAtTime(in_?900:4200,t,.2)}
 }
 // under a roof the near rain stops; it goes on falling beyond the edge
-function arRoof(){if(mode!=='walk'||CG.on||!niOn())return 0;if(clock-(AR.rt??-9)<.4&&clock>=AR.rt)return AR.ro;AR.rt=clock;const R=AR.rc??=new T.Raycaster(),P=cam.position;R.set(P,V(0,1,0));R.near=.2;R.far=9;let b=null,q=45;for(const [g] of NI.groups||[]){const p=g.getWorldPosition(V(0,0,0)),h=Math.hypot(p.x-P.x,p.z-P.z);if(g.visible&&h<q){q=h;b=g}}return AR.ro=b&&R.intersectObject(b,true).length?1:0}
+function arRoof(){if(mode!=='walk'||CG.on||!niOn())return 0;if(clock-(AR.rt??-9)<.4&&clock>=AR.rt)return AR.ro;AR.rt=clock;const R=AR.rc??=new T.Raycaster(),P=cam.position;R.camera=cam;R.set(P,V(0,1,0));R.near=.2;R.far=9;let b=null,q=45;for(const [g] of NI.groups||[]){const p=g.getWorldPosition(V(0,0,0)),h=Math.hypot(p.x-P.x,p.z-P.z);if(g.visible&&h<q){q=h;b=g}}return AR.ro=b&&R.intersectObject(b,true).length?1:0}
 function arSet(){ // the numbers for this frame
  const U=SK.mat.uniforms,dt=min(.1,elapsed||0),l=daylightAt(),race=niOn()&&niIs('race'),pre=niOn()&&niIs('pre'),g=race?niGap():2e3,near=race?1-ease((g-180)/900):0,k=1-Math.exp(-dt*1.2)
  const st=pre?0:race?.34*near+.66*clamp(wetness*1.5):niIs('hit','night')?.4:clamp(wetness*1.4)*.62;AR.st=mix(AR.st,st,k);AR.rn=mix(AR.rn,clamp(wetness*1.25),k)

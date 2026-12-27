@@ -31,8 +31,8 @@ function niScene(){
   for(const x of [8.2,12.2])for(const z of [-3.9,3.9]){box(g,cream,x,y/2,z,.24,y,.24);solid(x,z,.3,.3,.05)}
   for(const z of [-1.9,1.9]){box(g,plaster,10.2,.08,z,1.0,.18,2.0);rounded(g,paint(0,0x5f7f7c),10.2,.88,z,.55,1.42,.74,.04);box(g,black,9.91,1.18,z,.02,.34,.48);rod(g,black,[10.2,1.1,z+.40],[10.0,.35,z+.62],.022);solid(10.2,z,1.0,1.6,.1)}
   // kiosk: three walls and a front with an open door
-  for(const [x,z,w,l] of [[19.0,0,.2,6.4],[16.9,-3.1,4.2,.2],[16.9,3.1,4.2,.2],[14.9,-2.1,.2,2.0],[14.9,1.65,.2,2.9]]){box(g,plaster,x,1.4,z,w,2.8,l);solid(x,z,w,l,.18)}
-  box(g,plaster,14.9,2.5,-.45,.2,.6,1.4);box(g,paint(0,0x7d4a3a),16.9,2.92,0,4.8,.18,7.0);roof(16.9,0,4.6,6.6);box(g,black,14.78,1.5,1.65,.02,1.05,2.0);for(const z of [1.0,1.65,2.3])box(g,wood,14.75,1.5,z,.04,.13,.6)
+  for(const [x,z,w,l] of [[19.0,0,.2,6.4],[16.9,-3.1,4.2,.2],[16.9,3.1,4.2,.2],[14.9,-2.1,.2,2.0],[14.9,1.65,.2,2.9]]){if(z===1.65){box(g,plaster,x,.47,z,w,.94,l);box(g,plaster,x,2.5,z,w,.6,l);box(g,plaster,x,1.57,.27,w,1.3,.14);box(g,plaster,x,1.57,3.02,w,1.3,.16)}else box(g,plaster,x,1.4,z,w,2.8,l);solid(x,z,w,l,.18)}
+  box(g,plaster,14.9,2.5,-.45,.2,.6,1.4);box(g,paint(0,0x7d4a3a),16.9,2.92,0,4.8,.18,7.0);roof(16.9,0,4.6,6.6);for(const z of [.98,2.28])box(g,wood,14.86,1.57,z,.07,1.26,.06)
   label(g,'加 油 / 小 卖',14.78,2.52,1.7,2.5,.42,'#4b5b57','#efe3c4').rotation.y=-PI/2;for(const h of [.75,1.35,1.95])box(g,wood,18.6,h,-.4,.5,.05,4.2);box(g,wood,16.6,.5,2.2,1.6,1.0,.6);solid(16.6,2.2,1.6,.6,.1);solid(18.6,-.4,.5,4.2,.05)
   for(let i=0;i<8;i++)box(g,[0x9c5d42,0x697f86,0xb39b65][i%3],18.55,.86+(i%3)*.6,-2.2+i*.5,.16,.17,.16)
   box(g,trim,6.0,2.2,8.4,.14,4.4,.14);solid(6.0,8.4,.2,.2,.05);box(g,rust,6.0,3.7,8.455,1.8,.9,.05);label(g,'油 · 空',6.0,3.7,8.49,1.7,.8,'#7d4a3a','#efe3c4',70)

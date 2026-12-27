@@ -148,3 +148,10 @@ Checked with emulated touch: start, seat, throttle + steer together, look, chase
 - She can leave the road by up to 62 m; the limit is a steep bank or deep water where there is one. The old limits (24 m, 13 m, 6 m) stopped the car on flat grass. Car, walker and outside camera follow the height of the ground everywhere.
 - Large things to turn off for: an airliner (716 m), a flooded village (1985 m), a broken flyover across the road (2536 m), a dead city on the hills (about 2260 m, scenery only). Four small finds stay in the car: blanket, nodding dog, string of lamps, paper windmill.
 - Drawing: the world behind the page stops rendering while she draws, canvases are given back afterwards, phones use smaller buffers. A lost graphics context now says so and offers to reload. The reported crash itself was not reproduced here.
+
+### A place of her own (`nest.js`)
+
+- Two sites so far: the kiosk at 1650 m and the ground under the flyover at 2536 m. Thirteen things to build from four materials. Piles lie near the first home and farther out after every storm; big finds sit at the landmarks. Materials ride on the car's roof and are unloaded by coming home.
+- The storm comes only when she says so. Nothing is lost by an unfinished house: it leaks, it is darker, it is louder.
+- Moving takes the bed, lamps, stove and rug along; the rest stays with a lamp lit, and she can move back at any time.
+- Works in the `after` part of the story; the yellow button on the cover goes straight there. A scripted run plays the whole loop, including saving and the move.
