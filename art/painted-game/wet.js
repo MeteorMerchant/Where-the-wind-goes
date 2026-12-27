@@ -45,15 +45,15 @@ function wtScene(){
  {const A=[];for(let t=1180;t<4000;t+=27)for(const s of [-1,1]){const x=nrX(t)+s*5.55;if(nrStop(x,-t,2)||abs(t-2196)<9&&s<0)continue;A.push([x,-t+J0(t+s)*.8,s,J0(t*3+s)])}
   const n=A.length,pg=new T.CylinderGeometry(.026,.032,1.75,6),bg=new T.CylinderGeometry(.036,.036,.16,8);pg.translate(0,.85,0);bg.translate(0,1.42,0);const p=WT.st=new T.InstancedMesh(pg,new T.MeshLambertMaterial({color:0xe0561c,emissive:0x2a0c02}),n),b=WT.sb=new T.InstancedMesh(bg,new T.MeshBasicMaterial({color:0xffffff,toneMapped:false}),n),M=new T.Matrix4(),q=new T.Quaternion(),e=new T.Euler(),c=new T.Color(.5,.5,.5);A.forEach(([x,z,s,j],i)=>{M.compose(V(x,Y(x,z)-.12,z),q.setFromEuler(e.set(j*.16,0,s*.05+j*.10)),V(1,1,1));p.setMatrixAt(i,M);b.setMatrixAt(i,M);b.setColorAt(i,c)});p.frustumCulled=b.frustumCulled=false;p.castShadow=true;scene.add(p,b);WT.A=A}
  // the car's own lamps
- for(const x of [-.72,.72]){const s=wtLamp(V(0,0,0),V(0,0,0),[1,.12,.04],.34,60);s.own=[x,.74,2.2,1]}for(const x of [-.62,.62]){const s=wtLamp(V(0,0,0),V(0,0,0),[1,.86,.58],1.1,120);s.own=[x,.76,-2.3,-1]}
+ for(const x of [-.72,.72]){const s=wtLamp(V(0,0,0),V(0,0,0),[1,.12,.04],.34,60);s.own=[x,.74,2.2,1]}for(const x of [-.716,.716]){const s=wtLamp(V(0,0,0),V(0,0,0),[1,.86,.58],1.1,120);s.own=[x,.72,-2.3,-1]}
 }
 const J0=v=>{const q=Math.sin(v*12.9898)*43758.5;return q-Math.floor(q)-.5}
 function wtSet(){ // each painted frame
  const U=SK.mat.uniforms,on=!CG.on&&niOn()&&!niIs('pre')&&!workshopOpen&&WT.st,dark=clamp(max(AR.st*1.25,1-daylightAt()*1.15)),t=mode==='walk'?-walkPos.z:d;for(const l of U.lP.value)l.w=0
  WT.w=max(AR.rn,((RL.wet?.value||0)-.25)*1.1);U.wt.value.set(on?clamp(WT.w)*(.35+.65*dark):0,.35+.65*AR.rn,on&&mode==='drive'&&!chase||on&&mode==='rear'?clamp(wetness*1.6)*(niShed()?.4:1):0,0);if(!WT.st)return
  const vis=on&&t>1000&&t<4100;WT.st.visible=WT.sb.visible=vis
- U.aF.value.multiplyScalar(mix(.60,1,clamp(daylightAt()*1.6)));U.pV.value.copy(cam.projectionMatrix).multiply(cam.matrixWorldInverse);if(!on)return
- const k=mode==='drive'?max(clamp(AR.st*1.5),1-clamp(daylightAt()*1.4)):0,P=cam.position,B=[],q=WT.q??=V(0,0,0),f=WT.f??=V(0,0,0),fl=.86+.14*noise(clock*3.1,5)
+ {const l=clamp(daylightAt()*1.6);U.aF.value.multiplyScalar(mix(.60,1,l));U.aF.value.lerp(WT.nf??=new T.Vector3(.13,.17,.27),.75*(1-l));U.aS.value.lerp(U.aF.value,1-l)}U.pV.value.copy(cam.projectionMatrix).multiply(cam.matrixWorldInverse);if(!on)return
+ const k=LM.k,P=cam.position,B=[],q=WT.q??=V(0,0,0),f=WT.f??=V(0,0,0),fl=.86+.14*noise(clock*3.1,5)
  for(const s of WT.src){if(s.own){if(k<.02)continue;s.at.set(s.own[0],s.own[1],s.own[2]);wagon.localToWorld(s.at);s.dir.set(-Math.sin(wagon.rotation.y)*-s.own[3],0,Math.cos(wagon.rotation.y)*s.own[3])}
   q.copy(P).sub(s.at);const e=q.length();if(e>s.r)continue;q.divideScalar(e);let w=s.k*(s.own?k:s.car?fl:.10+.90*dark)*ease((s.r-e)/(s.r*.35));if(s.dir)w*=.05+.95*Math.pow(clamp(q.dot(s.dir)),s.own&&s.own[3]>0?2:5);if(!s.own&&!s.car&&dark<.25)w*=dark*4;if(w>.02)B.push([w,s])}
  B.sort((a,b)=>b[0]-a[0]);for(let i=0;i<Math.min(5,B.length);i++){const [w,s]=B[i];U.lP.value[i].set(s.at.x,s.at.y,s.at.z,w);U.lC.value[i].copy(s.c)}

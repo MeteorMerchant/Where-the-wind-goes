@@ -137,3 +137,8 @@ Checked with emulated touch: start, seat, throttle + steer together, look, chase
 
 - From three clips the author filmed (kept out of the repository): darker land under a sky that keeps its light, lamps drawn out into streaks on the wet road, far lamps broken into sparks by drops on the windscreen, orange snow stakes that answer the headlights, empty drying racks (1886–2310 m), one abandoned car with its lamps on (2196 m).
 - `cabin.mp3` is synthesised (`score/road.py`); only the loudness of its frequency bands was measured from a clip.
+
+### Headlamps and a steady picture (`lamp.js`)
+
+- Round lamps on the front, on by themselves in the dark or in heavy rain; L (or the button) switches them. The beam is worked out per pixel from the depth picture: flat top, a lift to the right, no cast shadows.
+- The painted frame is blended with the previous one after moving it to the present view (things in the car follow the car). The picture had no antialiasing at all before. In software rendering, frame-to-frame jumping while driving fell by about half in the cab and in the middle distance; grass passing close to the car changed little. Not measured on a real graphics card.
