@@ -24,6 +24,11 @@ def air():
     d=9;t=np.arange(int(d*SR))/SR;a=nz(d,140,700)*(1+.35*np.sin(2*np.pi*.23*t)+.2*np.sin(2*np.pi*.61*t+1));b=nz(d,900,3200)*.22*(1+.5*np.sin(2*np.pi*.37*t+2));y=a+b;return loop(np.vstack([y,np.roll(y,2600)]))
 def water():
     d=6;y=nz(d,900,5200)*.8+nz(d,300,900)*.3;return loop(np.vstack([y,np.roll(y,1700)]))
+def cabin(): # inside a car on a wet road: heavy below 100 Hz, falling about 4 dB an octave, a few drops on the roof (band levels measured from the author's own clip)
+    d=11;n=int(d*SR);X=np.fft.rfft(rng.standard_normal(n));f=np.fft.rfftfreq(n,1/SR);lv=np.interp(np.log(np.maximum(f,1)),np.log([20,40,55,80,125,200,320,500,800,1300,2000,3200,5000,8000,11000]),[-60,-34,-32,-38,-44,-46,-57,-62,-67,-72,-72,-75,-80,-91,-130]);y=np.fft.irfft(X*10**(lv/20),n);t=np.arange(n)/SR;y/=y.std();y*=1+.16*np.sin(2*np.pi*.29*t)+.10*np.sin(2*np.pi*.71*t+1);z=np.zeros(n)
+    for _ in range(260):
+        i=rng.integers(0,n-1400);k=np.arange(1200)/SR;z[i:i+1200]+=rng.random()**2*np.exp(-k*rng.uniform(150,320))*np.sin(2*np.pi*rng.uniform(260,900)*k)
+    y=y+z*.55;return loop(np.vstack([y,np.roll(y,1900)]))
 def pluck(m,d=2.6,v=.6,b=.5): # a nylon string
     f=440*2**((m-69)/12);N=int(SR/f);n=int(d*SR);x=flt(rng.uniform(-1,1,N*2),min(5200,f*9))[:N];y=np.zeros(n);y[:N]=x;c=.996-.0012*max(0,(m-50)/24)
     k=np.arange(N,n,N)
@@ -50,5 +55,5 @@ def road():
                     n=int(.16*SR);x=flt(rng.standard_normal(n),[2400,7000],'band')*np.exp(-np.arange(n)/SR*(30 if q%2 else 60));put(L,x,t+q*b,.050 if q%2 else .026,.1)
     return rev(L,2.2,.20,3600)
 if __name__=='__main__':
-    for n,x,l in(('eng0',engine(0),-20),('eng1',engine(1),-20),('tyre',tyre(),-22),('gravel',gravel(),-22),('air',air(),-22),('wash',water(),-22)):save(n,x,l,'80k')
+    for n,x,l in(('eng0',engine(0),-20),('eng1',engine(1),-20),('tyre',tyre(),-22),('gravel',gravel(),-22),('air',air(),-22),('wash',water(),-22),('cabin',cabin(),-20)):save(n,x,l,'80k')
     save('road',road(),-18,'112k',5)

@@ -132,3 +132,8 @@ Checked with emulated touch: start, seat, throttle + steer together, look, chase
 - One more step inside the full-screen paint pass, worked out from the depth picture: drifting cloud shadows, coloured distance, a small glow, a dark grade under the wall that keeps warm colours, rain falling along one direction in the world at four distances, drops on the ground, pale bands of wind through grass. Under a roof the near rain stops.
 - Added to the scene: headlight beams and tail lamps in dark weather, loose leaves, long strokes of air, a light sideways push on the car in gusts, wind loops.
 - Checked on twelve fixed views, driving runs without a bump, one full run to station six, one touch run. In software rendering the whole frame costs about 3% more than before; no real graphics card or phone has been measured.
+
+### Wet road and lamps (`wet.js`)
+
+- From three clips the author filmed (kept out of the repository): darker land under a sky that keeps its light, lamps drawn out into streaks on the wet road, far lamps broken into sparks by drops on the windscreen, orange snow stakes that answer the headlights, empty drying racks (1886–2310 m), one abandoned car with its lamps on (2196 m).
+- `cabin.mp3` is synthesised (`score/road.py`); only the loudness of its frequency bands was measured from a clip.
