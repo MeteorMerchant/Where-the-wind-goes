@@ -42,12 +42,13 @@ function wdAvoid(x,t,yaw,v,off,want,dir){
 function wdWedged(dt,trying){
  const x=wagon.position.x;if(WD.un){const u=WD.un,k=ease(u.t=min(1,u.t+dt/1.6));d=mix(u.d0,u.d,k);wagon.position.x=mix(u.x0,u.x,k);wagon.position.z=-d;wagon.rotation.y=mix(u.y0,u.y,k);if(u.t>=1)WD.un=null;return}
  if(!trying||!WD.at||Math.hypot(x-WD.at[0],d-WD.at[1])>1.1){WD.at=[x,d];WD.jam=0;return}
+ {const [l,r]=wdHalf(d),o=x-wdMid(d);if(d>wdEnd()-1||o>r-1||o<1-l){WD.jam=0;return}}
  if((WD.jam+=dt)<2.6)return
- const y=Math.atan2(-(wdMid(d+4)-wdMid(d-4)),8);let b=null;for(let r=-9;r<=9;r+=.5)for(let o=-5;o<=5;o+=.5){const X=wdMid(d+r)+o;if(wdBlocked(X,d+r,y)||wdBlocked(X,d+r-1.2,y)||wdBlocked(X,d+r+1.2,y))continue;const c=Math.hypot(r,X-x);if(!b||c<b[0])b=[c,X,d+r]}
+ const y=Math.atan2(-(wdMid(d+4)-wdMid(d-4)),8);let b=null;const far=abs(x-wdMid(d))>14,mx=far?x:null,[Lh,Rh]=wdHalf(d);for(let r=-9;r<=9;r+=.5)for(let o=far?-7:-5;o<=(far?7:5);o+=.5){const X=(mx??wdMid(d+r))+o;if(far&&(X-wdMid(d+r)>Rh||wdMid(d+r)-X>Lh))continue;if(wdBlocked(X,d+r,y)||wdBlocked(X,d+r-1.2,y)||wdBlocked(X,d+r+1.2,y))continue;const c=Math.hypot(r,X-x);if(!b||c<b[0])b=[c,X,d+r]}
  WD.jam=0;if(b){WD.un={t:0,d0:d,x0:x,y0:wagon.rotation.y,x:b[1],d:b[2],y};if(clock-(WD.sj||-99)>40){WD.sj=clock;say('蹭住了……慢点，好，出来了。',3)}}
 }
 function wdDrive(dt){
- const held=niIs('night','sleep','dawn')||!!NI.halt||document.body.classList.contains('nicard'),acc=!held&&(keys.w||keys.arrowup),brk=keys.s||keys[' ']||keys.arrowdown,dir=Number(!!(keys.a||keys.arrowleft))-Number(!!(keys.d||keys.arrowright)),t0=d,x0=wagon.position.x,yaw0=wagon.rotation.y
+ const held=!!SB.v||niIs('night','sleep','dawn')||!!NI.halt||document.body.classList.contains('nicard'),acc=!held&&(keys.w||keys.arrowup),brk=keys.s||keys[' ']||keys.arrowdown,dir=Number(!!(keys.a||keys.arrowleft))-Number(!!(keys.d||keys.arrowright)),t0=d,x0=wagon.position.x,yaw0=wagon.rotation.y
  if(acc)stopped=false;if(brk&&cruise){cruise=false;buttons()}
  const [L,R]=wdHalf(t0),off=x0-wdMid(t0),_a=(WD.along=wdSide(t0,yaw0)>.80),grass=abs(off)>4.6&&!(t0>158&&t0<218&&off>0)&&!niShed(),wet=wetness>.2?mix(1,.72,wetness):1
  let v=WD.v,target=0,rate=.62+(grass?.9:0) // rolling on, a long way
@@ -65,8 +66,9 @@ function wdDrive(dt){
  if(!dir&&NI.cg&&v>3){const look=7+v*.9,gx=wdMid(t0+look),e=Math.atan2(-(gx-x0),look)-yaw0;want=clamp(Math.atan2(sin(e),Math.cos(e))*1.1,-.12,.12)}else if(!dir&&WD.free>.8&&v>2.5&&WD.along&&abs(off)<6.4&&!wdParking(x0,t0,v,off))want=wdLean(x0,t0,yaw0,v,off)
  if(!NI.cg)want=wdAvoid(x0,t0,yaw0,v,off,want,dir)
  const k=WD.av&&WD.av.on?2.4:dir?1.25:1.9;if(WD.av&&WD.av.on){const s=WD.steer;WD.steer+=clamp(want-s,-k*dt,k*dt);WD.sv=(WD.steer-s)/dt}else{const w=10;WD.sv=clamp(((WD.sv||0)+w*w*(want-WD.steer)*dt)/(1+2*w*dt+w*w*dt*dt),-k,k);WD.steer+=WD.sv*dt}const cur=Math.tan(WD.steer)/2.82;for(const tire of tires){const j=tire.parent;if(j.position.z<0)j.rotation.y=Math.atan2(2.82*cur,1+j.position.x*cur)}
- if(t0>4100)v=goPull(v,x0,t0,yaw0,dt,acc||brk);const ds=v*dt;let yaw=yaw0+ds*cur;let x=x0-sin(yaw)*ds+(WD.push||0)*dt,t=t0+Math.cos(yaw)*ds;const m=wdMid(t),end=wdEnd()
- if(x-m>R||x-m<-L){const sd=x-m>R?1:-1,rd=-Math.atan2(wdMid(t+1)-wdMid(t-1),2)+.05*sd,a=Math.atan2(sin(rd-yaw),Math.cos(rd-yaw));x=m+(sd>0?R:-L);if(t0>4100&&v>0&&a*sd>0&&abs(a)<1.2)yaw+=a*min(1,dt*2.6);v*=1-(abs(a)>.1?.8:.2)*dt} // along the edge, not stuck on it
+ if(t0>4100)v=goPull(v,x0,t0,yaw0,dt,acc||brk);const ds=v*dt;let yaw=yaw0+ds*cur;let x=x0-sin(yaw)*ds+(WD.push||0)*dt,t=t0+Math.cos(yaw)*ds;const end=wdEnd(),[L1,R1]=wdHalf(t);let m=wdMid(t);const ov=max(x-m-R1,-L1-x+m)
+ if(ov>.9&&ov>=max(x0-wdMid(t0)-R,-L-off)-.001){x=x0;t=t0;m=wdMid(t0);yaw=yaw0;v*=Math.exp(-dt*9);if(abs(v)>1&&clock-(WD.sb||-99)>8){WD.sb=clock;say('坡太陡了，上不去。',2.5)}} // the bank comes in from the side: she stops at its foot
+ else if(ov>0){const L=L1,R=R1;const sd=x-m>R?1:-1,rd=-Math.atan2(wdMid(t+1)-wdMid(t-1),2)+.05*sd,a=Math.atan2(sin(rd-yaw),Math.cos(rd-yaw));x=m+(sd>0?R:-L);if(t0>4100&&v>0&&a*sd>0&&abs(a)<1.2)yaw+=a*min(1,dt*2.6);v*=1-(abs(a)>.1?.8:.2)*dt} // along the edge, not stuck on it
 if(t>end){t=end;v=min(v,0);if(clock-WD.said>6){WD.said=clock;say(niIs('gorge')?'前面太晚了，今天先到这儿。':niIs('after','end')?NI.radio===2?'先去台里看看吧。':'收音机还在水文站呢，先回去拿。':'前面的路整个淹了，过不去。',4)}}if(t<-43){t=-43;v=max(v,0);if(clock-WD.said>6){WD.said=clock;say('隧道那头过不去，桥断了。',4)}}
  let h=wdBlocked(x,t,yaw)
  if(h&&abs(v)<4&&!wdBlocked(x0,t0,yaw0)){const X=x0-sin(yaw0)*ds,Z=t0+Math.cos(yaw0)*ds;if(!wdBlocked(X,Z,yaw0)){h=null;x=X;t=Z;yaw=yaw0}} // the tail would swing into it: roll straight first
@@ -80,7 +82,7 @@ if(t>end){t=end;v=min(v,0);if(clock-WD.said>6){WD.said=clock;say(niIs('gorge')?'
  // the body: what the wheels go over
  const cx=Math.cos(yaw),sx=sin(yaw),g=(a,b)=>wdRough(x+a*cx+b*sx,t+a*sx-b*cx,!grass),q=min(1,abs(v)/5),fl=g(-.75,-1.4),fr=g(.75,-1.4),rl=g(-.75,1.4),rr=g(.75,1.4),lat=clamp(v*v*Math.tan(WD.steer)/2.82,-5,5),sp=(k,to,w,z)=>{const q=k+'v';WD[q]=((WD[q]||0)+w*w*(to-WD[k])*dt)/(1+2*z*w*dt+w*w*dt*dt);WD[k]+=WD[q]*dt};WD.lat=lat // springs and dampers: it leans, settles, comes back once
  sp('h',(fl+fr+rl+rr)/4*q,13,.42);sp('roll',((fr+rr)-(fl+rl))/3*q-lat*.0105-(WD.push||0)*.045,9,.40);sp('pitch',((fl+fr)-(rl+rr))/5.6*q+clamp(WD.a||0,-7,4)*.0066,9,.42);WD.shake*=Math.exp(-dt*5)
- wagon.position.y=.012+(t<4100&&t>480?max(0,rlHeight(x,-t)-.02):0)+WD.h+WD.shake*.02*sin(clock*71);wagon.rotation.order='YXZ';const GR=t>4100?goTilt(x,t,yaw):[0,0];wagon.rotation.x=GR[0]+WD.pitch+WD.shake*.012*sin(clock*63);wagon.rotation.z=GR[1]+WD.roll+WD.shake*.014*sin(clock*57)
+ wagon.position.y=.012+(t<4100?max(0,wiY(x,t)-.02):0)+WD.h+WD.shake*.02*sin(clock*71);wagon.rotation.order='YXZ';const GR=t>34?goTilt(x,t,yaw):[0,0];wagon.rotation.x=GR[0]+WD.pitch+WD.shake*.012*sin(clock*63);wagon.rotation.z=GR[1]+WD.roll+WD.shake*.014*sin(clock*57)
  if(shift>0){shift+=dt/1.1;if(shift>=1)shift=0}else if(speed>5.3&&gearNo===1||speed>11.4&&gearNo===2||speed>16.8&&gearNo===3){gearNo++;shift=.001}else if(gearNo>1&&speed<[0,0,3.6,9.5,15.2][gearNo]){gearNo--;shift=.001}
  pose(turn,shift);action(speed<.18&&!acc&&!brk?'E　下车':null,enterWalk);wdPlaces()
 }
@@ -154,7 +156,7 @@ function wdScene(sm=wdSmoke){const wdFire=wdNone,wdSmoke=wdNone // nothing burns
  // a house that has come down: walls broken off at different heights, a piece of roof, what was inside
  const ruin=(t,x,yaw,s,z0=0)=>spot(t,(S,g,at)=>{const r=vlRnd(s),q=group(S,x,gy(at,x,z0)-.05,z0);q.rotation.y=yaw;const W=5.5+r()*3,D=4.5+r()*2,c=plaster[s%4];box(q,0x7d776a,0,-.2,0,W+.6,.62,D+.6);const side=(ax,az,bx,bz,dr)=>{const L=Math.hypot(bx-ax,bz-az),n=Math.round(L/.62),a=-Math.atan2(bz-az,bx-ax);let h=.6+r()*2.6;for(let i=0;i<n;i++){h=clamp(h+(r()-.5)*1.5,.25,3.1);if(dr&&i>n*.4&&i<n*.4+2)continue;const u=(i+.5)/n,X=mix(ax,bx,u),Z=mix(az,bz,u),win=i%4===2&&h>2.1,w=L/n+.01;if(win){for(const [y,H] of [[.5,1.0],[h-.25,.5]]){const m=box(q,c,X,y,Z,w,H,.22);m.rotation.y=a}}else{const m=box(q,c,X,h/2,Z,w,h,.22);m.rotation.y=a}const b=box(q,brick,X,h+.03,Z,w*.96,.10+.16*r(),.20);b.rotation.y=a}}
   side(-W/2,-D/2,W/2,-D/2,true);side(W/2,-D/2,W/2,D/2);side(W/2,D/2,-W/2,D/2);side(-W/2,D/2,-W/2,-D/2);const f=box(q,paint(0,0x7d4a3a),-W*.12,1.15,D*.08,W*.72,.10,D*.8);f.rotation.set(.32,.2,.38);for(let i=0;i<4;i++)rod(q,wood,[(r()-.5)*W,.1,(r()-.5)*D],[(r()-.5)*W,1.2+r()*1.6,(r()-.5)*D],.06,6);for(let i=0;i<30;i++){const m=box(q,i%3?0x8d8575:brick,(r()-.5)*(W+3),.10,(r()-.5)*(D+3),.15+.4*r(),.12+.18*r(),.15+.35*r());m.rotation.set(r(),r()*3,r())}
-  box(q,[0x8c4a3a,0x4d6a78,0x6f7a52][s%3],W*.2,.42,-D*.1,1.7,.42,.75);box(q,[0x8c4a3a,0x4d6a78,0x6f7a52][s%3],W*.2,.76,-D*.1+.34,1.7,.5,.14);box(q,0xd8d2c2,-W*.3,.55,D*.2,.6,1.05,.6);if(abs(x)<17){const p=at(x,z0);WD.obs.push({x:p.x,z:p.z,w:W/2-.2,l:D/2-.2,s:sin(g.rotation.y+yaw),c:Math.cos(g.rotation.y+yaw)});obstacles.push([p.x-W/2,p.x+W/2,p.z-D/2,p.z+D/2]);obstacles[obstacles.length-1].wd=1}})
+  box(q,[0x8c4a3a,0x4d6a78,0x6f7a52][s%3],W*.2,.42,-D*.1,1.7,.42,.75);box(q,[0x8c4a3a,0x4d6a78,0x6f7a52][s%3],W*.2,.76,-D*.1+.34,1.7,.5,.14);box(q,0xd8d2c2,-W*.3,.55,D*.2,.6,1.05,.6);if(abs(x)<64){const p=at(x,z0);WD.obs.push({x:p.x,z:p.z,w:W/2-.2,l:D/2-.2,s:sin(g.rotation.y+yaw),c:Math.cos(g.rotation.y+yaw)});obstacles.push([p.x-W/2,p.x+W/2,p.z-D/2,p.z+D/2]);obstacles[obstacles.length-1].wd=1}})
  const col=['#7a6450','#62707a','#8a8878','#5a4438','#6d7258','#8b5a48','#9aa0a0','#46566b'],kinds=['sedan','hatch','wagon','van','pickup']
  // ---- set pieces. s: side of the road, k: a number to vary them
  const P={

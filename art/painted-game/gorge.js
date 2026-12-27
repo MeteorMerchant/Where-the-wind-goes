@@ -34,7 +34,7 @@ const goG=(x,t)=>t<4100?0:rlHeight(x,-t)
 const goDepth=(x,t)=>t<5150||t>5345?0:max(0,GO.WL-goG(x,t))
 function goHalf(t){for(const s of NI_STOPS)if(abs(s.d-t)<s.len+2)return [s.d===5050?9:6.6,s.wide-3];if(t<4840)return [6.4,6.3];if(t<5195)return [10,13];if(t<5318)return [9+goDetour(t),19-goDetour(t)];return t<5790?[6.3,6.4]:[7,9]}
 function goDeep(x,t){const D=goDepth(x,t);if(D<.92)return null;const s=goDepth(x+1.2,t)>goDepth(x-1.2,t)?1:-1;return {x:x+s*2}}
-function goTilt(x,t,yaw){const c=Math.cos(yaw),s=sin(yaw),g=(a,b)=>goG(x+a*c+b*s,t+a*s-b*c),F=(g(-.7,-1.4)+g(.7,-1.4))/2,B=(g(-.7,1.4)+g(.7,1.4))/2,L=(g(-.7,-1.4)+g(-.7,1.4))/2,R=(g(.7,-1.4)+g(.7,1.4))/2,k=1-Math.exp(-min(.1,elapsed)*9);GO.p=mix(GO.p||0,clamp(Math.atan2(F-B,2.8),-.3,.3),k);GO.r=mix(GO.r||0,clamp(Math.atan2(R-L,1.4),-.25,.25),k);return [GO.p,GO.r]}
+function goTilt(x,t,yaw){const c=Math.cos(yaw),s=sin(yaw),g=(a,b)=>wiY(x+a*c+b*s,t+a*s-b*c),F=(g(-.7,-1.4)+g(.7,-1.4))/2,B=(g(-.7,1.4)+g(.7,1.4))/2,L=(g(-.7,-1.4)+g(-.7,1.4))/2,R=(g(.7,-1.4)+g(.7,1.4))/2,k=1-Math.exp(-min(.1,elapsed)*9);GO.p=mix(GO.p||0,clamp(Math.atan2(F-B,2.8),-.3,.3),k);GO.r=mix(GO.r||0,clamp(Math.atan2(R-L,1.4),-.25,.25),k);return [GO.p,GO.r]}
 // slope and water work on the car
 function goPull(v,x,t,yaw,dt,on){
  const g=(goG(x,t+1.5)-goG(x,t-1.5))/3;if(abs(v)>.4||on)v-=g*4.2*dt

@@ -142,3 +142,9 @@ Checked with emulated touch: start, seat, throttle + steer together, look, chase
 
 - Round lamps on the front, on by themselves in the dark or in heavy rain; L (or the button) switches them. The beam is worked out per pixel from the depth picture: flat top, a lift to the right, no cast shadows.
 - The painted frame is blended with the previous one after moving it to the present view (things in the car follow the car). The picture had no antialiasing at all before. In software rendering, frame-to-frame jumping while driving fell by about half in the cab and in the middle distance; grass passing close to the car changed little. Not measured on a real graphics card.
+
+### Open country (`wide.js`)
+
+- She can leave the road by up to 62 m; the limit is a steep bank or deep water where there is one. The old limits (24 m, 13 m, 6 m) stopped the car on flat grass. Car, walker and outside camera follow the height of the ground everywhere.
+- Large things to turn off for: an airliner (716 m), a flooded village (1985 m), a broken flyover across the road (2536 m), a dead city on the hills (about 2260 m, scenery only). Four small finds stay in the car: blanket, nodding dog, string of lamps, paper windmill.
+- Drawing: the world behind the page stops rendering while she draws, canvases are given back afterwards, phones use smaller buffers. A lost graphics context now says so and offers to reload. The reported crash itself was not reproduced here.

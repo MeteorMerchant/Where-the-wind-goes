@@ -20,7 +20,7 @@ function nrTerrain(z0){ // ground of one cell, finer beside the road
 function nrRoad(a,b){const P=[],U=[],I=[];let n=0;for(let t=a;t<=b+.01;t+=2.2){const y=-Math.atan2(nrX(t+1)-nrX(t-1),2);for(const s of [-4.47,4.47]){P.push(nrX(t)+s*cos(y),nrY(t)+.018,-t-s*sin(y));U.push(s<0?0:1,t/30)}if(n&&!goGap(t-1.1))I.push(n*2-2,n*2-1,n*2,n*2-1,n*2+1,n*2);n++}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('uv',new T.Float32BufferAttribute(U,2));g.setIndex(I);g.computeVertexNormals();return g}
 function nrTree(x,z,h,dead,r,own){
  const grove=noise(x*.021+3,z*.019+8),k=dead?5+Math.floor(r()*3):r()<.24?3:grove<.36?4:grove<.54?(r()<.6?2:0):r()<.5?0:1,name=RL_KINDS[k],s=h/RL.info.sprites[name].height*(k===2?1.12:1.04),y=rlHeight(x,z)-.06,sp=.6+1.25*r(),v=.86+.20*r()
- const t={x,z,h,dead,k,y,s,own,m:new T.Matrix4().compose(V(x,y,z),new T.Quaternion().setFromAxisAngle(V(0,1,0),r()*PI*2),V(s*(.88+.16*sp),s,s*(.88+.16*sp))),c:new T.Color(v*(.96+.08*r()),v,v*(.94+.08*r())),flip:r()<.5?1:0,shade:v};RL.plan.trees.push(t);if(abs(x-nrX(-z))<26)nrBlock(own,x-.4,x+.4,z-.4,z+.4)
+ const t={x,z,h,dead,k,y,s,own,m:new T.Matrix4().compose(V(x,y,z),new T.Quaternion().setFromAxisAngle(V(0,1,0),r()*PI*2),V(s*(.88+.16*sp),s,s*(.88+.16*sp))),c:new T.Color(v*(.96+.08*r()),v,v*(.94+.08*r())),flip:r()<.5?1:0,shade:v};RL.plan.trees.push(t);if(abs(x-nrX(-z))<66)nrBlock(own,x-.4,x+.4,z-.4,z+.4)
 }
 const nrBlock=(own,...b)=>{b.own=own;obstacles.push(b)}
 function nrCell(i){
@@ -44,7 +44,7 @@ function nrCell(i){
   for(let q=0;q<(touch?34:58);q++){const z=z0-r()*NR.size,s=r()<.5?-1:1,x=nrX(-z)+s*(6.6+r()**1.35*50),k=r();if(nrStop(x,z,1)||goWet(x,z)||noise(x*.05+7,z*.05)<.36)continue;const v=.80+.26*r();put(k<.2&&abs(x-nrX(-z))>16?'thicket':k<.5?'bramble':k<.88?'sage':'tumble',x,z,{y:rlHeight(x,z)-.06,yaw:r()*6.3,s:.62+r()*.55,tint:[v*1.15,v*1.12,v]})}
   for(let q=0;q<16;q++){const z=z0-r()*NR.size,x=nrX(-z)+(r()<.5?-1:1)*(5.2+r()**1.6*22),k=r();if(nrStop(x,z))continue;put(k<.4?'pebbles':k<.6?'litter':k<.8?'slab':'stone_c',x,z,{y:-z>4100?rlHeight(x,z)-.04:-.04,yaw:r()*6.3,s:.3+r()*.5})}
   if(nrPass(-z0+44)>.4)for(let q=0;q<26;q++){const z=z0-r()*NR.size,s=r()<.5?-1:1,x=nrX(-z)+s*(8.6+r()**1.4*16),k=r();put(['stone_a','stone_b','stone_d','stone_c'][q%4],x,z,{y:rlHeight(x,z)-.12,yaw:r()*6,s:.35+k*k*1.5})}
-  for(let q=0;q<5;q++){const z=z0-r()*NR.size,x=nrX(-z)+(r()<.5?-1:1)*(30+r()*50),s=.8+r()*.9;put(['stone_a','stone_b','stone_d'][q%3],x,z,{y:rlHeight(x,z)-.1,yaw:r()*6,s})}
+  for(let q=0;q<5;q++){const z=z0-r()*NR.size,x=nrX(-z)+(r()<.5?-1:1)*(30+r()*50),s=.8+r()*.9;put(['stone_a','stone_b','stone_d'][q%3],x,z,{y:rlHeight(x,z)-.1,yaw:r()*6,s});if(abs(x-nrX(-z))<66)nrBlock(i,x-s*.5,x+s*.5,z-s*.5,z+s*.5)}
   if(a>4060)goCell(c,g,put,r);else if(r()<.4){const s=r()<.5?-1:1,t0=-z0+r()*50;for(let q=0;q<14;q++){const t=t0+q*1.38,x=nrX(t)+s*7.35;if(nrStop(x,-t,1))continue;put('fence_post'+q%2,x,-t,{y:0,yaw:q*2,lean:.12*sin(q*7),roll:.1*sin(q*4)});if(r()>.3)put(r()<.25?'fence_broken':'fence_rail',x,-t+.02,{y:.5+.03*sin(q*9),yaw:Math.atan2(nrX(t+1.38)-nrX(t),1.38)*-1,roll:.3*sin(q)})}}
   if(B.wet>.5&&i%2)for(let q=0;q<7;q++){const z=z0-r()*NR.size,x=nrX(-z)+(r()<.5?-1:1)*(20+r()*40);put('tyre',x,z,{y:.02,yaw:r()*6,lean:r()*.3})}
   keep(()=>{if(g.length){const o=rlSolid(rlJoin(g),'nr_side'+i,!touch);RL.side.push(c.side=[o,z1,z0])}if(wires.length)rlSolid(nrWires(wires),'nr_wires',false)

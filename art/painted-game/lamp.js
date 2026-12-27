@@ -15,7 +15,7 @@ const LM={want:null,k:0,ok:false}
  R('vec3 rc=mix(vec3(.72','rx=clamp(vA*1.6,0.,1.);vec3 rc=mix(vec3(.72')
  R('  gl_FragColor=vec4(c,1.);}','  gl_FragColor=vec4(c,1.-rx);}')
  // ---- the steady picture
- const o={depthBuffer:false,type:T.HalfFloatType,minFilter:T.LinearFilter,magFilter:T.LinearFilter};LM.a=new T.WebGLRenderTarget(4,4,o);LM.h=[0,1].map(()=>new T.WebGLRenderTarget(4,4,o))
+ const o={depthBuffer:false,type:touch?T.UnsignedByteType:T.HalfFloatType,minFilter:T.LinearFilter,magFilter:T.LinearFilter};LM.a=new T.WebGLRenderTarget(4,4,o);LM.h=[0,1].map(()=>new T.WebGLRenderTarget(4,4,o))
  const vs='varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',v=x=>({value:x})
  LM.m=new T.ShaderMaterial({depthTest:false,depthWrite:false,toneMapped:false,vertexShader:vs,uniforms:{a:v(null),h:v(null),z:v(null),px:v(new T.Vector2()),iV:v(new T.Matrix4()),pV:v(new T.Matrix4()),iW:v(new T.Matrix4()),pW:v(new T.Matrix4()),w:v(0),dy:v(0)},fragmentShader:`precision highp float;varying vec2 v;uniform sampler2D a,h,z;uniform vec2 px;uniform mat4 iV,pV,iW,pW;uniform float w,dy;
  void main(){vec4 c=texture2D(a,v);if(w<.01){gl_FragColor=vec4(c.rgb,1.);return;}
